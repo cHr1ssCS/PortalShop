@@ -1,31 +1,51 @@
 local _, ns = ...
 
-local WIDTH = 340
-local PAD = 12
+local UI = ns.UI
+local C = UI.C
+
+local WIDTH = 380
+local PAD = 14
 local INNER = WIDTH - PAD * 2
+local FIELD_HEIGHT = 30
+local SWITCH_HEIGHT = 30
+local PREVIEW_HEIGHT = 74
 
 local panel
 local refreshers = {}
 
-local function caption(parent, text, y)
-  local line = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+local function heading(parent, text, y)
+  local line = UI.Title(parent, 14, C.soft)
   line:SetPoint("TOPLEFT", PAD, -y)
-  line:SetTextColor(0.75, 0.78, 0.84)
   line:SetText(text)
   return line
 end
 
-local function input(parent, y, width, read, write)
+local function caption(parent, text, x, y, color)
+  local line = UI.Label(parent, 13, color or C.dim)
+  line:SetPoint("TOPLEFT", x, -y)
+  line:SetText(text)
+  return line
+end
+
+local function input(parent, x, y, width, read, write, color)
   local box = CreateFrame("EditBox", nil, parent)
-  box:SetSize(width, 22)
-  box:SetPoint("TOPRIGHT", -PAD, -y + 5)
+  box:SetSize(width, FIELD_HEIGHT)
+  box:SetPoint("TOPLEFT", x, -y)
   box:SetAutoFocus(false)
   box:SetFontObject("ChatFontNormal")
-  box:SetTextInsets(6, 6, 0, 0)
+  box:SetFont(UI.BODY_FONT, 15, "")
+  box:SetTextColor((color or C.text)[1], (color or C.text)[2], (color or C.text)[3])
+  box:SetTextInsets(10, 10, 0, 0)
   box:SetMaxLetters(220)
   local background = box:CreateTexture(nil, "BACKGROUND")
   background:SetAllPoints()
-  background:SetColorTexture(1, 1, 1, 0.08)
+  UI.Paint(background, C.surface)
+  local focus = box:CreateTexture(nil, "BORDER")
+  focus:SetPoint("BOTTOMLEFT")
+  focus:SetPoint("BOTTOMRIGHT")
+  focus:SetHeight(2)
+  UI.Paint(focus, C.accent)
+  focus:Hide()
   local function show()
     box:SetText(read())
     box:SetCursorPosition(0)
@@ -39,7 +59,11 @@ local function input(parent, y, width, read, write)
     commit()
     self:ClearFocus()
   end)
-  box:SetScript("OnEditFocusLost", commit)
+  box:SetScript("OnEditFocusGained", function() focus:Show() end)
+  box:SetScript("OnEditFocusLost", function()
+    focus:Hide()
+    commit()
+  end)
   box:SetScript("OnEscapePressed", function(self)
     show()
     self:ClearFocus()
@@ -48,25 +72,41 @@ local function input(parent, y, width, read, write)
   return box
 end
 
-local function toggle(parent, y, text, key)
+local function switch(parent, y, text, key, hint)
+  local height = hint and 46 or SWITCH_HEIGHT
   local button = CreateFrame("Button", nil, parent)
-  button:SetSize(INNER, 20)
-  button:SetPoint("TOPLEFT", PAD, -y)
-  local box = button:CreateTexture(nil, "BACKGROUND")
-  box:SetSize(14, 14)
-  box:SetPoint("LEFT", 0, 0)
-  local mark = button:CreateTexture(nil, "ARTWORK")
-  mark:SetSize(6, 6)
-  mark:SetPoint("CENTER", box, "CENTER")
-  mark:SetColorTexture(1, 1, 1, 1)
-  local line = button:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  line:SetPoint("LEFT", box, "RIGHT", 8, 0)
+  button:SetSize(INNER + 12, height)
+  button:SetPoint("TOPLEFT", PAD - 6, -y)
+  button.bg = button:CreateTexture(nil, "BACKGROUND")
+  button.bg:SetAllPoints()
+  UI.Hover(button, button.bg, C.sunk, C.sunk, 0, 1)
+  local track = button:CreateTexture(nil, "ARTWORK")
+  track:SetSize(32, 18)
+  track:SetPoint("TOPRIGHT", -6, -(SWITCH_HEIGHT - 18) / 2)
+  local knob = button:CreateTexture(nil, "OVERLAY")
+  knob:SetSize(12, 12)
+  local line = UI.Label(button, 14, C.text)
+  line:SetPoint("TOPLEFT", 6, -8)
   line:SetText(text)
+  if hint then
+    local note = UI.Label(button, 13, C.dim)
+    note:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -4)
+    note:SetText(hint)
+  end
   local function show()
     local on = ns.db[key] == true
-    if on then box:SetColorTexture(0.45, 0.72, 1, 1) else box:SetColorTexture(1, 1, 1, 0.08) end
-    mark:SetShown(on)
-    line:SetTextColor(on and 1 or 0.55, on and 1 or 0.58, on and 1 or 0.63)
+    knob:ClearAllPoints()
+    if on then
+      UI.Paint(track, { 0.114, 0.31, 0.525 })
+      UI.Paint(knob, { 0.75, 0.87, 1 })
+      knob:SetPoint("RIGHT", track, "RIGHT", -3, 0)
+      UI.Color(line, C.text)
+    else
+      UI.Paint(track, C.raised)
+      UI.Paint(knob, C.faint)
+      knob:SetPoint("LEFT", track, "LEFT", 3, 0)
+      UI.Color(line, C.soft)
+    end
   end
   button:SetScript("OnClick", function()
     ns.db[key] = not ns.db[key]
@@ -74,90 +114,111 @@ local function toggle(parent, y, text, key)
     ns.Changed()
   end)
   refreshers[#refreshers + 1] = show
-  return button
+  return height
+end
+
+local function section(parent, y, title, entries)
+  heading(parent, title, y)
+  y = y + 24
+  for _, entry in ipairs(entries) do
+    y = y + switch(parent, y, entry[2], entry[1], entry[3])
+  end
+  return y + 12
 end
 
 local function build()
   panel = CreateFrame("Frame", "PortalShopOptions", PortalShopFrame)
   panel:SetFrameStrata("MEDIUM")
-  panel:SetPoint("TOPLEFT", PortalShopFrame, "TOPRIGHT", 6, 0)
+  panel:SetPoint("TOPLEFT", PortalShopFrame, "TOPRIGHT", 8, 0)
   panel:EnableMouse(true)
-  local background = panel:CreateTexture(nil, "BACKGROUND")
-  background:SetAllPoints()
-  background:SetColorTexture(0.055, 0.062, 0.078, 0.95)
+  UI.Window(panel)
 
-  local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  title:SetPoint("TOPLEFT", PAD, -11)
+  local title = UI.Title(panel, 17, C.accent)
+  title:SetPoint("TOPLEFT", PAD, -13)
   title:SetText("Options")
-  title:SetTextColor(0.45, 0.72, 1)
+  local close = UI.Close(panel, function() panel:Hide() end)
+  close:SetPoint("TOPRIGHT", -6, -7)
 
-  local y = 40
-  caption(panel, "Price per portal", y)
-  input(panel, y, 90, function() return ns.Coins(ns.db.price) end, function(text)
+  local y = 44
+  local third = math.floor((INNER - 16) / 3)
+  caption(panel, "Price", PAD, y)
+  caption(panel, "Portal key", PAD + third + 8, y)
+  caption(panel, "Warn at runes", PAD + (third + 8) * 2, y)
+  y = y + 18
+  input(panel, PAD, y, third, function() return ns.Coins(ns.db.price) end, function(text)
     local copper = ns.ParseCoins(text)
     if copper and copper > 0 then ns.db.price = copper end
-  end)
-  y = y + 28
-  caption(panel, "Warn below this many runes", y)
-  input(panel, y, 90, function() return tostring(ns.db.runeWarn) end, function(text)
-    local amount = tonumber(text)
-    if amount and amount >= 0 then ns.db.runeWarn = math.floor(amount) end
-  end)
-  y = y + 28
-  caption(panel, "Key for the portal button", y)
-  input(panel, y, 90, function() return ns.db.castKey end, function(text)
+  end, C.gold)
+  input(panel, PAD + third + 8, y, third, function() return ns.db.castKey end, function(text)
     text = string.upper(string.gsub(text, "%s+", ""))
     ns.db.castKey = text == "NONE" and "" or text
     ns.ApplyKey()
   end)
-  y = y + 28
-  caption(panel, "Seconds between ads (30 or more)", y)
-  input(panel, y, 90, function() return tostring(ns.db.adEvery) end, function(text)
+  input(panel, PAD + (third + 8) * 2, y, third, function() return tostring(ns.db.runeWarn) end, function(text)
+    local amount = tonumber(text)
+    if amount and amount >= 0 then ns.db.runeWarn = math.floor(amount) end
+  end)
+  y = y + FIELD_HEIGHT + 20
+
+  y = section(panel, y, "Customers", {
+    { "autoInvite", "Answer whispers and invite" },
+    { "readChannels", "Watch Trade, General, say and yell" },
+    { "autoOffer", "Whisper an offer to people asking in chat", "Unasked whispers can get you reported." },
+    { "declineInvites", "Decline group invites and invite them instead" },
+    { "thank", "Whisper thanks when the portal opens" },
+  })
+  y = section(panel, y, "Group", {
+    { "autoRaid", "Turn the group into a raid when it is full" },
+    { "autoKick", "Remove done customers on your next key press" },
+    { "paidSound", "Coin sound when someone has paid in full" },
+  })
+  y = section(panel, y, "Ads", {
+    { "adTrade", "Post in Trade" },
+    { "adGeneral", "Post in General" },
+    { "autoAd", "Repeat the ad on your next key press" },
+  })
+  y = y - 12
+
+  local gapLabel = UI.Label(panel, 14, C.text)
+  gapLabel:SetPoint("TOPLEFT", PAD, -(y + 8))
+  gapLabel:SetText("Seconds between ads")
+  input(panel, PAD + INNER - 64, y + 1, 64, function() return tostring(ns.db.adEvery) end, function(text)
     local seconds = tonumber(text)
     if seconds then ns.db.adEvery = math.max(30, math.floor(seconds)) end
   end)
-  y = y + 34
+  y = y + FIELD_HEIGHT + 16
 
-  local toggles = {
-    { "autoInvite", "Answer whispers and invite by itself" },
-    { "declineInvites", "Decline group invites and invite them instead" },
-    { "readChannels", "Watch Trade, General, say and yell for requests" },
-    { "autoOffer", "Whisper one offer to people asking in chat" },
-    { "autoRaid", "Turn the group into a raid when it is full" },
-    { "paidSound", "Play a coin sound when someone has paid in full" },
-    { "thank", "Whisper a thank-you when the portal opens" },
-    { "autoKick", "Remove done customers on your next key press" },
-    { "adTrade", "Advertise in Trade" },
-    { "adGeneral", "Advertise in General" },
-    { "autoAd", "Repeat the ad on your next key press when due" },
-  }
-  for _, entry in ipairs(toggles) do
-    toggle(panel, y, entry[2], entry[1])
-    y = y + 22
-  end
-  y = y + 10
-
-  caption(panel, "Own ad line - leave empty for the built-in ones", y)
-  y = y + 16
-  caption(panel, "Fills in {cities}, {price} and {where}", y):SetTextColor(0.5, 0.53, 0.58)
-  y = y + 18
+  caption(panel, "Your own ad line", PAD, y, C.text)
+  y = y + 20
   local preview
-  local ad = input(panel, y, INNER, function() return ns.db.adText end, function(text)
+  input(panel, PAD, y, INNER, function() return ns.db.adText end, function(text)
     ns.db.adText = string.gsub(text, "%s+", "") == "" and "" or text
-    if preview then preview:SetText(ns.Shop.AdText()) end
+    if preview then preview:SetText(UI.Hex({ 1, 0.75, 0.63 }) .. "[Trade]|r " .. ns.Shop.AdText()) end
   end)
-  ad:ClearAllPoints()
-  ad:SetPoint("TOPLEFT", PAD, -y)
-  y = y + 28
-  preview = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  preview:SetPoint("TOPLEFT", PAD, -y)
-  preview:SetWidth(INNER)
-  preview:SetJustifyH("LEFT")
-  preview:SetTextColor(0.5, 0.53, 0.58)
-  refreshers[#refreshers + 1] = function() preview:SetText(ns.Shop.AdText()) end
-  y = y + 46
+  y = y + FIELD_HEIGHT + 6
+  caption(panel, "Leave empty for the built-in lines. {cities}, {price} and {where} are filled in.", PAD, y)
+  y = y + 26
 
-  local reset = ns.FlatButton(panel, "Reset earnings", (INNER - 6) / 2, 24)
+  local box = CreateFrame("Frame", nil, panel)
+  box:SetSize(INNER, PREVIEW_HEIGHT)
+  box:SetPoint("TOPLEFT", PAD, -y)
+  local boxBg = box:CreateTexture(nil, "BACKGROUND")
+  boxBg:SetAllPoints()
+  UI.Paint(boxBg, C.sunk)
+  local boxTitle = UI.Label(box, 13, C.dim)
+  boxTitle:SetPoint("TOPLEFT", 12, -10)
+  boxTitle:SetText("Next ad")
+  preview = UI.Label(box, 14, C.text)
+  preview:SetPoint("TOPLEFT", boxTitle, "BOTTOMLEFT", 0, -6)
+  preview:SetWidth(INNER - 24)
+  preview:SetWordWrap(true)
+  refreshers[#refreshers + 1] = function()
+    preview:SetText(UI.Hex({ 1, 0.75, 0.63 }) .. "[Trade]|r " .. ns.Shop.AdText())
+  end
+  y = y + PREVIEW_HEIGHT + 16
+
+  local half = (INNER - 8) / 2
+  local reset = UI.Button(panel, "Reset earnings", half, 30, C.surface, C.bad)
   reset:SetPoint("TOPLEFT", PAD, -y)
   reset:SetScript("OnClick", function()
     if not IsShiftKeyDown() then
@@ -168,7 +229,8 @@ local function build()
     ns.Print("Earnings cleared.")
     ns.Changed()
   end)
-  local unblock = ns.FlatButton(panel, "Clear block list", (INNER - 6) / 2, 24)
+  UI.Tooltip(reset, "Reset earnings", "Shift-click to clear all earnings.")
+  local unblock = UI.Button(panel, "Clear block list", half, 30, C.surface, C.soft)
   unblock:SetPoint("TOPRIGHT", -PAD, -y)
   unblock:SetScript("OnClick", function()
     if not IsShiftKeyDown() then
@@ -178,7 +240,8 @@ local function build()
     ns.db.blocked = {}
     ns.Print("Block list cleared.")
   end)
-  y = y + 24 + PAD
+  UI.Tooltip(unblock, "Clear block list", "Shift-click to unblock everyone.")
+  y = y + 30 + PAD
 
   panel:SetSize(WIDTH, y)
   panel:Hide()
