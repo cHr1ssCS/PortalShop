@@ -15,8 +15,9 @@ New-Item -ItemType Directory -Force $dist | Out-Null
 $zipPath = Join-Path $dist "PortalShop-$Version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Confirm:$false }
 
-Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $stream = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::Create)
+$count = 0
 $archive = New-Object System.IO.Compression.ZipArchive($stream, [System.IO.Compression.ZipArchiveMode]::Create)
 try {
   foreach ($file in $files) {
@@ -27,9 +28,15 @@ try {
     $writer.Write($text)
     $writer.Dispose()
   }
+  foreach ($folder in @('fonts', 'media')) {
+    foreach ($asset in Get-ChildItem (Join-Path $root $folder) -File) {
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $asset.FullName, "PortalShop/$folder/$($asset.Name)") | Out-Null
+      $count++
+    }
+  }
 } finally {
   $archive.Dispose()
   $stream.Dispose()
 }
 
-Write-Output "$zipPath ($($files.Count) files)"
+Write-Output "$zipPath ($($files.Count + $count) files)"

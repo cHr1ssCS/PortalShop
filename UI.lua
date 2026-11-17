@@ -2,46 +2,48 @@ local _, ns = ...
 
 local Shop = ns.Shop
 
-local WIDTH = 360
-local PAD = 8
+local WIDTH = 372
+local PAD = 10
 local INNER = WIDTH - PAD * 2
 local ROWS = 8
-local ROW_HEIGHT = 30
-local HERO_TOP = 60
-local HERO_HEIGHT = 76
-local CELL_HEIGHT = 36
+local ROW_HEIGHT = 32
+local HERO_TOP = 64
+local HERO_HEIGHT = 80
+local CELL_HEIGHT = 38
 local CELL_GAP = 6
 local CELLS_PER_ROW = 3
-local FOOTER_HEIGHT = 42
-local TITLE_FONT = "Fonts\\FRIZQT__.TTF"
-local BODY_FONT = "Fonts\\ARIALN.TTF"
+local FOOTER_HEIGHT = 48
+local ADDON = "Interface\\AddOns\\PortalShop\\"
+local TITLE_FONT = ADDON .. "fonts\\BarlowSemiCondensed-SemiBold.ttf"
+local BODY_FONT = ADDON .. "fonts\\BarlowSemiCondensed-Medium.ttf"
+local ROUND = ADDON .. "media\\round"
+local ROUNDED = ADDON .. "media\\rounded"
 local UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
-local GOLD_ICON = "|TInterface\\MoneyFrame\\UI-GoldIcon:11:11:2:0|t"
-local SILVER_ICON = "|TInterface\\MoneyFrame\\UI-SilverIcon:11:11:2:0|t"
-local COPPER_ICON = "|TInterface\\MoneyFrame\\UI-CopperIcon:11:11:2:0|t"
+local GOLD_ICON = "|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t"
+local SILVER_ICON = "|TInterface\\MoneyFrame\\UI-SilverIcon:12:12:2:0|t"
+local COPPER_ICON = "|TInterface\\MoneyFrame\\UI-CopperIcon:12:12:2:0|t"
 
 local C = {
   ground = { 0, 0, 0 },
-  edge = { 0.14, 0.14, 0.14 },
-  surface = { 0.082, 0.082, 0.082 },
-  raised = { 0.12, 0.12, 0.12 },
-  sunk = { 0.051, 0.051, 0.051 },
-  footer = { 0.02, 0.02, 0.02 },
-  text = { 0.93, 0.93, 0.93 },
-  soft = { 0.79, 0.79, 0.79 },
-  dim = { 0.55, 0.55, 0.55 },
-  faint = { 0.43, 0.43, 0.43 },
+  edge = { 0.15, 0.15, 0.15 },
+  surface = { 0.09, 0.09, 0.09 },
+  raised = { 0.14, 0.14, 0.14 },
+  sunk = { 0.055, 0.055, 0.055 },
+  text = { 0.95, 0.95, 0.95 },
+  soft = { 0.8, 0.8, 0.8 },
+  dim = { 0.56, 0.56, 0.56 },
+  faint = { 0.42, 0.42, 0.42 },
   accent = { 0.55, 0.77, 1 },
-  gold = { 0.95, 0.77, 0.26 },
+  gold = { 0.98, 0.79, 0.3 },
   bad = { 1, 0.54, 0.48 },
   good = { 0.43, 0.9, 0.6 },
 }
 
 local NOTICE = {
-  bad = { bg = { 0.118, 0.043, 0.051 }, text = { 1, 0.71, 0.66 } },
-  good = { bg = { 0.043, 0.133, 0.078 }, text = C.good },
-  warn = { bg = { 0.13, 0.1, 0.03 }, text = C.gold },
-  accent = { bg = { 0.04, 0.09, 0.16 }, text = C.accent },
+  bad = { bg = { 0.15, 0.05, 0.06 }, text = { 1, 0.72, 0.67 } },
+  good = { bg = { 0.05, 0.15, 0.09 }, text = C.good },
+  warn = { bg = { 0.16, 0.12, 0.03 }, text = C.gold },
+  accent = { bg = { 0.05, 0.1, 0.18 }, text = C.accent },
 }
 
 local TINTS = {
@@ -57,7 +59,7 @@ local TINTS = {
   theramore = { 0.4, 0.75, 0.9 },
 }
 
-local UI = { C = C, TITLE_FONT = TITLE_FONT, BODY_FONT = BODY_FONT }
+local UI = { C = C, TITLE_FONT = TITLE_FONT, BODY_FONT = BODY_FONT, ROUND = ROUND }
 ns.UI = UI
 
 function UI.Paint(texture, color, alpha)
@@ -75,7 +77,7 @@ end
 
 function UI.Label(parent, size, color, face, justify)
   local text = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  text:SetFont(face or BODY_FONT, size or 13, "")
+  text:SetFont(face or BODY_FONT, size or 14, "")
   text:SetJustifyH(justify or "LEFT")
   text:SetWordWrap(false)
   UI.Color(text, color or C.text)
@@ -83,7 +85,69 @@ function UI.Label(parent, size, color, face, justify)
 end
 
 function UI.Title(parent, size, color)
-  return UI.Label(parent, size, color or C.accent, TITLE_FONT)
+  return UI.Label(parent, size, color or C.text, TITLE_FONT)
+end
+
+function UI.Round(parent, radius, layer, sublevel, inset)
+  inset = inset or 0
+  local shape = { parts = {}, corners = {}, rects = {} }
+  local function piece(corner)
+    local texture = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
+    if corner then
+      texture:SetTexture(ROUND)
+      shape.corners[#shape.corners + 1] = texture
+    else
+      shape.rects[#shape.rects + 1] = texture
+    end
+    shape.parts[#shape.parts + 1] = texture
+    return texture
+  end
+  local spots = {
+    { "TOPLEFT", 1, -1, 0, 0.5, 0, 0.5 },
+    { "TOPRIGHT", -1, -1, 0.5, 1, 0, 0.5 },
+    { "BOTTOMLEFT", 1, 1, 0, 0.5, 0.5, 1 },
+    { "BOTTOMRIGHT", -1, 1, 0.5, 1, 0.5, 1 },
+  }
+  for _, spot in ipairs(spots) do
+    local corner = piece(true)
+    corner:SetSize(radius, radius)
+    corner:SetPoint(spot[1], spot[2] * inset, spot[3] * inset)
+    corner:SetTexCoord(spot[4], spot[5], spot[6], spot[7])
+  end
+  local edge = radius + inset
+  local top = piece()
+  top:SetPoint("TOPLEFT", edge, -inset)
+  top:SetPoint("BOTTOMRIGHT", parent, "TOPRIGHT", -edge, -edge)
+  local bottom = piece()
+  bottom:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", edge, edge)
+  bottom:SetPoint("BOTTOMRIGHT", -edge, inset)
+  local middle = piece()
+  middle:SetPoint("TOPLEFT", inset, -edge)
+  middle:SetPoint("BOTTOMRIGHT", -inset, edge)
+  function shape:SetColor(color, alpha)
+    for _, texture in ipairs(self.corners) do texture:SetVertexColor(color[1], color[2], color[3], alpha or 1) end
+    for _, texture in ipairs(self.rects) do texture:SetColorTexture(color[1], color[2], color[3], alpha or 1) end
+  end
+  function shape:SetShown(shown)
+    for _, texture in ipairs(self.parts) do texture:SetShown(shown) end
+  end
+  return shape
+end
+
+function UI.Dot(parent, size, layer)
+  local dot = parent:CreateTexture(nil, layer or "ARTWORK")
+  dot:SetTexture(ROUND)
+  dot:SetSize(size, size)
+  return dot
+end
+
+function UI.RoundIcon(parent, icon)
+  if not parent.CreateMaskTexture or not icon.AddMaskTexture then return end
+  local mask = parent:CreateMaskTexture()
+  if not mask then return end
+  mask:SetTexture(ROUNDED, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  mask:SetAllPoints(icon)
+  icon:AddMaskTexture(mask)
 end
 
 function UI.Coins(copper)
@@ -104,62 +168,20 @@ function UI.Iconize(text)
   return (string.gsub(text, "(%d+)([gsc])%f[^%a]", function(amount, unit) return amount .. COIN_ICONS[unit] end))
 end
 
-function UI.Hover(widget, texture, base, over, baseAlpha, overAlpha)
-  UI.Paint(texture, base, baseAlpha)
-  widget:HookScript("OnEnter", function() UI.Paint(texture, over, overAlpha) end)
-  widget:HookScript("OnLeave", function() UI.Paint(texture, base, baseAlpha) end)
+function UI.Hover(widget, shape, base, over, baseAlpha, overAlpha)
+  shape:SetColor(base, baseAlpha)
+  widget:HookScript("OnEnter", function() shape:SetColor(over, overAlpha) end)
+  widget:HookScript("OnLeave", function() shape:SetColor(base, baseAlpha) end)
 end
 
 function UI.Tooltip(widget, title, body)
   widget:HookScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
     GameTooltip:SetText(title, 1, 1, 1)
-    if body then GameTooltip:AddLine(body, 0.79, 0.79, 0.79, true) end
+    if body then GameTooltip:AddLine(body, 0.8, 0.8, 0.8, true) end
     GameTooltip:Show()
   end)
   widget:HookScript("OnLeave", function() GameTooltip:Hide() end)
-end
-
-function UI.Button(parent, text, width, height, fill, color)
-  local button = CreateFrame("Button", nil, parent)
-  button:SetSize(width, height)
-  button.bg = button:CreateTexture(nil, "BACKGROUND")
-  button.bg:SetAllPoints()
-  local base = fill or C.surface
-  UI.Hover(button, button.bg, base, { base[1] + 0.05, base[2] + 0.05, base[3] + 0.05 })
-  button.label = UI.Label(button, 14, color or C.text, nil, "CENTER")
-  button.label:SetPoint("CENTER")
-  button.label:SetText(text)
-  return button
-end
-
-function UI.Close(parent, onClick)
-  local button = CreateFrame("Button", nil, parent)
-  button:SetSize(28, 26)
-  button.bg = button:CreateTexture(nil, "BACKGROUND")
-  button.bg:SetAllPoints()
-  UI.Hover(button, button.bg, C.raised, C.raised, 0, 1)
-  button.glyph = UI.Label(button, 18, C.faint, nil, "CENTER")
-  button.glyph:SetPoint("CENTER", 0, 1)
-  button.glyph:SetText("×")
-  button:HookScript("OnEnter", function() UI.Color(button.glyph, C.text) end)
-  button:HookScript("OnLeave", function() UI.Color(button.glyph, C.faint) end)
-  button:SetScript("OnClick", onClick)
-  return button
-end
-
-function UI.Window(frame)
-  local edge = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-  edge:SetPoint("TOPLEFT", -1, 1)
-  edge:SetPoint("BOTTOMRIGHT", 1, -1)
-  UI.Paint(edge, C.edge)
-  local ground = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
-  ground:SetAllPoints()
-  UI.Paint(ground, C.ground, 0.97)
-end
-
-function ns.FlatButton(parent, text, width, height)
-  return UI.Button(parent, text, width, height)
 end
 
 local function lighten(color, amount)
@@ -172,6 +194,46 @@ end
 
 local function shade(color, amount)
   return { color[1] * amount, color[2] * amount, color[3] * amount }
+end
+
+function UI.Button(parent, text, width, height, fill, color)
+  local button = CreateFrame("Button", nil, parent)
+  button:SetSize(width, height)
+  local base = fill or C.surface
+  button.bg = UI.Round(button, 7)
+  UI.Hover(button, button.bg, base, lighten(base, 0.08))
+  button.label = UI.Title(button, 14, color or C.text)
+  button.label:SetPoint("CENTER")
+  button.label:SetText(text)
+  return button
+end
+
+function UI.Ghost(parent, size)
+  local button = CreateFrame("Button", nil, parent)
+  button:SetSize(size, size)
+  button.bg = UI.Round(button, 7)
+  UI.Hover(button, button.bg, C.raised, C.raised, 0, 1)
+  return button
+end
+
+function UI.Close(parent, onClick)
+  local button = UI.Ghost(parent, 28)
+  button.glyph = UI.Label(button, 20, C.faint, nil, "CENTER")
+  button.glyph:SetPoint("CENTER", 0, 1)
+  button.glyph:SetText("×")
+  button:HookScript("OnEnter", function() UI.Color(button.glyph, C.text) end)
+  button:HookScript("OnLeave", function() UI.Color(button.glyph, C.faint) end)
+  button:SetScript("OnClick", onClick)
+  return button
+end
+
+function UI.Window(frame)
+  UI.Round(frame, 12, "BACKGROUND", -8, -1):SetColor(C.edge)
+  UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)
+end
+
+function ns.FlatButton(parent, text, width, height)
+  return UI.Button(parent, text, width, height)
 end
 
 local function firstName(name)
@@ -215,16 +277,17 @@ end
 local function buildCell(parent, name, secure)
   local cell = CreateFrame("Button", name, parent, secure and "SecureActionButtonTemplate" or nil)
   cell:SetHeight(CELL_HEIGHT)
-  cell.bg = cell:CreateTexture(nil, "BACKGROUND")
-  cell.bg:SetAllPoints()
+  cell.bg = UI.Round(cell, 8)
   cell.icon = cell:CreateTexture(nil, "ARTWORK")
   cell.icon:SetSize(26, 26)
-  cell.icon:SetPoint("LEFT", 5, 0)
+  cell.icon:SetPoint("LEFT", 6, 0)
   cell.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  cell.name = UI.Label(cell, 14, C.soft)
-  cell.name:SetPoint("LEFT", cell.icon, "RIGHT", 7, 0)
-  cell.count = UI.Label(cell, 14, C.dim, nil, "RIGHT")
-  cell.count:SetPoint("RIGHT", -8, 0)
+  UI.RoundIcon(cell, cell.icon)
+  cell.name = UI.Title(cell, 14, C.soft)
+  cell.name:SetPoint("LEFT", cell.icon, "RIGHT", 8, 0)
+  cell.count = UI.Title(cell, 14, C.dim, nil)
+  cell.count:SetJustifyH("RIGHT")
+  cell.count:SetPoint("RIGHT", -10, 0)
   return cell
 end
 
@@ -233,7 +296,7 @@ local function placeCell(cell, index, perRow)
   local column = (index - 1) % perRow
   local line = math.floor((index - 1) / perRow)
   cell:SetWidth(width)
-  cell.name:SetWidth(width - 26 - 5 - 7 - 30)
+  cell.name:SetWidth(width - 26 - 6 - 8 - 30)
   cell:ClearAllPoints()
   cell:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + column * (width + CELL_GAP),
     -(HERO_TOP + HERO_HEIGHT + 8 + line * (CELL_HEIGHT + CELL_GAP)))
@@ -264,7 +327,7 @@ function ns.RebuildPortalButtons()
       button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(self.title or "", 1, 1, 1)
-        GameTooltip:AddLine("Opens this portal now, paid or not.", 0.79, 0.79, 0.79, true)
+        GameTooltip:AddLine("Opens this portal now, paid or not.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
       end)
       button:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -281,7 +344,6 @@ function ns.RebuildPortalButtons()
     button:Show()
   end
   for i = #Shop.offered + 1, #portalButtons do portalButtons[i]:Hide() end
-
   if here then
     hereCell.icon:SetTexture(ns.SpellIcon(here.spell) or UNKNOWN_ICON)
     placeCell(hereCell, cells, perRow)
@@ -312,18 +374,14 @@ local STATUS = {
   joined = function(customer)
     local owed = ns.db.price - customer.paid
     if customer.paid > 0 then return UI.Coins(owed) .. " short", C.bad end
-    return "In group, owes " .. UI.Coins(owed), C.soft
+    return "Owes " .. UI.Coins(owed), C.soft
   end,
 }
 
 local function removeButton(row)
-  local button = CreateFrame("Button", nil, row)
-  button:SetSize(24, 24)
-  button:SetPoint("RIGHT", -3, 0)
-  button.bg = button:CreateTexture(nil, "BACKGROUND")
-  button.bg:SetAllPoints()
-  UI.Hover(button, button.bg, C.raised, C.raised, 0, 1)
-  button.glyph = UI.Label(button, 16, C.faint, nil, "CENTER")
+  local button = UI.Ghost(row, 24)
+  button:SetPoint("RIGHT", -4, 0)
+  button.glyph = UI.Label(button, 17, C.faint, nil, "CENTER")
   button.glyph:SetPoint("CENTER", 0, 1)
   button.glyph:SetText("×")
   button:HookScript("OnEnter", function() UI.Color(button.glyph, C.text) end)
@@ -341,23 +399,24 @@ local function buildRow(index)
   local row = CreateFrame("Button", nil, frame)
   row:SetSize(INNER, ROW_HEIGHT)
   row:RegisterForClicks("LeftButtonUp")
-  row.bg = row:CreateTexture(nil, "BACKGROUND")
-  row.bg:SetAllPoints()
+  row.bg = UI.Round(row, 8)
   UI.Hover(row, row.bg, C.surface, C.surface, 0, 1)
   row.dest = CreateFrame("Button", nil, row)
-  row.dest:SetSize(22, 22)
-  row.dest:SetPoint("LEFT", 4, 0)
+  row.dest:SetSize(24, 24)
+  row.dest:SetPoint("LEFT", 6, 0)
   row.dest.icon = row.dest:CreateTexture(nil, "ARTWORK")
-  row.dest.icon:SetSize(18, 18)
+  row.dest.icon:SetSize(20, 20)
   row.dest.icon:SetPoint("CENTER")
   row.dest.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  UI.RoundIcon(row.dest, row.dest.icon)
   row.dest:SetScript("OnClick", function() if row.customer then Shop.CycleDest(row.customer) end end)
   UI.Tooltip(row.dest, "City", "Click to change the city for this customer.")
-  row.name = UI.Label(row, 14, C.text)
-  row.name:SetPoint("LEFT", row.dest, "RIGHT", 7, 0)
-  row.name:SetWidth(150)
-  row.status = UI.Label(row, 14, C.soft, nil, "RIGHT")
-  row.status:SetPoint("RIGHT", -32, 0)
+  row.name = UI.Label(row, 15, C.text)
+  row.name:SetPoint("LEFT", row.dest, "RIGHT", 8, 0)
+  row.name:SetWidth(160)
+  row.status = UI.Title(row, 14, C.soft)
+  row.status:SetJustifyH("RIGHT")
+  row.status:SetPoint("RIGHT", -34, 0)
   row.status:SetWidth(140)
   row.remove = removeButton(row)
   row:SetScript("OnClick", function() if row.customer then Shop.Engage(row.customer) end end)
@@ -377,6 +436,22 @@ local function paidNames(portal)
   return ""
 end
 
+local function idleLine()
+  for _, customer in ipairs(Shop.Visible()) do
+    if customer.status == "joined" then
+      local owed = ns.db.price - customer.paid
+      return "Waiting for payment", firstName(customer.name) .. " owes " .. UI.Coins(owed)
+    end
+  end
+  for _, customer in ipairs(Shop.Visible()) do
+    if customer.status == "invited" then
+      return "Waiting for " .. firstName(customer.name), "Invite sent"
+    end
+  end
+  if not ns.open and not Shop.demo then return "Shop is closed", "Open it to answer requests" end
+  return "No portal due", "Lights up when someone has paid"
+end
+
 local function refreshCast()
   local portal = Shop.Next()
   local key = ns.db.castKey
@@ -387,29 +462,27 @@ local function refreshCast()
     local tint = TINTS[portal.key] or C.accent
     castButton.icon:SetTexture(ns.SpellIcon(portal.spell) or UNKNOWN_ICON)
     castButton.icon:SetDesaturated(false)
+    castButton.icon:SetAlpha(1)
     castButton.title:SetText(portal.name)
     castButton.sub:SetText(paidNames(portal))
-    UI.Paint(castButton.bg, shade(tint, 0.16))
-    UI.Color(castButton.title, lighten(tint, 0.88))
-    UI.Color(castButton.sub, lighten(tint, 0.62))
+    castButton.bg:SetColor(shade(tint, 0.24))
+    castButton.keyBg:SetColor(shade(tint, 0.12))
+    UI.Color(castButton.title, lighten(tint, 0.9))
+    UI.Color(castButton.sub, lighten(tint, 0.6))
     UI.Color(castButton.keyText, lighten(tint, 0.75))
-    if CreateColor and castButton.glow.SetGradient then
-      castButton.glow:SetColorTexture(1, 1, 1, 1)
-      castButton.glow:SetGradient("HORIZONTAL", CreateColor(tint[1], tint[2], tint[3], 0.34),
-        CreateColor(tint[1], tint[2], tint[3], 0))
-      castButton.glow:Show()
-    end
   else
     local first = Shop.offered[1]
+    local title, sub = idleLine()
     castButton.icon:SetTexture(first and ns.SpellIcon(first.spell) or UNKNOWN_ICON)
     castButton.icon:SetDesaturated(true)
-    castButton.title:SetText("No portal due")
-    castButton.sub:SetText("Lights up when someone has paid")
-    UI.Paint(castButton.bg, C.sunk)
-    UI.Color(castButton.title, C.dim)
-    UI.Color(castButton.sub, C.faint)
+    castButton.icon:SetAlpha(0.35)
+    castButton.title:SetText(title)
+    castButton.sub:SetText(sub)
+    castButton.bg:SetColor(C.sunk)
+    castButton.keyBg:SetColor(C.surface)
+    UI.Color(castButton.title, C.soft)
+    UI.Color(castButton.sub, C.dim)
     UI.Color(castButton.keyText, C.dim)
-    castButton.glow:Hide()
   end
   applyCast()
 end
@@ -437,11 +510,11 @@ local function refreshStats()
   local runes = ns.RuneCount()
   local rate = Shop.demo and Shop.demo.rate or Shop.PerHour()
   local value = UI.Hex(C.text)
-  local parts = { "Today " .. value .. UI.Coins(day.gold) .. "|r" }
-  if rate then parts[#parts + 1] = "Hour " .. value .. UI.Coins(math.floor(rate / 100) * 100) .. "|r" end
-  parts[#parts + 1] = "Portals " .. value .. day.count .. "|r"
-  parts[#parts + 1] = "Runes " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
-  statsText:SetText(table.concat(parts, "    "))
+  local parts = { "Today  " .. value .. UI.Coins(day.gold) .. "|r" }
+  if rate then parts[#parts + 1] = "Hour  " .. value .. UI.Coins(math.floor(rate / 100) * 100) .. "|r" end
+  parts[#parts + 1] = "Portals  " .. value .. day.count .. "|r"
+  parts[#parts + 1] = "Runes  " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
+  statsText:SetText(table.concat(parts, "     "))
 end
 
 local function refreshAd()
@@ -460,7 +533,7 @@ local function refreshAd()
     UI.Color(adText, C.soft)
   end
   progress = math.max(0, math.min(1, progress))
-  adFill:SetWidth(math.max(1, WIDTH * progress))
+  adFill:SetWidth(math.max(1, (INNER - 12) * progress))
   adFill:SetShown(progress > 0)
 end
 
@@ -471,11 +544,11 @@ local function refreshNotice()
     notice:Hide()
     return 0
   end
-  local look = NOTICE[tone] or { bg = C.sunk, text = C.soft }
-  UI.Paint(notice.bg, look.bg)
+  local look = NOTICE[tone] or { bg = C.surface, text = C.soft }
+  notice.bg:SetColor(look.bg)
   UI.Color(notice.text, look.text)
   notice.text:SetText(UI.Iconize(text))
-  local height = math.floor((notice.text:GetStringHeight() or 14) + 16)
+  local height = math.floor((notice.text:GetStringHeight() or 14) + 18)
   notice:SetHeight(height)
   notice:Show()
   return height
@@ -485,12 +558,12 @@ local function refreshState(button)
   local open = ns.open or Shop.demo ~= nil
   button.label:SetText(open and "Open" or "Closed")
   if open then
-    UI.Paint(button.bg, { 0.043, 0.133, 0.078 })
-    UI.Paint(button.dot, { 0.24, 0.86, 0.48 })
+    button.bg:SetColor({ 0.05, 0.16, 0.09 })
+    button.dot:SetVertexColor(0.3, 0.9, 0.55)
     UI.Color(button.label, C.good)
   else
-    UI.Paint(button.bg, C.surface)
-    UI.Paint(button.dot, C.faint)
+    button.bg:SetColor(C.surface)
+    button.dot:SetVertexColor(C.faint[1], C.faint[2], C.faint[3])
     UI.Color(button.label, C.dim)
   end
 end
@@ -503,11 +576,11 @@ function ns.Refresh()
   refreshAd()
   local queue = Shop.Visible()
   refreshStrip(queue)
-  local y = HERO_TOP + HERO_HEIGHT + 8 + stripHeight + 8
+  local y = HERO_TOP + HERO_HEIGHT + 8 + stripHeight + 10
   local noticeHeight = refreshNotice()
   if noticeHeight > 0 then
     notice:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -y)
-    y = y + noticeHeight + 4
+    y = y + noticeHeight + 6
   end
   local shown = math.min(#queue, ROWS)
   for i = 1, ROWS do
@@ -531,7 +604,7 @@ function ns.Refresh()
   end
   if shown == 0 then
     emptyText:SetText(ns.open and "Nobody is waiting." or "Shop is closed. Click Closed to start.")
-    emptyText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, -(y + 8))
+    emptyText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 8, -(y + 8))
     emptyText:Show()
     y = y + 32
   else
@@ -539,12 +612,12 @@ function ns.Refresh()
     y = y + shown * ROW_HEIGHT
     if #queue > ROWS then
       emptyText:SetText("+" .. (#queue - ROWS) .. " more waiting")
-      emptyText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 6, -(y + 4))
+      emptyText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 8, -(y + 4))
       emptyText:Show()
       y = y + 22
     end
   end
-  y = y + 8 + FOOTER_HEIGHT
+  y = y + 4 + FOOTER_HEIGHT
   if InCombatLockdown() then
     secureDirty = true
   else
@@ -565,25 +638,30 @@ function ns.Toggle()
 end
 
 local function buildOptionsButton()
-  local button = CreateFrame("Button", nil, frame)
-  button:SetSize(28, 26)
-  button.bg = button:CreateTexture(nil, "BACKGROUND")
-  button.bg:SetAllPoints()
-  UI.Hover(button, button.bg, C.raised, C.raised, 0, 1)
+  local button = UI.Ghost(frame, 28)
   local parts = {}
-  local function bar(width, height, x, y)
-    local texture = button:CreateTexture(nil, "ARTWORK")
-    texture:SetSize(width, height)
+  local function bar(width, height, x, y, round)
+    local texture = round and UI.Dot(button, width) or button:CreateTexture(nil, "ARTWORK")
+    if not round then texture:SetSize(width, height) end
     texture:SetPoint("CENTER", x, y)
-    UI.Paint(texture, C.faint)
-    parts[#parts + 1] = texture
+    parts[#parts + 1] = { texture = texture, round = round }
   end
   bar(14, 2, 0, 3)
   bar(14, 2, 0, -3)
-  bar(3, 6, 3, 3)
-  bar(3, 6, -3, -3)
-  button:HookScript("OnEnter", function() for _, part in ipairs(parts) do UI.Paint(part, C.text) end end)
-  button:HookScript("OnLeave", function() for _, part in ipairs(parts) do UI.Paint(part, C.faint) end end)
+  bar(6, 6, 3, 3, true)
+  bar(6, 6, -3, -3, true)
+  local function paint(color)
+    for _, part in ipairs(parts) do
+      if part.round then
+        part.texture:SetVertexColor(color[1], color[2], color[3])
+      else
+        UI.Paint(part.texture, color)
+      end
+    end
+  end
+  paint(C.faint)
+  button:HookScript("OnEnter", function() paint(C.text) end)
+  button:HookScript("OnLeave", function() paint(C.faint) end)
   button:SetScript("OnClick", function() ns.ToggleOptions() end)
   UI.Tooltip(button, "Options")
   return button
@@ -591,13 +669,11 @@ end
 
 local function buildStateButton()
   local button = CreateFrame("Button", nil, frame)
-  button:SetSize(70, 26)
-  button.bg = button:CreateTexture(nil, "BACKGROUND")
-  button.bg:SetAllPoints()
-  button.dot = button:CreateTexture(nil, "ARTWORK")
-  button.dot:SetSize(6, 6)
-  button.dot:SetPoint("LEFT", 10, 0)
-  button.label = UI.Label(button, 14, C.good)
+  button:SetSize(78, 28)
+  button.bg = UI.Round(button, 14)
+  button.dot = UI.Dot(button, 8)
+  button.dot:SetPoint("LEFT", 12, 0)
+  button.label = UI.Title(button, 14, C.good)
   button.label:SetPoint("LEFT", button.dot, "RIGHT", 7, 0)
   button:SetScript("OnClick", function() Shop.SetOpen(not ns.open) end)
   UI.Tooltip(button, "Shop", "Open: whispers and chat requests are answered and invited. Closed: nothing is sent.")
@@ -609,31 +685,26 @@ local function buildCastButton()
   button:SetSize(INNER, HERO_HEIGHT)
   button:SetPoint("TOPLEFT", PAD, -HERO_TOP)
   button:RegisterForClicks("AnyUp", "AnyDown")
-  button.bg = button:CreateTexture(nil, "BACKGROUND")
-  button.bg:SetAllPoints()
-  button.glow = button:CreateTexture(nil, "BORDER")
-  button.glow:SetPoint("TOPLEFT")
-  button.glow:SetPoint("BOTTOMLEFT")
-  button.glow:SetWidth(INNER * 0.7)
-  button.glow:Hide()
+  button.bg = UI.Round(button, 10)
   button.icon = button:CreateTexture(nil, "ARTWORK")
-  button.icon:SetSize(52, 52)
-  button.icon:SetPoint("LEFT", 12, 0)
+  button.icon:SetSize(54, 54)
+  button.icon:SetPoint("LEFT", 13, 0)
   button.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-  button.title = UI.Title(button, 22, C.text)
-  button.title:SetPoint("TOPLEFT", button.icon, "TOPRIGHT", 14, -4)
-  button.sub = UI.Label(button, 14, C.soft)
-  button.sub:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", 14, 5)
-  button.sub:SetWidth(INNER - 52 - 12 - 14 - 54)
-  button.keyBg = button:CreateTexture(nil, "ARTWORK")
-  button.keyBg:SetSize(34, 30)
-  button.keyBg:SetPoint("RIGHT", -12, 0)
-  UI.Paint(button.keyBg, C.ground, 0.4)
-  button.keyText = UI.Label(button, 15, C.text, nil, "CENTER")
-  button.keyText:SetPoint("CENTER", button.keyBg, "CENTER")
-  button.shine = button:CreateTexture(nil, "HIGHLIGHT")
-  button.shine:SetAllPoints()
-  UI.Paint(button.shine, { 1, 1, 1 }, 0.05)
+  UI.RoundIcon(button, button.icon)
+  button.title = UI.Title(button, 24, C.text)
+  button.title:SetPoint("TOPLEFT", button.icon, "TOPRIGHT", 14, -5)
+  button.sub = UI.Label(button, 15, C.soft)
+  button.sub:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", 14, 6)
+  button.sub:SetWidth(INNER - 54 - 13 - 14 - 60)
+  local key = CreateFrame("Frame", nil, button)
+  key:SetSize(38, 32)
+  key:SetPoint("RIGHT", -13, 0)
+  button.keyBg = UI.Round(key, 8, "ARTWORK")
+  button.keyText = UI.Title(key, 16, C.text)
+  button.keyText:SetJustifyH("CENTER")
+  button.keyText:SetPoint("CENTER", 0, 0)
+  local shine = UI.Round(button, 10, "HIGHLIGHT")
+  shine:SetColor({ 1, 1, 1 }, 0.05)
   return button
 end
 
@@ -642,35 +713,30 @@ local function buildFooter()
   bar:SetHeight(FOOTER_HEIGHT)
   bar:SetPoint("BOTTOMLEFT")
   bar:SetPoint("BOTTOMRIGHT")
-  local bg = bar:CreateTexture(nil, "BACKGROUND")
-  bg:SetAllPoints()
-  UI.Paint(bg, C.footer)
   local track = bar:CreateTexture(nil, "BORDER")
-  track:SetPoint("TOPLEFT")
-  track:SetPoint("TOPRIGHT")
+  track:SetPoint("TOPLEFT", PAD + 6, 0)
+  track:SetPoint("TOPRIGHT", -PAD - 6, 0)
   track:SetHeight(2)
   UI.Paint(track, C.surface)
   adFill = bar:CreateTexture(nil, "ARTWORK")
-  adFill:SetPoint("TOPLEFT")
+  adFill:SetPoint("TOPLEFT", PAD + 6, 0)
   adFill:SetHeight(2)
   UI.Paint(adFill, C.accent)
   adText = UI.Label(bar, 14, C.dim)
-  adText:SetPoint("LEFT", 14, -1)
-  local advertise = UI.Button(bar, "Advertise now", 112, 28, { 0.063, 0.137, 0.247 }, { 0.81, 0.9, 1 })
+  adText:SetPoint("LEFT", PAD + 6, -1)
+  local advertise = UI.Button(bar, "Advertise now", 120, 30, { 0.08, 0.19, 0.34 }, { 0.84, 0.92, 1 })
   advertise:SetPoint("RIGHT", -PAD, -1)
   advertise:SetScript("OnClick", function() Shop.Advertise() end)
   UI.Tooltip(advertise, "Advertise", "Posts your ad line once. The game only allows this from a click.")
-  return bar
 end
 
 local function buildNotice()
   local box = CreateFrame("Frame", nil, frame)
   box:SetWidth(INNER)
-  box.bg = box:CreateTexture(nil, "BACKGROUND")
-  box.bg:SetAllPoints()
-  box.text = UI.Label(box, 14, C.soft)
-  box.text:SetPoint("TOPLEFT", 10, -8)
-  box.text:SetWidth(INNER - 20)
+  box.bg = UI.Round(box, 8)
+  box.text = UI.Label(box, 15, C.soft)
+  box.text:SetPoint("TOPLEFT", 12, -9)
+  box.text:SetWidth(INNER - 24)
   box.text:SetWordWrap(true)
   box:Hide()
   return box
@@ -700,26 +766,26 @@ function ns.BuildUI()
   end
   UI.Window(frame)
 
-  local title = UI.Title(frame, 17, C.accent)
-  title:SetPoint("TOPLEFT", 14, -13)
+  local title = UI.Title(frame, 18, C.text)
+  title:SetPoint("TOPLEFT", PAD + 6, -15)
   title:SetText("PortalShop")
 
   local close = UI.Close(frame, function() ns.Toggle() end)
-  close:SetPoint("TOPRIGHT", -6, -7)
+  close:SetPoint("TOPRIGHT", -8, -9)
   local options = buildOptionsButton()
   options:SetPoint("RIGHT", close, "LEFT", -2, 0)
   frame.state = buildStateButton()
   frame.state:SetPoint("RIGHT", options, "LEFT", -6, 0)
 
   statsText = UI.Label(frame, 14, C.dim)
-  statsText:SetPoint("TOPLEFT", 14, -38)
+  statsText:SetPoint("TOPLEFT", PAD + 6, -42)
 
   castButton = buildCastButton()
 
   hereCell = buildCell(frame)
-  UI.Paint(hereCell.bg, C.ground, 0)
+  hereCell.bg:SetColor(C.sunk)
   hereCell.icon:SetDesaturated(true)
-  hereCell.icon:SetAlpha(0.45)
+  hereCell.icon:SetAlpha(0.4)
   hereCell.name:SetText("You are here")
   UI.Color(hereCell.name, C.faint)
   UI.Tooltip(hereCell, "You are here", "No portal is offered to the city you stand in.")
@@ -727,8 +793,8 @@ function ns.BuildUI()
 
   notice = buildNotice()
 
-  emptyText = UI.Label(frame, 14, C.dim)
-  emptyText:SetWidth(INNER - 12)
+  emptyText = UI.Label(frame, 15, C.dim)
+  emptyText:SetWidth(INNER - 16)
 
   buildFooter()
 
