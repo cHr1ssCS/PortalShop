@@ -81,6 +81,10 @@ Say what the player wrote and what PortalShop did. `/ps log` shows both.
 `tools/package.ps1 -Version 1.0.0` builds the zip into `dist/`. Pushing a tag such as `v1.0.1` releases
 through the CurseForge packager, which reads `.pkgmeta`.
 
+## Credits
+
+The font is [Barlow Semi Condensed](https://github.com/jpt/barlow) by Jeremy Tribby, under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
+
 ## Made by Streambliss
 
 PortalShop is free and made by [Streambliss](https://streambliss.cloud), the game clip recorder.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0
+
+- New look: black window, rounded shapes, coin icons and a font of its own.
+- The portal button takes the colour of the portal and names who has paid.
+- Your portals sit in a row with the number of people waiting for each.
+- While nothing is due, the big button shows who you are waiting for.
+- Options are grouped into Customers, Group and Ads, with a preview of the next ad.
+- Advertise now only shows when ads do not repeat on your key press.
+- Ads go only to channels you are in, so no more "not in channel" errors.
+- Another mage calling out a portal is no longer read as a customer.
+- A closed shop sends nothing at all.
+
 ## 1.0.1
 
 - Released through the CurseForge packager. Nothing changes in game.
