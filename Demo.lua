@@ -2,7 +2,7 @@ local _, ns = ...
 
 local Shop = ns.Shop
 
-local FIGURES = { gold = 96500, count = 23, rate = 31200 }
+local FIGURES = { gold = 96500, count = 23, rate = 31200, adIn = 46 }
 local NOTICE_SECONDS = 3600
 
 local CAST = {

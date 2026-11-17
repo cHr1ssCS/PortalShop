@@ -517,7 +517,7 @@ local function refreshStats()
 end
 
 local function refreshAd()
-  local wait = Shop.AdReadyIn()
+  local wait = Shop.demo and Shop.demo.adIn or Shop.AdReadyIn()
   local gap = math.max(30, tonumber(ns.db.adEvery) or 60)
   local progress = 1
   if wait > 0 then
