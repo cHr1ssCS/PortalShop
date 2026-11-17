@@ -527,6 +527,9 @@ local function refreshAd()
   elseif Shop.AutoAdArmed() then
     adText:SetText("Ad goes out on your next key press")
     UI.Color(adText, C.accent)
+  elseif ns.db.autoAd and not ns.open then
+    adText:SetText("Ads start when the shop is open")
+    UI.Color(adText, C.dim)
   else
     adText:SetText("Ready to advertise")
     UI.Color(adText, C.soft)

@@ -190,8 +190,10 @@ local function build()
     if preview then preview:SetText(UI.Hex({ 1, 0.75, 0.63 }) .. "[Trade]|r " .. ns.Shop.AdText()) end
   end)
   y = y + FIELD_HEIGHT + 6
-  caption(panel, "Leave empty for the built-in lines. {cities}, {price} and {where} are filled in.", PAD, y)
-  y = y + 26
+  local hint = caption(panel, "Leave empty for the built-in lines. {cities}, {price} and {where} are filled in.", PAD, y)
+  hint:SetWidth(INNER)
+  hint:SetWordWrap(true)
+  y = y + 40
 
   local box = CreateFrame("Frame", nil, panel)
   box:SetSize(INNER, PREVIEW_HEIGHT)
