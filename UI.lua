@@ -12,7 +12,7 @@ local HERO_HEIGHT = 80
 local CELL_HEIGHT = 38
 local CELL_GAP = 6
 local CELLS_PER_ROW = 3
-local FOOTER_HEIGHT = 48
+local FOOTER_HEIGHT = 42
 local ADDON = "Interface\\AddOns\\PortalShop\\"
 local TITLE_FONT = ADDON .. "fonts\\BarlowSemiCondensed-SemiBold.ttf"
 local BODY_FONT = ADDON .. "fonts\\BarlowSemiCondensed-Medium.ttf"
@@ -240,7 +240,7 @@ local function firstName(name)
   return string.match(name or "", "^(%S+)") or name or ""
 end
 
-local frame, castButton, statsText, emptyText, adText, adFill
+local frame, castButton, statsText, emptyText, adText, adFill, advertise
 local notice
 local rows, portalButtons = {}, {}
 local hereCell
@@ -535,6 +535,7 @@ local function refreshAd()
     adText:SetText("Ready to advertise")
     UI.Color(adText, C.soft)
   end
+  advertise:SetShown(ns.db.autoAd ~= true)
   progress = math.max(0, math.min(1, progress))
   adFill:SetWidth(math.max(1, (INNER - 12) * progress))
   adFill:SetShown(progress > 0)
@@ -727,7 +728,7 @@ local function buildFooter()
   UI.Paint(adFill, C.accent)
   adText = UI.Label(bar, 14, C.dim)
   adText:SetPoint("LEFT", PAD + 6, -1)
-  local advertise = UI.Button(bar, "Advertise now", 120, 30, { 0.08, 0.19, 0.34 }, { 0.84, 0.92, 1 })
+  advertise = UI.Button(bar, "Advertise now", 120, 30, { 0.08, 0.19, 0.34 }, { 0.84, 0.92, 1 })
   advertise:SetPoint("RIGHT", -PAD, -1)
   advertise:SetScript("OnClick", function() Shop.Advertise() end)
   UI.Tooltip(advertise, "Advertise", "Posts your ad line once. The game only allows this from a click.")
