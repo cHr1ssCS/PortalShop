@@ -4,6 +4,7 @@
 ## Version: @project-version@
 ## Author: Streambliss
 ## X-Website: https://streambliss.cloud
+## X-Curse-Project-ID: 1811946
 ## SavedVariables: PortalShopDB
 ## IconTexture: Interface\Icons\Spell_Arcane_PortalOrgrimmar
 
