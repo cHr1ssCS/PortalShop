@@ -228,16 +228,12 @@ local function buildCell(parent, name, secure)
   return cell
 end
 
-local function cellWidth()
-  return math.floor((INNER - CELL_GAP * (CELLS_PER_ROW - 1)) / CELLS_PER_ROW)
-end
-
-local function placeCell(cell, index)
-  local width = cellWidth()
-  local column = (index - 1) % CELLS_PER_ROW
-  local line = math.floor((index - 1) / CELLS_PER_ROW)
+local function placeCell(cell, index, perRow)
+  local width = math.floor((INNER - CELL_GAP * (perRow - 1)) / perRow)
+  local column = (index - 1) % perRow
+  local line = math.floor((index - 1) / perRow)
   cell:SetWidth(width)
-  cell.name:SetWidth(width - 26 - 5 - 7 - 26)
+  cell.name:SetWidth(width - 26 - 5 - 7 - 30)
   cell:ClearAllPoints()
   cell:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + column * (width + CELL_GAP),
     -(HERO_TOP + HERO_HEIGHT + 8 + line * (CELL_HEIGHT + CELL_GAP)))
@@ -257,6 +253,9 @@ function ns.RebuildPortalButtons()
     secureDirty = true
     return
   end
+  local here = herePortal()
+  local cells = #Shop.offered + (here and 1 or 0)
+  local perRow = math.max(1, math.min(CELLS_PER_ROW, cells))
   for i, portal in ipairs(Shop.offered) do
     local button = portalButtons[i]
     if not button then
@@ -278,17 +277,14 @@ function ns.RebuildPortalButtons()
     button.name:SetText(portal.name)
     button:SetAttribute("type", "spell")
     button:SetAttribute("spell", portal.spellName)
-    placeCell(button, i)
+    placeCell(button, i, perRow)
     button:Show()
   end
   for i = #Shop.offered + 1, #portalButtons do portalButtons[i]:Hide() end
 
-  local cells = #Shop.offered
-  local here = herePortal()
   if here then
-    cells = cells + 1
     hereCell.icon:SetTexture(ns.SpellIcon(here.spell) or UNKNOWN_ICON)
-    placeCell(hereCell, cells)
+    placeCell(hereCell, cells, perRow)
     hereCell:Show()
   else
     hereCell:Hide()
