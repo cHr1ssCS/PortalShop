@@ -1,0 +1,17 @@
+# Changelog
+
+## 1.0.0
+
+First release.
+
+- Answers portal requests by whisper and invites the player.
+- Reads Trade, General, say and yell for requests, including routes such as "UC > OG" and "UC - TB".
+- Understands long sentences, capitals, typos, corrections and "not X, Y".
+- Asks back when two cities are named or the answer is unclear.
+- Tracks the trade window and whispers the missing amount on a short payment.
+- One button and one key for the portal that is due.
+- Declines invites sent to you and invites the sender instead.
+- Removes finished customers and turns a full party into a raid.
+- Rotating ad lines with your city, destinations and price, or your own line.
+- Earnings today, gold per hour, tips, sales per city, rune warning.
+- Block list and a log of every decision.

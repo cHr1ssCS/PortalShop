@@ -1,0 +1,7 @@
+package-as: PortalShop
+
+ignore:
+  - tests
+  - tools
+  - docs
+  - dist

@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: |cff73b8ffPortalShop|r
+## Notes: Runs a mage portal stand: answers requests, invites, tracks payment and puts the right portal on one button. /ps
+## Version: @project-version@
+## Author: Streambliss
+## X-Website: https://streambliss.cloud
+## SavedVariables: PortalShopDB
+## IconTexture: Interface\Icons\Spell_Arcane_PortalOrgrimmar
+
+Parser.lua
+Core.lua
+Shop.lua
+Messages.lua
+Chat.lua
+Trade.lua
+Ads.lua
+Demo.lua
+UI.lua
+Options.lua
+Commands.lua

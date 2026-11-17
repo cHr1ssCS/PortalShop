@@ -1,0 +1,35 @@
+param(
+  [Parameter(Mandatory = $true)]
+  [string]$Version
+)
+
+$ErrorActionPreference = 'Stop'
+$root = Split-Path $PSScriptRoot -Parent
+$tocPath = Join-Path $root 'PortalShop.toc'
+$toc = Get-Content $tocPath -Raw
+$luaFiles = ($toc -split "`r?`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ -like '*.lua' }
+$files = @('PortalShop.toc') + $luaFiles + @('README.md', 'CHANGELOG.md', 'LICENSE')
+
+$dist = Join-Path $root 'dist'
+New-Item -ItemType Directory -Force $dist | Out-Null
+$zipPath = Join-Path $dist "PortalShop-$Version.zip"
+if (Test-Path $zipPath) { Remove-Item $zipPath -Confirm:$false }
+
+Add-Type -AssemblyName System.IO.Compression
+$stream = [System.IO.File]::Open($zipPath, [System.IO.FileMode]::Create)
+$archive = New-Object System.IO.Compression.ZipArchive($stream, [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+  foreach ($file in $files) {
+    $text = Get-Content (Join-Path $root $file) -Raw
+    $text = $text.Replace('@project-version@', $Version)
+    $entry = $archive.CreateEntry("PortalShop/$file", [System.IO.Compression.CompressionLevel]::Optimal)
+    $writer = New-Object System.IO.StreamWriter($entry.Open(), (New-Object System.Text.UTF8Encoding($false)))
+    $writer.Write($text)
+    $writer.Dispose()
+  }
+} finally {
+  $archive.Dispose()
+  $stream.Dispose()
+}
+
+Write-Output "$zipPath ($($files.Count) files)"
