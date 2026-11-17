@@ -59,7 +59,7 @@ local TINTS = {
   theramore = { 0.4, 0.75, 0.9 },
 }
 
-local UI = { C = C, TITLE_FONT = TITLE_FONT, BODY_FONT = BODY_FONT, ROUND = ROUND }
+local UI = { C = C, BODY_FONT = BODY_FONT }
 ns.UI = UI
 
 function UI.Paint(texture, color, alpha)
@@ -232,10 +232,6 @@ function UI.Window(frame)
   UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)
 end
 
-function ns.FlatButton(parent, text, width, height)
-  return UI.Button(parent, text, width, height)
-end
-
 local function firstName(name)
   return string.match(name or "", "^(%S+)") or name or ""
 end
@@ -285,7 +281,7 @@ local function buildCell(parent, name, secure)
   UI.RoundIcon(cell, cell.icon)
   cell.name = UI.Title(cell, 14, C.soft)
   cell.name:SetPoint("LEFT", cell.icon, "RIGHT", 8, 0)
-  cell.count = UI.Title(cell, 14, C.dim, nil)
+  cell.count = UI.Title(cell, 14, C.dim)
   cell.count:SetJustifyH("RIGHT")
   cell.count:SetPoint("RIGHT", -10, 0)
   return cell
