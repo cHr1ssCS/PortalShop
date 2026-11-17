@@ -22,12 +22,18 @@ function Shop.AutoAdArmed()
   return ns.open and ns.db.autoAd == true and Shop.AdReadyIn() == 0
 end
 
+local function joined(id)
+  if not GetChannelName then return true end
+  local ok, number = pcall(GetChannelName, id)
+  return not ok or ns.IsSecret(number) or (tonumber(number) or 0) > 0
+end
+
 local function wantedChannels()
   local list = { GetChannelList() }
   local ids = {}
   for i = 1, #list, 3 do
-    local id, name = ns.Number(list[i]), ns.Text(list[i + 1])
-    if id and name then
+    local id, name, disabled = ns.Number(list[i]), ns.Text(list[i + 1]), list[i + 2]
+    if id and name and disabled ~= true and joined(id) then
       local lowered = string.lower(name)
       if (ns.db.adTrade and string.find(lowered, "^trade")) or (ns.db.adGeneral and string.find(lowered, "^general")) then
         ids[#ids + 1] = id
