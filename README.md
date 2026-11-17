@@ -79,7 +79,7 @@ Say what the player wrote and what PortalShop did. `/ps log` shows both.
 ## Development
 
 `tools/package.ps1 -Version 1.0.0` builds the zip into `dist/`. Pushing a tag such as `v1.0.1` releases
-through the [BigWigs packager](https://github.com/BigWigsMods/packager).
+through the CurseForge packager, which reads `.pkgmeta`.
 
 ## Made by Streambliss
 
