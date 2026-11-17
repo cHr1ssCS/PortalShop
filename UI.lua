@@ -449,7 +449,7 @@ local function idleLine()
     end
   end
   if not ns.open and not Shop.demo then return "Shop is closed", "Open it to answer requests" end
-  return "No portal due", "Lights up when someone has paid"
+  return "No portal due", "Lights up once someone pays"
 end
 
 local function refreshCast()
@@ -458,6 +458,9 @@ local function refreshCast()
   castButton.keyBg:SetShown(key ~= "")
   castButton.keyText:SetShown(key ~= "")
   castButton.keyText:SetText(key)
+  local textWidth = INNER - 54 - 13 - 14 - (key ~= "" and 62 or 14)
+  castButton.title:SetWidth(textWidth)
+  castButton.sub:SetWidth(textWidth)
   if portal then
     local tint = TINTS[portal.key] or C.accent
     castButton.icon:SetTexture(ns.SpellIcon(portal.spell) or UNKNOWN_ICON)
@@ -510,11 +513,11 @@ local function refreshStats()
   local runes = ns.RuneCount()
   local rate = Shop.demo and Shop.demo.rate or Shop.PerHour()
   local value = UI.Hex(C.text)
-  local parts = { "Today  " .. value .. UI.Coins(day.gold) .. "|r" }
-  if rate then parts[#parts + 1] = "Hour  " .. value .. UI.Coins(math.floor(rate / 100) * 100) .. "|r" end
-  parts[#parts + 1] = "Portals  " .. value .. day.count .. "|r"
-  parts[#parts + 1] = "Runes  " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
-  statsText:SetText(table.concat(parts, "     "))
+  local parts = { "Today " .. value .. UI.Coins(day.gold) .. "|r" }
+  if rate then parts[#parts + 1] = "Hour " .. value .. UI.Coins(math.floor(rate / 100) * 100) .. "|r" end
+  parts[#parts + 1] = "Portals " .. value .. day.count .. "|r"
+  parts[#parts + 1] = "Runes " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
+  statsText:SetText(table.concat(parts, "    "))
 end
 
 local function refreshAd()
@@ -617,7 +620,7 @@ function ns.Refresh()
       y = y + 22
     end
   end
-  y = y + 4 + FOOTER_HEIGHT
+  y = y + 12 + FOOTER_HEIGHT
   if InCombatLockdown() then
     secureDirty = true
   else
@@ -777,8 +780,9 @@ function ns.BuildUI()
   frame.state = buildStateButton()
   frame.state:SetPoint("RIGHT", options, "LEFT", -6, 0)
 
-  statsText = UI.Label(frame, 14, C.dim)
+  statsText = UI.Label(frame, 13, C.dim)
   statsText:SetPoint("TOPLEFT", PAD + 6, -42)
+  statsText:SetWidth(INNER - 12)
 
   castButton = buildCastButton()
 
