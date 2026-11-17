@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Released through the CurseForge packager. Nothing changes in game.
+
 ## 1.0.0
 
 First release.
