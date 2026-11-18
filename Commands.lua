@@ -1,8 +1,13 @@
-local _, ns = ...
+local ADDON, ns = ...
 
 local Shop = ns.Shop
 
-local LOG_LINES = 15
+local LOG_WIDTH = 620
+local LOG_HEIGHT = 420
+local LOG_SCROLL = 40
+
+local logFrame, logBox
+local logContent = ""
 
 local function printStats()
   local stats, day = ns.db.stats, ns.Today()
@@ -19,17 +24,97 @@ local function printStats()
   end
 end
 
-local function printLog()
-  local list = ns.db.log
-  if #list == 0 then
+local function version()
+  local read = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+  if not read then return "?" end
+  local ok, value = pcall(read, ADDON, "Version")
+  return ok and ns.Text(value) or "?"
+end
+
+local function logText()
+  local lines = { "PortalShop " .. version() .. ", " .. date("%Y-%m-%d") .. ", in " .. Shop.Where() }
+  for _, entry in ipairs(ns.db.log) do
+    lines[#lines + 1] = entry.at .. " " .. entry.where .. " " .. entry.from .. ": \"" .. entry.text .. "\" " .. entry.result
+  end
+  return table.concat(lines, "\n")
+end
+
+local function buildLog()
+  local UI, C = ns.UI, ns.UI.C
+  logFrame = CreateFrame("Frame", "PortalShopLog", UIParent)
+  logFrame:SetSize(LOG_WIDTH, LOG_HEIGHT)
+  logFrame:SetPoint("CENTER")
+  logFrame:SetFrameStrata("DIALOG")
+  logFrame:SetClampedToScreen(true)
+  logFrame:EnableMouse(true)
+  logFrame:SetMovable(true)
+  logFrame:RegisterForDrag("LeftButton")
+  logFrame:SetScript("OnDragStart", logFrame.StartMoving)
+  logFrame:SetScript("OnDragStop", logFrame.StopMovingOrSizing)
+  UI.Window(logFrame)
+
+  local title = UI.Title(logFrame, 18, C.text)
+  title:SetPoint("TOPLEFT", 16, -15)
+  title:SetText("Log")
+  local hint = UI.Label(logFrame, 13, C.dim)
+  hint:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 10, 1)
+  hint:SetText("All selected. Press Ctrl+C to copy.")
+  local close = UI.Close(logFrame, function() logFrame:Hide() end)
+  close:SetPoint("TOPRIGHT", -8, -9)
+
+  local well = CreateFrame("Frame", nil, logFrame)
+  well:SetPoint("TOPLEFT", 14, -46)
+  well:SetPoint("BOTTOMRIGHT", -14, 14)
+  UI.Round(well, 8):SetColor(C.surface)
+
+  local scroll = CreateFrame("ScrollFrame", nil, well)
+  scroll:SetPoint("TOPLEFT", 12, -10)
+  scroll:SetPoint("BOTTOMRIGHT", -12, 10)
+  scroll:EnableMouseWheel(true)
+  scroll:SetScript("OnMouseWheel", function(self, delta)
+    local range = self:GetVerticalScrollRange()
+    self:SetVerticalScroll(math.max(0, math.min(range, self:GetVerticalScroll() - delta * LOG_SCROLL)))
+  end)
+
+  logBox = CreateFrame("EditBox", "PortalShopLogText", scroll)
+  logBox:SetMultiLine(true)
+  logBox:SetAutoFocus(false)
+  logBox:SetMaxLetters(0)
+  logBox:SetFontObject("ChatFontNormal")
+  logBox:SetFont(UI.BODY_FONT, 13, "")
+  logBox:SetTextColor(C.soft[1], C.soft[2], C.soft[3])
+  logBox:SetWidth(LOG_WIDTH - 52)
+  scroll:SetScrollChild(logBox)
+  logBox:SetScript("OnCursorChanged", function(_, _, y, _, height)
+    local top, view = scroll:GetVerticalScroll(), scroll:GetHeight()
+    y = -y
+    if y < top then
+      scroll:SetVerticalScroll(y)
+    elseif y + height > top + view then
+      scroll:SetVerticalScroll(y + height - view)
+    end
+  end)
+  logBox:SetScript("OnTextChanged", function(self, typed)
+    if not typed then return end
+    self:SetText(logContent)
+    self:HighlightText()
+  end)
+  logBox:SetScript("OnMouseUp", function(self) self:HighlightText() end)
+  logBox:SetScript("OnEscapePressed", function() logFrame:Hide() end)
+  logFrame:Hide()
+end
+
+local function showLog()
+  if #ns.db.log == 0 then
     ns.Print("Nothing logged yet.")
     return
   end
-  for i = math.max(1, #list - LOG_LINES + 1), #list do
-    local entry = list[i]
-    ns.Print(entry.at .. " " .. entry.where .. " " .. entry.from .. ": " .. entry.text ..
-      " |cff73b8ff" .. entry.result .. "|r")
-  end
+  if not logFrame then buildLog() end
+  logContent = logText()
+  logBox:SetText(logContent)
+  logFrame:Show()
+  logBox:SetFocus()
+  logBox:HighlightText()
 end
 
 local function printHelp()
@@ -39,7 +124,7 @@ local function printHelp()
   ns.Print("/ps key F5, /ps key none - key for the portal button")
   ns.Print("/ps block Name, /ps unblock Name")
   ns.Print("/ps stats - earnings")
-  ns.Print("/ps log - last messages and what was done with them")
+  ns.Print("/ps log - what was done with each message, ready to copy")
 end
 
 local function setPrice(text)
@@ -80,7 +165,7 @@ local COMMANDS = {
   block = block,
   unblock = unblock,
   stats = printStats,
-  log = printLog,
+  log = showLog,
   demo = function() Shop.ToggleDemo() end,
 }
 

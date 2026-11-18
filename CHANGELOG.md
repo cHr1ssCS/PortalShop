@@ -9,6 +9,7 @@
 - The thank-you whisper goes out right after the trade, not when you cast.
 - Paying while a portal to that city is open counts as served, so no late "portal is open" whisper.
 - Trade and Trade (Services) have their own switch for ads. Turning off Trade no longer stops ads in Services.
+- /ps log opens a window with the whole log selected, ready to copy with Ctrl+C.
 - Portals that need no Rune of Portals (legacy points) are no longer blocked.
 
 ## 1.1.0
