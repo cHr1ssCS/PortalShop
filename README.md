@@ -22,8 +22,13 @@ Built and tested on World of Warcraft: Forever (interface 16001), English client
 - **Advertises.** Three built-in lines rotate, with your city, your destinations and your price filled
   in. You can write your own line instead.
 - **Counts.** Gold today, gold per hour, portals sold, tips, sales per city, and runes left.
+- **Shows what each day made.** The Earnings window has one bar per day of the month. Click a day for its
+  total, open time, gold per hour, tips, how the gold grew through the day, where everyone went and every
+  single portal.
 
 Only portals your character knows are offered, and never one to the city you are standing in.
+
+![Earnings window next to the PortalShop window](docs/screenshots/window-and-earnings.png)
 
 ## Getting started
 
