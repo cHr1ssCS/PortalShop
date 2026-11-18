@@ -4,6 +4,7 @@
 
 - New option: invite people who ask for a portal in chat, on by default.
 - Someone who whispers again after missing your invite gets a new one.
+- Someone already in a group is invited again every 20 seconds for two minutes, so they only have to leave it. The repeated "is already in a group" lines stay out of your chat.
 - A full group or raid now tells you why nobody gets invited.
 - The thank-you whisper goes out right after the trade, not when you cast.
 - Paying while a portal to that city is open counts as served, so no late "portal is open" whisper.

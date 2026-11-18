@@ -273,6 +273,7 @@ function Shop.SyncRoster()
     local status = customer.status
     customer.unit = present[customer.key]
     if customer.unit then
+      customer.busySince = nil
       local waiting = status ~= "joined" and status ~= "paid" and status ~= "ported"
       if waiting or (status == "joined" and Shop.HasPaid(customer)) then
         Shop.SetStatus(customer, Shop.HasPaid(customer) and "paid" or "joined")
@@ -298,7 +299,7 @@ local function unitGone(unit)
   return not ns.IsSecret(visible) and visible == false
 end
 
-local EXPIRY = { lead = LEAD_TTL, invited = INVITE_TTL, busy = BUSY_TTL, left = LEFT_TTL }
+local EXPIRY = { lead = LEAD_TTL, invited = INVITE_TTL, left = LEFT_TTL }
 
 local function tick()
   if Shop.notice and GetTime() > Shop.notice.expires then
@@ -310,7 +311,14 @@ local function tick()
   for i = #queue, 1, -1 do
     local customer = queue[i]
     local status, age = customer.status, now - customer.since
-    if EXPIRY[status] and age > EXPIRY[status] then
+    if status == "busy" then
+      if now - (customer.busySince or customer.since) > BUSY_TTL then
+        Shop.Drop(customer)
+        ns.Changed()
+      else
+        Shop.Invite(customer)
+      end
+    elseif EXPIRY[status] and age > EXPIRY[status] then
       Shop.Drop(customer)
       ns.Changed()
     elseif status == "ported" and (age > PORTAL_TTL or (customer.unit and unitGone(customer.unit))) then

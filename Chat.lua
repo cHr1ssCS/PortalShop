@@ -235,6 +235,7 @@ local function onSystem(message)
     if customer and customer.status == "invited" then
       if rule.outcome == "busy" then
         Shop.SetStatus(customer, "busy")
+        customer.busySince = customer.busySince or GetTime()
         if ns.open then reply(customer, "busy", 120) end
       elseif customer.paid > 0 then
         Shop.SetStatus(customer, "left")
@@ -246,6 +247,15 @@ local function onSystem(message)
     end
   end
 end
+
+local function hideRepeatBusy(_, _, message)
+  message = ns.Text(message)
+  local name = message and SYSTEM[1].pattern and string.match(message, SYSTEM[1].pattern)
+  local customer = name and Shop.Find(ns.Key(name))
+  return customer ~= nil and customer.busySince ~= nil and GetTime() - customer.busySince > 1
+end
+
+if ChatFrame_AddMessageEventFilter then ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", hideRepeatBusy) end
 
 ns.On("CHAT_MSG_WHISPER", onWhisper)
 ns.On("CHAT_MSG_CHANNEL", onPublic)
