@@ -25,7 +25,7 @@ local WHISPERS = {
   thanksOpen = "Thanks! The portal to {city} is open now - click it.",
   open = "Portal to {city} is open. Safe travels!",
   noRunes = "Sorry, I am out of runes right now.",
-  wrongCity = "You are in {zone} and I am in {where}, so I can't port you from here. Please leave the group.",
+  wrongCity = "You are in {zone} and I am in {where}, so I can't port you from here. Removing you from the group, sorry!",
 }
 
 local ADS_ONE = {

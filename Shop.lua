@@ -289,8 +289,8 @@ local function wrongCity(customer)
   if mine == theirs then return false end
   customer.zone = name or "another zone"
   reply(customer, "wrongCity", 60)
-  if ns.db.autoKick then pendingKicks[#pendingKicks + 1] = customer.name end
-  Shop.SetNotice(customer.name .. " is in " .. customer.zone .. ", not in your city.", "warn", 12)
+  pendingKicks[#pendingKicks + 1] = customer.name
+  Shop.SetNotice(customer.name .. " is in " .. customer.zone .. ". Removed on your next key press.", "warn", 12)
   Shop.Drop(customer)
   return true
 end
