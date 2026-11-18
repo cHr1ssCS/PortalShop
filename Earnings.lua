@@ -35,6 +35,14 @@ local DASH = 6
 local DASH_GAP = 4
 local HOUR = 3600
 local UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+local HERO_SIZE = 50
+local HERO_COIN = 24
+local HERO_Y = 46
+local COIN_TEXTURES = {
+  "Interface\\MoneyFrame\\UI-GoldIcon",
+  "Interface\\MoneyFrame\\UI-SilverIcon",
+  "Interface\\MoneyFrame\\UI-CopperIcon",
+}
 
 local INK = {
   bar = { 0.48, 0.4, 0.16 },
@@ -53,9 +61,9 @@ local INK = {
 }
 
 local CITY_COLORS = {
-  { 0.85, 0.45, 0.18 },
+  { 0.88, 0.38, 0.16 },
   { 0.24, 0.56, 0.88 },
-  { 0.54, 0.63, 0.2 },
+  { 0.33, 0.65, 0.28 },
   { 0.63, 0.48, 0.88 },
   { 0.81, 0.36, 0.54 },
   { 0.5, 0.5, 0.5 },
@@ -330,11 +338,13 @@ local function buildColumn()
   column.bar:SetWidth(BAR_WIDTH)
   column.bar:SetPoint("BOTTOM", column, "BOTTOM", 0, CHART_H - BAR_BASE)
   column.fill = UI.Round(column.bar, 3, "ARTWORK")
-  column.closed = column:CreateTexture(nil, "ARTWORK")
+  local marks = CreateFrame("Frame", nil, column)
+  marks:SetAllPoints()
+  column.closed = marks:CreateTexture(nil, "ARTWORK")
   column.closed:SetSize(8, 2)
   column.closed:SetPoint("BOTTOM", column, "BOTTOM", 0, CHART_H - BAR_BASE)
   UI.Paint(column.closed, INK.closed)
-  column.number = UI.Title(column, 13, C.dim)
+  column.number = UI.Title(marks, 13, C.dim)
   column.number:SetJustifyH("CENTER")
   column.number:SetPoint("TOP", column, "TOP", 0, -(BAR_BASE + 9))
   column:SetScript("OnEnter", function(self)
@@ -393,6 +403,44 @@ local function buildChart()
   tip.value:SetPoint("TOPLEFT", 12, -26)
   tip:Hide()
   pieces.tip = tip
+end
+
+local function buildMoney(parent)
+  local money = {}
+  for i, texture in ipairs(COIN_TEXTURES) do
+    local number = UI.Title(parent, HERO_SIZE, { 1, 1, 1 })
+    local coin = parent:CreateTexture(nil, "ARTWORK")
+    coin:SetTexture(texture)
+    coin:SetSize(HERO_COIN, HERO_COIN)
+    coin:SetPoint("LEFT", number, "RIGHT", 6, -2)
+    money[i] = { number = number, coin = coin }
+  end
+  return money
+end
+
+local function setMoney(money, parent, copper)
+  copper = math.max(0, math.floor(copper or 0))
+  local values = { math.floor(copper / 10000), math.floor(copper % 10000 / 100), copper % 100 }
+  if copper == 0 then values[3] = -1 end
+  local left = PAD
+  for i, part in ipairs(money) do
+    local value = values[i]
+    local shown = value ~= 0
+    part.number:SetShown(shown)
+    part.coin:SetShown(shown)
+    if shown then
+      part.number:SetText(math.max(0, value))
+      place(part.number, parent, left, HERO_Y)
+      left = left + width(part.number) + 6 + HERO_COIN + 18
+    end
+  end
+end
+
+local function hideMoney(money)
+  for _, part in ipairs(money) do
+    part.number:Hide()
+    part.coin:Hide()
+  end
 end
 
 local function chip(parent)
@@ -536,10 +584,9 @@ local function buildDetail()
   place(pieces.date, detail, PAD, 22)
   pieces.live = chip(detail)
   pieces.live:SetPoint("LEFT", pieces.date, "RIGHT", 12, 0)
-  pieces.hero = UI.Title(detail, 50, { 1, 1, 1 })
-  place(pieces.hero, detail, PAD, 48)
+  pieces.hero = buildMoney(detail)
   pieces.delta = UI.Label(detail, 15, C.dim)
-  place(pieces.delta, detail, PAD, 106)
+  place(pieces.delta, detail, PAD, 108)
   pieces.stats = {}
   for i = 1, 4 do pieces.stats[i] = figure(detail, PAD + (i - 1) * STAT_GAP, 134, 13, 19) end
   pieces.dayTitle = UI.Title(detail, 14, C.soft)
@@ -714,7 +761,7 @@ end
 local function refreshStats(entry, list)
   local data = entry.data
   local gold = goldOf(entry)
-  pieces.hero:SetText(UI.Coins(gold, 30))
+  setMoney(pieces.hero, pieces.detail, gold)
   local average = otherAverage(list, entry)
   local best = bestOf(list)
   if average then
@@ -766,7 +813,7 @@ local function refreshDayChart(entry)
   for _, sale in ipairs(sales) do total = total + (sale.gold or 0) end
   local step = niceStep(total * 1.05)
   local top = math.max(step, math.ceil(total * 1.05 / step) * step)
-  local function x(stamp) return DAY_LEFT + (stamp - t0) / (t1 - t0) * (DAY_RIGHT - DAY_LEFT) end
+  local function x(stamp) return math.floor(DAY_LEFT + (stamp - t0) / (t1 - t0) * (DAY_RIGHT - DAY_LEFT) + 0.5) end
   local function y(value) return DAY_BASE - value / top * (DAY_BASE - DAY_TOP) end
 
   local value = 0
@@ -917,7 +964,7 @@ local function refreshDetail(list)
   pieces.live:SetShown(isLive(entry) and true or false)
   local sold = data and goldOf(entry) > 0
   local detailed = sold and data.sales and #data.sales > 0
-  pieces.hero:SetShown(sold and true or false)
+  if not sold then hideMoney(pieces.hero) end
   pieces.delta:SetShown(sold and true or false)
   pieces.dayTitle:SetShown(detailed and true or false)
   pieces.side:SetShown(detailed and true or false)
