@@ -8,14 +8,8 @@ local AD_CONTEXT = 900
 local LOG_MAX = 100
 local LOG_TEXT = 140
 local GUID_ARG = 10
-local WHO_GAP = 5
-local WHO_WAIT = 60
-local WHO_TRIES = 3
 
 local offeredAt = {}
-local checking = {}
-local asking
-local whoAt = -1000
 
 local function log(where, sender, message, result)
   local list = ns.db.log
@@ -159,31 +153,7 @@ local function onGroupChat(message, sender)
   if customer then onCustomerChat(customer, message, sender, "group") end
 end
 
-local function take(sender, key, message, parsed)
-  local customer = Shop.Add(sender, "channel")
-  customer.dest = parsed.dest or customer.dest
-  local now = GetTime()
-  local result = "listed"
-  if ns.db.inviteChat and ns.CanPort() then
-    welcome(customer, customer.dest and "set" or "none")
-    result = "invited"
-  elseif ns.db.autoOffer and ns.CanPort() and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
-    offeredAt[key] = now
-    customer.offered = true
-    reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
-    result = "offer sent"
-  end
-  log("chat", sender, message, outcomeText(result, customer))
-  ns.Changed()
-end
-
-local function nearby(guid)
-  if not UnitTokenFromGUID or ns.IsSecret(guid) or type(guid) ~= "string" or guid == "" then return false end
-  local ok, unit = pcall(UnitTokenFromGUID, guid)
-  return ok and ns.Text(unit) ~= nil
-end
-
-local function onPublic(shared, message, sender, ...)
+local function onPublic(message, sender, ...)
   if #Shop.offered == 0 then return end
   local key
   message, sender, key = readable(message, sender)
@@ -199,8 +169,7 @@ local function onPublic(shared, message, sender, ...)
     if parsed.portal then log("chat", sender, message, "ignored: not a request") end
     return
   end
-  local guid = select(GUID_ARG, ...)
-  if ns.ClassOf(guid) == "MAGE" then
+  if ns.ClassOf((select(GUID_ARG, ...))) == "MAGE" then
     log("chat", sender, message, "ignored: sender is a mage")
     return
   end
@@ -212,90 +181,20 @@ local function onPublic(shared, message, sender, ...)
     log("chat", sender, message, "ignored: city not offered")
     return
   end
-  if shared and not parsed.origin and not nearby(guid) and C_FriendList and C_FriendList.SendWho then
-    if not checking[key] then
-      checking[key] = { name = sender, message = message, parsed = parsed, at = GetTime(), tries = 0 }
-      log("chat", sender, message, "checking where they are")
-      ns.Changed()
-    end
-    return
-  end
-  take(sender, key, message, parsed)
-end
-
-local function sameName(found, key)
-  return found == key or string.sub(key, 1, #found + 1) == found .. " "
-end
-
-local function friendsFrame(listen)
-  if not FriendsFrame then return end
-  if listen then
-    C_Timer.After(0, function() pcall(FriendsFrame.RegisterEvent, FriendsFrame, "WHO_LIST_UPDATE") end)
-  else
-    pcall(FriendsFrame.UnregisterEvent, FriendsFrame, "WHO_LIST_UPDATE")
-  end
-end
-
-function Shop.Checking()
-  local count = 0
-  for _ in pairs(checking) do count = count + 1 end
-  return count
-end
-
-function Shop.CheckNext()
-  if asking or not ns.open then return end
+  local customer = Shop.Add(sender, "channel")
+  customer.dest = parsed.dest or customer.dest
   local now = GetTime()
-  if now - whoAt < WHO_GAP then return end
-  local key, entry
-  for name, item in pairs(checking) do
-    if now - item.at > WHO_WAIT or item.tries >= WHO_TRIES then
-      checking[name] = nil
-      log("chat", item.name, item.message, "dropped: location unknown")
-    elseif not entry or item.at < entry.at then
-      key, entry = name, item
-    end
+  local result = "listed"
+  if ns.db.inviteChat and ns.CanPort() then
+    welcome(customer, customer.dest and "set" or "none")
+    result = "invited"
+  elseif ns.db.autoOffer and ns.CanPort() and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
+    offeredAt[key] = now
+    customer.offered = true
+    reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
+    result = "offer sent"
   end
-  if not entry then return end
-  whoAt, asking = now, key
-  entry.tries = entry.tries + 1
-  if C_FriendList.SetWhoToUi then pcall(C_FriendList.SetWhoToUi, true) end
-  friendsFrame(false)
-  local first = string.match(entry.name, "^[^%s%-]+") or entry.name
-  if not pcall(C_FriendList.SendWho, 'n-"' .. first .. '"') then
-    asking = nil
-    friendsFrame(true)
-    return
-  end
-  C_Timer.After(WHO_GAP, function()
-    if asking == key then
-      asking = nil
-      friendsFrame(true)
-    end
-  end)
-end
-
-local function onWho()
-  local key = asking
-  if not key then return end
-  asking = nil
-  friendsFrame(true)
-  local entry = checking[key]
-  checking[key] = nil
-  if not entry or not ns.open then return end
-  local area
-  local total = ns.Number(C_FriendList.GetNumWhoResults and C_FriendList.GetNumWhoResults()) or 0
-  for i = 1, total do
-    local info = C_FriendList.GetWhoInfo(i)
-    local name = info and ns.Text(info.fullName)
-    if name and sameName(ns.Key(name), key) then area = ns.Text(info.area) end
-  end
-  if not area then
-    log("chat", entry.name, entry.message, "ignored: not found by /who")
-  elseif string.lower(area) ~= string.lower(Shop.Where()) then
-    log("chat", entry.name, entry.message, "ignored: is in " .. area)
-  elseif not Shop.Find(key) then
-    take(entry.name, key, entry.message, entry.parsed)
-  end
+  log("chat", sender, message, outcomeText(result, customer))
   ns.Changed()
 end
 
@@ -349,10 +248,9 @@ local function onSystem(message)
 end
 
 ns.On("CHAT_MSG_WHISPER", onWhisper)
-ns.On("CHAT_MSG_CHANNEL", function(...) onPublic(true, ...) end)
-ns.On("CHAT_MSG_SAY", function(...) onPublic(false, ...) end)
-ns.On("CHAT_MSG_YELL", function(...) onPublic(false, ...) end)
-ns.On("WHO_LIST_UPDATE", onWho)
+ns.On("CHAT_MSG_CHANNEL", onPublic)
+ns.On("CHAT_MSG_SAY", onPublic)
+ns.On("CHAT_MSG_YELL", onPublic)
 ns.On("CHAT_MSG_PARTY", onGroupChat)
 ns.On("CHAT_MSG_PARTY_LEADER", onGroupChat)
 ns.On("CHAT_MSG_RAID", onGroupChat)
