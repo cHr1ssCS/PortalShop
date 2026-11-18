@@ -74,6 +74,7 @@ local function autoAd()
 end
 
 function Shop.Input()
+  Shop.CheckNext()
   Shop.FlushKicks()
   autoAd()
 end

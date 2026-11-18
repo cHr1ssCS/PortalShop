@@ -3,6 +3,7 @@
 ## 1.1.1
 
 - New option: invite people who ask for a portal in chat, on by default.
+- Trade is shared by all capitals, so a request there is checked with /who first. Only people in your city are invited or offered a portal. Say, yell, routes like "UC > OG" and people standing near you need no check.
 - Someone who whispers again after missing your invite gets a new one.
 - A full group or raid now tells you why nobody gets invited.
 - The thank-you whisper goes out right after the trade, not when you cast.
