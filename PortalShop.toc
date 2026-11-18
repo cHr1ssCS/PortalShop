@@ -18,4 +18,5 @@ Ads.lua
 Demo.lua
 UI.lua
 Options.lua
+Earnings.lua
 Commands.lua

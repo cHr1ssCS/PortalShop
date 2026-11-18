@@ -20,6 +20,7 @@ local invitedAt = {}
 local pendingKicks = {}
 local castAt = {}
 local session = { gold = 0, seconds = 0 }
+local openTick
 
 local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 local uninvite = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
@@ -197,11 +198,25 @@ function Shop.CycleDest(customer)
   ns.Changed()
 end
 
+local function trackOpen()
+  if not ns.open or Shop.demo then
+    openTick = nil
+    return
+  end
+  local now, stamp = GetTime(), time()
+  local day = ns.Today()
+  if openTick then day.open = (day.open or 0) + math.max(0, now - openTick) end
+  day.first = day.first or stamp
+  day.last = stamp
+  openTick = now
+end
+
 function Shop.SetOpen(open)
   if open and #Shop.offered == 0 then
     Shop.SetNotice("You know no portal spell on this character.", "bad")
     return
   end
+  trackOpen()
   local now = GetTime()
   if open and not session.openedAt then
     session.openedAt = now
@@ -211,6 +226,7 @@ function Shop.SetOpen(open)
   end
   if not open then pendingKicks = {} end
   ns.open = open and true or false
+  trackOpen()
   Shop.SetNotice(ns.open and "Shop is open. Requests are answered now." or "Shop is closed.", "info", 6)
 end
 
@@ -229,9 +245,13 @@ end
 
 local function complete(customer, kick)
   local stats, day = ns.db.stats, ns.Today()
+  local tip = math.max(0, customer.paid - ns.db.price)
   stats.count = stats.count + 1
-  stats.tips = stats.tips + math.max(0, customer.paid - ns.db.price)
+  stats.tips = stats.tips + tip
   day.count = day.count + 1
+  day.tips = (day.tips or 0) + tip
+  day.sales = day.sales or {}
+  day.sales[#day.sales + 1] = { at = time(), city = customer.dest, gold = customer.paid, tip = tip }
   if customer.dest then stats.cities[customer.dest] = (stats.cities[customer.dest] or 0) + 1 end
   if kick and customer.unit and ns.db.autoKick then pendingKicks[#pendingKicks + 1] = customer.name end
   Shop.Drop(customer)
@@ -332,6 +352,7 @@ end
 local EXPIRY = { lead = LEAD_TTL, invited = INVITE_TTL, left = LEFT_TTL }
 
 local function tick()
+  trackOpen()
   if Shop.notice and GetTime() > Shop.notice.expires then
     Shop.notice = nil
     ns.Changed()

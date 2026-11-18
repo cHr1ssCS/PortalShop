@@ -123,7 +123,8 @@ local function printHelp()
   ns.Print("/ps price 40 - price in silver (also 1g 20s)")
   ns.Print("/ps key F5, /ps key none - key for the portal button")
   ns.Print("/ps block Name, /ps unblock Name")
-  ns.Print("/ps stats - earnings")
+  ns.Print("/ps earnings - what you made each day")
+  ns.Print("/ps stats - earnings in chat")
   ns.Print("/ps log - what was done with each message, ready to copy")
 end
 
@@ -165,6 +166,7 @@ local COMMANDS = {
   block = block,
   unblock = unblock,
   stats = printStats,
+  earnings = function() ns.ToggleEarnings() end,
   log = showLog,
   demo = function() Shop.ToggleDemo() end,
 }

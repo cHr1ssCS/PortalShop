@@ -4,6 +4,8 @@ ns.RUNE_ITEM = 17032
 ns.FOREVER = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 ns.open = false
 
+local KEEP_SALES_DAYS = 400
+
 local DEFAULTS = {
   price = 4000,
   autoInvite = true,
@@ -204,15 +206,20 @@ function ns.Changed()
   C_Timer.After(0, function()
     dirty = false
     if ns.Refresh then ns.Refresh() end
+    if ns.RefreshEarnings then ns.RefreshEarnings() end
   end)
+end
+
+function ns.DayKey(stamp)
+  return date("%Y-%m-%d", stamp)
 end
 
 function ns.Today()
   local stats = ns.db.stats
-  local key = date("%Y-%m-%d")
+  local key = ns.DayKey()
   local day = stats.days[key]
   if not day then
-    day = { gold = 0, count = 0 }
+    day = { gold = 0, count = 0, tips = 0, open = 0, sales = {} }
     stats.days[key] = day
   end
   return day
@@ -220,6 +227,13 @@ end
 
 function ns.ResetStats()
   ns.db.stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} }
+end
+
+local function pruneSales()
+  local cutoff = ns.DayKey(time() - KEEP_SALES_DAYS * 86400)
+  for key, day in pairs(ns.db.stats.days) do
+    if key < cutoff then day.sales = nil end
+  end
 end
 
 ns.On("ADDON_LOADED", function(name)
@@ -232,6 +246,7 @@ ns.On("ADDON_LOADED", function(name)
   ns.db.blocked = ns.db.blocked or {}
   ns.db.log = ns.db.log or {}
   if not ns.db.stats then ns.ResetStats() end
+  pruneSales()
 end)
 
 ns.On("PLAYER_LOGIN", function()

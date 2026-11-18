@@ -54,7 +54,8 @@ the removal of finished customers go out on your next key press.
 | `/ps price 40` | price in silver, also `1g 20s` |
 | `/ps key F5`, `/ps key none` | key for the portal button |
 | `/ps block Name`, `/ps unblock Name` | block list |
-| `/ps stats` | earnings |
+| `/ps earnings` | earnings window, day by day |
+| `/ps stats` | earnings in chat |
 | `/ps log` | the last messages and what was done with each |
 
 Everything else is under **Options** in the window.

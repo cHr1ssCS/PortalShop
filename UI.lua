@@ -19,9 +19,12 @@ local BODY_FONT = ADDON .. "fonts\\BarlowSemiCondensed-Medium.ttf"
 local ROUND = ADDON .. "media\\round"
 local ROUNDED = ADDON .. "media\\rounded"
 local UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
-local GOLD_ICON = "|TInterface\\MoneyFrame\\UI-GoldIcon:12:12:2:0|t"
-local SILVER_ICON = "|TInterface\\MoneyFrame\\UI-SilverIcon:12:12:2:0|t"
-local COPPER_ICON = "|TInterface\\MoneyFrame\\UI-CopperIcon:12:12:2:0|t"
+local function coinIcon(metal, size)
+  return "|TInterface\\MoneyFrame\\UI-" .. metal .. "Icon:" .. size .. ":" .. size .. ":2:0|t"
+end
+local GOLD_ICON = coinIcon("Gold", 12)
+local SILVER_ICON = coinIcon("Silver", 12)
+local COPPER_ICON = coinIcon("Copper", 12)
 
 local C = {
   ground = { 0, 0, 0 },
@@ -150,15 +153,18 @@ function UI.RoundIcon(parent, icon)
   icon:AddMaskTexture(mask)
 end
 
-function UI.Coins(copper)
+function UI.Coins(copper, size)
   copper = math.max(0, math.floor(copper or 0))
   local gold = math.floor(copper / 10000)
   local silver = math.floor(copper % 10000 / 100)
   local rest = copper % 100
+  local goldIcon = size and coinIcon("Gold", size) or GOLD_ICON
+  local silverIcon = size and coinIcon("Silver", size) or SILVER_ICON
+  local copperIcon = size and coinIcon("Copper", size) or COPPER_ICON
   local parts = {}
-  if gold > 0 then parts[#parts + 1] = gold .. GOLD_ICON end
-  if silver > 0 then parts[#parts + 1] = silver .. SILVER_ICON end
-  if rest > 0 or #parts == 0 then parts[#parts + 1] = rest .. COPPER_ICON end
+  if gold > 0 then parts[#parts + 1] = gold .. goldIcon end
+  if silver > 0 then parts[#parts + 1] = silver .. silverIcon end
+  if rest > 0 or #parts == 0 then parts[#parts + 1] = rest .. copperIcon end
   return table.concat(parts, " ")
 end
 
@@ -672,6 +678,26 @@ local function buildOptionsButton()
   return button
 end
 
+local function buildEarningsButton()
+  local button = UI.Ghost(frame, 28)
+  local bars = {}
+  for i, height in ipairs({ 6, 12, 9 }) do
+    local bar = button:CreateTexture(nil, "ARTWORK")
+    bar:SetSize(3, height)
+    bar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 8 + (i - 1) * 5, 8)
+    bars[i] = bar
+  end
+  local function paint(color)
+    for _, bar in ipairs(bars) do UI.Paint(bar, color) end
+  end
+  paint(C.faint)
+  button:HookScript("OnEnter", function() paint(C.text) end)
+  button:HookScript("OnLeave", function() paint(C.faint) end)
+  button:SetScript("OnClick", function() ns.ToggleEarnings() end)
+  UI.Tooltip(button, "Earnings", "What you made each day.")
+  return button
+end
+
 local function buildStateButton()
   local button = CreateFrame("Button", nil, frame)
   button:SetSize(78, 28)
@@ -779,8 +805,10 @@ function ns.BuildUI()
   close:SetPoint("TOPRIGHT", -8, -9)
   local options = buildOptionsButton()
   options:SetPoint("RIGHT", close, "LEFT", -2, 0)
+  local earnings = buildEarningsButton()
+  earnings:SetPoint("RIGHT", options, "LEFT", -2, 0)
   frame.state = buildStateButton()
-  frame.state:SetPoint("RIGHT", options, "LEFT", -6, 0)
+  frame.state:SetPoint("RIGHT", earnings, "LEFT", -6, 0)
 
   statsText = UI.Label(frame, 13, C.dim)
   statsText:SetPoint("TOPLEFT", PAD + 6, -42)

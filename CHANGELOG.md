@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- New Earnings window: one bar per day of the month, with your average day marked. Click a day to see what it made, how long the shop was open, gold per hour, tips, how your gold grew through the day, where everyone went and every single portal. Open it with the chart button next to Options or /ps earnings.
+- Each portal is now kept with its time, city, gold and tip, and the open time is counted per day. Days from before 1.2 show their total only.
+- /ps demo also fills the Earnings window.
+
 ## 1.1.1
 
 - New option: invite people who ask for a portal in chat, on by default. Say, yell, General, a route that starts in your city or someone you can see is invited at once. Trade reaches every city, so there they get a whisper with your city first.
