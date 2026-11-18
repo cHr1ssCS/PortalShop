@@ -65,8 +65,7 @@ function ns.Number(value)
 end
 
 function ns.PlayCoins()
-  local kit = (SOUNDKIT and SOUNDKIT.LOOT_WINDOW_COIN_SOUND) or 120
-  pcall(PlaySound, kit, "Master")
+  pcall(PlaySoundFile, "Interface\\AddOns\\PortalShop\\media\\coin.ogg", "Master")
 end
 
 function ns.PlayAlert()

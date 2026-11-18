@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Paid in full now rings a cash register. The game coin sound it used before is silent on WoW Forever.
+
 ## 1.2.1
 
 - The line with today, hour, portals and runes fits again: today is shown without copper.

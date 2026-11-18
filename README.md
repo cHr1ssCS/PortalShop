@@ -92,6 +92,8 @@ through the CurseForge packager, which reads `.pkgmeta`.
 
 The font is [Barlow Semi Condensed](https://github.com/jpt/barlow) by Jeremy Tribby, under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 
+The paid sound is [Cash Register Purchase](https://freesound.org/people/Zott820/sounds/209578/) by Zott820, released under CC0, shortened.
+
 ## Made by Streambliss
 
 PortalShop is free and made by [Streambliss](https://streambliss.cloud), the game clip recorder.
