@@ -8,6 +8,7 @@ local INVITE_TTL = 90
 local BUSY_TTL = 120
 local LEFT_TTL = 300
 local PORTAL_TTL = 75
+local PORTAL_OPEN = 60
 local INVITE_GAP = 20
 local PARTY_SIZE = 5
 local RAID_SIZE = 40
@@ -17,6 +18,7 @@ local queue = Shop.queue
 local byKey = {}
 local invitedAt = {}
 local pendingKicks = {}
+local castAt = {}
 local session = { gold = 0, seconds = 0 }
 
 local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
@@ -122,6 +124,10 @@ function Shop.Invite(customer)
       Shop.SetNotice("You are not the group leader, so nobody can be invited.", "bad")
     elseif state == "partyFull" and ns.db.autoRaid and toRaid then
       pcall(toRaid)
+    elseif state == "partyFull" then
+      Shop.SetNotice("Group is full. Make room or turn on raids in Options.", "warn")
+    else
+      Shop.SetNotice("Raid is full. Make room to invite more.", "warn")
     end
     return false
   end
@@ -133,13 +139,27 @@ function Shop.Invite(customer)
   return true
 end
 
+function Shop.PortalOpen(dest)
+  return dest ~= nil and castAt[dest] ~= nil and GetTime() - castAt[dest] < PORTAL_OPEN
+end
+
+function Shop.Thank(customer)
+  if customer.status == "paid" and Shop.PortalOpen(customer.dest) then
+    Shop.SetStatus(customer, "ported")
+    if ns.db.thank then reply(customer, "thanksOpen", 60) end
+  elseif ns.db.thank then
+    reply(customer, "thanks", 60)
+  end
+  ns.Changed()
+end
+
 function Shop.Engage(customer)
   if customer.unit then return end
   if not ns.open then
     Shop.SetNotice("Shop is closed. Open it to whisper and invite.", "warn")
     return
   end
-  if ns.RuneCount() == 0 then
+  if not ns.CanPort() then
     Shop.SetNotice("No Rune of Portals left.", "bad")
     return
   end
@@ -333,15 +353,16 @@ local function onCast(unit, _, spell)
     if portal.spell == spell then opened = portal end
   end
   if not opened then return end
+  castAt[opened.key] = GetTime()
   for _, customer in ipairs(queue) do
     if customer.status == "paid" and customer.dest == opened.key then
       Shop.SetStatus(customer, "ported")
-      if ns.db.thank then reply(customer, "thanks", 60) end
+      if ns.db.thank then reply(customer, "open", 60) end
     end
   end
   C_Timer.After(1, function()
     local runes = ns.RuneCount()
-    if runes < ns.db.runeWarn then
+    if runes < ns.db.runeWarn and not (runes == 0 and ns.RunesFree()) then
       Shop.SetNotice("Only " .. runes .. " Rune of Portals left.", "bad", 20)
     end
     ns.Changed()

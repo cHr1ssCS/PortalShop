@@ -21,7 +21,9 @@ local WHISPERS = {
   elsewhere = "I am in {where}, so I can only port from here. I have: {cities}",
   short = "Got {paid}, the portal is {price} - {missing} more please.",
   busy = "You are in a group already. Leave it and whisper me again for the portal.",
-  thanks = "Portal to {city} is open. Thanks and safe travels!",
+  thanks = "Thanks! Your portal to {city} opens in a moment.",
+  thanksOpen = "Thanks! The portal to {city} is open now - click it.",
+  open = "Portal to {city} is open. Safe travels!",
   noRunes = "Sorry, I am out of runes right now.",
 }
 

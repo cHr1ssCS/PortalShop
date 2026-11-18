@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.1
+
+- New option: invite people who ask for a portal in chat, on by default.
+- Someone who whispers again after missing your invite gets a new one.
+- A full group or raid now tells you why nobody gets invited.
+- The thank-you whisper goes out right after the trade, not when you cast.
+- Paying while a portal to that city is open counts as served, so no late "portal is open" whisper.
+- Portals that need no Rune of Portals (legacy points) are no longer blocked.
+
 ## 1.1.0
 
 - New look: black window, rounded shapes, coin icons and a font of its own.

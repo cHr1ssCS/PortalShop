@@ -28,6 +28,7 @@ local function credit(name, amount)
   end
   Shop.SyncRoster()
   if not customer.unit and Shop.HasPaid(customer) then Shop.Invite(customer) end
+  if not wasPaid and customer.dest and Shop.HasPaid(customer) then Shop.Thank(customer) end
 end
 
 local function readMoney(getter)

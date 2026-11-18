@@ -8,6 +8,7 @@ local DEFAULTS = {
   price = 4000,
   autoInvite = true,
   readChannels = true,
+  inviteChat = true,
   autoOffer = false,
   autoRaid = true,
   thank = true,
@@ -133,6 +134,19 @@ function ns.RuneCount()
   if not count then return 0 end
   local ok, amount = pcall(count, ns.RUNE_ITEM)
   return ok and ns.Number(amount) or 0
+end
+
+function ns.RunesFree()
+  local usable = (C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell
+  local portal = ns.Shop and ns.Shop.offered[1]
+  if not usable or not portal then return false end
+  local ok, ready, noMana = pcall(usable, portal.spell)
+  if not ok or ns.IsSecret(ready) or ns.IsSecret(noMana) then return false end
+  return ready == true or noMana == true
+end
+
+function ns.CanPort()
+  return ns.RuneCount() > 0 or ns.RunesFree()
 end
 
 local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage

@@ -512,7 +512,9 @@ local function refreshStats()
   local parts = { "Today " .. value .. UI.Coins(day.gold) .. "|r" }
   if rate then parts[#parts + 1] = "Hour " .. value .. UI.Coins(math.floor(rate / 100) * 100) .. "|r" end
   parts[#parts + 1] = "Portals " .. value .. day.count .. "|r"
-  parts[#parts + 1] = "Runes " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
+  if runes > 0 or not ns.RunesFree() then
+    parts[#parts + 1] = "Runes " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
+  end
   statsText:SetText(table.concat(parts, "    "))
 end
 

@@ -157,9 +157,10 @@ local function build()
   y = section(panel, y, "Customers", {
     { "autoInvite", "Answer whispers and invite" },
     { "readChannels", "Watch Trade, General, say and yell" },
+    { "inviteChat", "Invite people asking in chat" },
     { "autoOffer", "Whisper an offer to people asking in chat", "Unasked whispers can get you reported." },
     { "declineInvites", "Decline group invites and invite them instead" },
-    { "thank", "Whisper thanks when the portal opens" },
+    { "thank", "Whisper thanks and when the portal opens" },
   })
   y = section(panel, y, "Group", {
     { "autoRaid", "Turn the group into a raid when it is full" },

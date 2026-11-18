@@ -78,7 +78,7 @@ local function readable(message, sender)
 end
 
 local function welcome(customer, outcome)
-  if ns.RuneCount() == 0 then
+  if not ns.CanPort() then
     reply(customer, "noRunes", 60)
     Shop.Drop(customer)
     return
@@ -126,8 +126,9 @@ local function onWhisper(message, sender)
   local status = customer.status
   if ns.db.autoInvite and (status == "lead" or status == "left" or status == "busy") then
     welcome(customer, outcome)
-  elseif customer.dest and customer.dest ~= before then
-    confirm(customer)
+  else
+    if ns.db.autoInvite and status == "invited" then Shop.Invite(customer) end
+    if customer.dest and customer.dest ~= before then confirm(customer) end
   end
   ns.Changed()
 end
@@ -184,7 +185,10 @@ local function onPublic(message, sender, ...)
   customer.dest = parsed.dest or customer.dest
   local now = GetTime()
   local result = "listed"
-  if ns.db.autoOffer and ns.RuneCount() > 0 and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
+  if ns.db.inviteChat and ns.CanPort() then
+    welcome(customer, customer.dest and "set" or "none")
+    result = "invited"
+  elseif ns.db.autoOffer and ns.CanPort() and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
     offeredAt[key] = now
     customer.offered = true
     reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
@@ -201,7 +205,7 @@ local function onInvited(sender)
   pcall(DeclineGroup)
   if StaticPopup_Hide then pcall(StaticPopup_Hide, "PARTY_INVITE") end
   local key = ns.Key(sender)
-  if ns.db.blocked[key] or ns.RuneCount() == 0 then return end
+  if ns.db.blocked[key] or not ns.CanPort() then return end
   local customer = Shop.Find(key) or Shop.Add(sender, "invite")
   if customer.unit then return end
   reply(customer, "mine", 60)
