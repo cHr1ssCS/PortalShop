@@ -13,6 +13,21 @@ local CELL_HEIGHT = 38
 local CELL_GAP = 6
 local CELLS_PER_ROW = 3
 local FOOTER_HEIGHT = 42
+local CELL_NAME_INSET = 6 + 26 + 8
+local CELL_COUNT_ROOM = 26
+local SHORT_NAMES = {
+  orgrimmar = "Org",
+  undercity = "UC",
+  thunderbluff = "TB",
+  stormwind = "SW",
+  ironforge = "IF",
+  darnassus = "Darn",
+  exodar = "Exo",
+  silvermoon = "SMC",
+  shattrath = "Shatt",
+  dalaran = "Dala",
+  theramore = "Thera",
+}
 local ADDON = "Interface\\AddOns\\PortalShop\\"
 local TITLE_FONT = ADDON .. "fonts\\BarlowSemiCondensed-SemiBold.ttf"
 local BODY_FONT = ADDON .. "fonts\\BarlowSemiCondensed-Medium.ttf"
@@ -245,7 +260,6 @@ end
 local frame, castButton, statsText, emptyText, adText, adFill, advertise
 local notice
 local rows, portalButtons = {}, {}
-local hereCell
 local stripHeight = CELL_HEIGHT
 local appliedSpell
 local secureDirty = false
@@ -293,23 +307,19 @@ local function buildCell(parent, name, secure)
   return cell
 end
 
-local function placeCell(cell, index, perRow)
-  local width = math.floor((INNER - CELL_GAP * (perRow - 1)) / perRow)
-  local column = (index - 1) % perRow
-  local line = math.floor((index - 1) / perRow)
+local function placeCell(cell, x, line, width)
   cell:SetWidth(width)
-  cell.name:SetWidth(width - 26 - 6 - 8 - 30)
   cell:ClearAllPoints()
-  cell:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + column * (width + CELL_GAP),
-    -(HERO_TOP + HERO_HEIGHT + 8 + line * (CELL_HEIGHT + CELL_GAP)))
+  cell:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + x, -(HERO_TOP + HERO_HEIGHT + 8 + line * (CELL_HEIGHT + CELL_GAP)))
 end
 
-local function herePortal()
-  if not Shop.here then return nil end
-  for _, portal in ipairs(ns.PORTALS) do
-    if portal.key == Shop.here then return portal end
+local function fitName(cell, portal, width)
+  local room = width - CELL_NAME_INSET - CELL_COUNT_ROOM
+  cell.name:SetWidth(room)
+  cell.name:SetText(portal.name)
+  if (cell.name:GetStringWidth() or 0) > room and SHORT_NAMES[portal.key] then
+    cell.name:SetText(SHORT_NAMES[portal.key])
   end
-  return nil
 end
 
 function ns.RebuildPortalButtons()
@@ -318,9 +328,8 @@ function ns.RebuildPortalButtons()
     secureDirty = true
     return
   end
-  local here = herePortal()
-  local cells = #Shop.offered + (here and 1 or 0)
-  local perRow = math.max(1, math.min(CELLS_PER_ROW, cells))
+  local count = #Shop.offered
+  local lines = math.max(1, math.ceil(count / CELLS_PER_ROW))
   for i, portal in ipairs(Shop.offered) do
     local button = portalButtons[i]
     if not button then
@@ -339,21 +348,17 @@ function ns.RebuildPortalButtons()
     button.key = portal.key
     button.title = portal.spellName
     button.icon:SetTexture(ns.SpellIcon(portal.spell) or UNKNOWN_ICON)
-    button.name:SetText(portal.name)
     button:SetAttribute("type", "spell")
     button:SetAttribute("spell", portal.spellName)
-    placeCell(button, i, perRow)
+    local line = math.floor((i - 1) / CELLS_PER_ROW)
+    local column = (i - 1) % CELLS_PER_ROW
+    local inRow = math.min(CELLS_PER_ROW, count - line * CELLS_PER_ROW)
+    local width = math.floor((INNER - CELL_GAP * (inRow - 1)) / inRow)
+    placeCell(button, column * (width + CELL_GAP), line, width)
+    fitName(button, portal, width)
     button:Show()
   end
-  for i = #Shop.offered + 1, #portalButtons do portalButtons[i]:Hide() end
-  if here then
-    hereCell.icon:SetTexture(ns.SpellIcon(here.spell) or UNKNOWN_ICON)
-    placeCell(hereCell, cells, perRow)
-    hereCell:Show()
-  else
-    hereCell:Hide()
-  end
-  local lines = math.max(1, math.ceil(cells / CELLS_PER_ROW))
+  for i = count + 1, #portalButtons do portalButtons[i]:Hide() end
   stripHeight = lines * CELL_HEIGHT + (lines - 1) * CELL_GAP
 end
 
@@ -515,13 +520,13 @@ local function refreshStats()
   local runes = ns.RuneCount()
   local rate = Shop.demo and Shop.demo.rate or Shop.PerHour()
   local value = UI.Hex(C.text)
-  local parts = { "Today " .. value .. UI.Coins(day.gold) .. "|r" }
+  local parts = { "Today " .. value .. UI.Coins(math.floor(day.gold / 100) * 100) .. "|r" }
   if rate then parts[#parts + 1] = "Hour " .. value .. UI.Coins(math.floor(rate / 100) * 100) .. "|r" end
   parts[#parts + 1] = "Portals " .. value .. day.count .. "|r"
   if runes > 0 or not ns.RunesFree() then
     parts[#parts + 1] = "Runes " .. (runes < ns.db.runeWarn and UI.Hex(C.bad) or value) .. runes .. "|r"
   end
-  statsText:SetText(table.concat(parts, "    "))
+  statsText:SetText(table.concat(parts, "   "))
 end
 
 local function refreshAd()
@@ -816,14 +821,6 @@ function ns.BuildUI()
 
   castButton = buildCastButton()
 
-  hereCell = buildCell(frame)
-  hereCell.bg:SetColor(C.sunk)
-  hereCell.icon:SetDesaturated(true)
-  hereCell.icon:SetAlpha(0.4)
-  hereCell.name:SetText("You are here")
-  UI.Color(hereCell.name, C.faint)
-  UI.Tooltip(hereCell, "You are here", "No portal is offered to the city you stand in.")
-  hereCell:Hide()
 
   notice = buildNotice()
 

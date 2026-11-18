@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- The line with today, hour, portals and runes fits again: today is shown without copper.
+- Portal names are no longer cut off. The greyed "You are here" tile is gone, so the portals you sell get the whole row, and a name that still does not fit becomes Org, UC, TB and so on.
+
 ## 1.2.0
 
 - New Earnings window: one bar per day of the month, with your average day marked. Click a day to see what it made, how long the shop was open, gold per hour, tips, how your gold grew through the day, where everyone went and every single portal. Open it with the chart button next to Options or /ps earnings.
