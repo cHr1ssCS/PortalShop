@@ -35,7 +35,7 @@ local function wantedChannels()
     local id, name, disabled = ns.Number(list[i]), ns.Text(list[i + 1]), list[i + 2]
     if id and name and disabled ~= true and joined(id) then
       local lowered = string.lower(name)
-      local services = string.find(lowered, "^trade %(services%)") ~= nil
+      local services = string.find(lowered, "service", 1, true) ~= nil
       local trade = not services and string.find(lowered, "^trade") ~= nil
       local general = string.find(lowered, "^general") ~= nil
       if (ns.db.adTrade and trade) or (ns.db.adServices and services) or (ns.db.adGeneral and general) then

@@ -98,13 +98,17 @@ local function welcome(customer, outcome)
   Shop.Invite(customer)
 end
 
-local function onWhisper(message, sender)
+local function onWhisper(message, sender, ...)
   if not ns.open or #Shop.offered == 0 then return end
   local key
   message, sender, key = readable(message, sender)
   if not message then return end
   local parsed = ns.Parse(message)
   local customer = Shop.Find(key)
+  if not customer and ns.ClassOf((select(GUID_ARG, ...))) == "MAGE" then
+    log("whisper", sender, message, "ignored: sender is a mage")
+    return
+  end
   local wanted = offeredCities(parsed)
   local advertised = GetTime() - Shop.lastAdAt < AD_CONTEXT
   local awaiting = customer ~= nil and customer.asked == true

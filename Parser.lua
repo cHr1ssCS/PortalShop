@@ -175,6 +175,7 @@ function ns.IsChannelRequest(parsed)
 end
 
 function ns.IsWhisperRequest(parsed, known, advertised, offered)
+  if not known and parsed.sellHard then return false end
   if parsed.portal or (offered or 0) > 0 then return true end
   local short = parsed.words <= 3
   if parsed.dest and short then return true end
