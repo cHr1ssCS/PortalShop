@@ -14,6 +14,7 @@ local DEFAULTS = {
   thank = true,
   autoKick = true,
   adTrade = true,
+  adServices = true,
   adGeneral = false,
   autoAd = true,
   declineInvites = true,

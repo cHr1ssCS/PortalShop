@@ -169,6 +169,7 @@ local function build()
   })
   y = section(panel, y, "Ads", {
     { "adTrade", "Post in Trade" },
+    { "adServices", "Post in Trade (Services)" },
     { "adGeneral", "Post in General" },
     { "autoAd", "Repeat the ad on your next key press" },
   })
