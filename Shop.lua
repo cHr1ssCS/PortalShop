@@ -146,7 +146,7 @@ end
 function Shop.Thank(customer)
   if customer.status == "paid" and Shop.PortalOpen(customer.dest) then
     Shop.SetStatus(customer, "ported")
-    if ns.db.thank then reply(customer, "thanksOpen", 60) end
+    reply(customer, "thanksOpen", 60)
   elseif ns.db.thank then
     reply(customer, "thanks", 60)
   end
@@ -265,6 +265,36 @@ function Shop.PendingKicks()
   return #pendingKicks
 end
 
+local CITY_MAP = 3
+
+local function zoneOf(unit)
+  if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetMapInfo then return nil end
+  local ok, id = pcall(C_Map.GetBestMapForUnit, unit)
+  id = ok and ns.Number(id) or nil
+  local info = id and C_Map.GetMapInfo(id)
+  while info and ns.Number(info.mapType) and info.mapType > CITY_MAP and ns.Number(info.parentMapID) and info.parentMapID > 0 do
+    id = info.parentMapID
+    info = C_Map.GetMapInfo(id)
+  end
+  if not info then return nil end
+  return id, ns.Text(info.name)
+end
+
+local function wrongCity(customer)
+  if customer.zoneChecked or not customer.unit or customer.paid > 0 then return false end
+  local mine = zoneOf("player")
+  local theirs, name = zoneOf(customer.unit)
+  if not mine or not theirs then return false end
+  customer.zoneChecked = true
+  if mine == theirs then return false end
+  customer.zone = name or "another zone"
+  reply(customer, "wrongCity", 60)
+  if ns.db.autoKick then pendingKicks[#pendingKicks + 1] = customer.name end
+  Shop.SetNotice(customer.name .. " is in " .. customer.zone .. ", not in your city.", "warn", 12)
+  Shop.Drop(customer)
+  return true
+end
+
 function Shop.SyncRoster()
   if Shop.demo then return end
   local present = roster()
@@ -275,7 +305,7 @@ function Shop.SyncRoster()
     if customer.unit then
       customer.busySince = nil
       local waiting = status ~= "joined" and status ~= "paid" and status ~= "ported"
-      if waiting or (status == "joined" and Shop.HasPaid(customer)) then
+      if not wrongCity(customer) and (waiting or (status == "joined" and Shop.HasPaid(customer))) then
         Shop.SetStatus(customer, Shop.HasPaid(customer) and "paid" or "joined")
       end
     elseif status == "ported" then
@@ -323,6 +353,8 @@ local function tick()
       ns.Changed()
     elseif status == "ported" and (age > PORTAL_TTL or (customer.unit and unitGone(customer.unit))) then
       complete(customer, true)
+      ns.Changed()
+    elseif status == "joined" and wrongCity(customer) then
       ns.Changed()
     end
   end

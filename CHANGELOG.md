@@ -2,7 +2,9 @@
 
 ## 1.1.1
 
-- New option: invite people who ask for a portal in chat, on by default.
+- New option: invite people who ask for a portal in chat, on by default. Say, yell, General, a route that starts in your city or someone you can see is invited at once. Trade reaches every city, so there they get a whisper with your city first.
+- Someone who joins from another city is told so, is not counted as a customer and is removed on your next key press.
+- Naming the city after paying now gets the thank-you, or the open portal right away.
 - Someone who whispers again after missing your invite gets a new one.
 - Someone already in a group is invited again every 20 seconds for two minutes, so they only have to leave it. The repeated "is already in a group" lines stay out of your chat.
 - A full group or raid now tells you why nobody gets invited.

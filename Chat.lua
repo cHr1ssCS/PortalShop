@@ -65,8 +65,14 @@ local function resolve(customer, parsed, wanted)
   return "none"
 end
 
-local function confirm(customer)
-  reply(customer, Shop.HasPaid(customer) and "confirmPaid" or "confirm", 1)
+local function confirm(customer, before)
+  if not Shop.HasPaid(customer) then
+    reply(customer, "confirm", 1)
+  elseif before == nil and (ns.db.thank or Shop.PortalOpen(customer.dest)) then
+    Shop.Thank(customer)
+  else
+    reply(customer, "confirmPaid", 1)
+  end
 end
 
 local function readable(message, sender)
@@ -128,7 +134,7 @@ local function onWhisper(message, sender)
     welcome(customer, outcome)
   else
     if ns.db.autoInvite and status == "invited" then Shop.Invite(customer) end
-    if customer.dest and customer.dest ~= before then confirm(customer) end
+    if customer.dest and customer.dest ~= before then confirm(customer, before) end
   end
   ns.Changed()
 end
@@ -142,7 +148,7 @@ local function onCustomerChat(customer, message, sender, where)
   local before = customer.dest
   local outcome = resolve(customer, parsed, wanted)
   log(where, sender, message, outcomeText(outcome, customer))
-  if customer.dest and customer.dest ~= before then confirm(customer) end
+  if customer.dest and customer.dest ~= before then confirm(customer, before) end
   ns.Changed()
 end
 
@@ -153,7 +159,23 @@ local function onGroupChat(message, sender)
   if customer then onCustomerChat(customer, message, sender, "group") end
 end
 
-local function onPublic(message, sender, ...)
+local ZONE_CHANNEL_ARG = 5
+local CHANNEL_NAME_ARG = 7
+local GENERAL_CHANNEL = 1
+
+local function nearby(guid)
+  if not UnitTokenFromGUID or ns.IsSecret(guid) or type(guid) ~= "string" or guid == "" then return false end
+  local ok, unit = pcall(UnitTokenFromGUID, guid)
+  return ok and ns.Text(unit) ~= nil
+end
+
+local function zoneChannel(...)
+  local id = ns.Number((select(ZONE_CHANNEL_ARG, ...)))
+  local name = ns.Text((select(CHANNEL_NAME_ARG, ...)))
+  return id == GENERAL_CHANNEL or (name ~= nil and string.find(string.lower(name), "^general") ~= nil)
+end
+
+local function onPublic(heard, message, sender, ...)
   if #Shop.offered == 0 then return end
   local key
   message, sender, key = readable(message, sender)
@@ -169,7 +191,8 @@ local function onPublic(message, sender, ...)
     if parsed.portal then log("chat", sender, message, "ignored: not a request") end
     return
   end
-  if ns.ClassOf((select(GUID_ARG, ...))) == "MAGE" then
+  local guid = select(GUID_ARG, ...)
+  if ns.ClassOf(guid) == "MAGE" then
     log("chat", sender, message, "ignored: sender is a mage")
     return
   end
@@ -185,10 +208,11 @@ local function onPublic(message, sender, ...)
   customer.dest = parsed.dest or customer.dest
   local now = GetTime()
   local result = "listed"
-  if ns.db.inviteChat and ns.CanPort() then
+  local here = heard or parsed.origin ~= nil or zoneChannel(...) or nearby(guid)
+  if ns.db.inviteChat and here and ns.CanPort() then
     welcome(customer, customer.dest and "set" or "none")
     result = "invited"
-  elseif ns.db.autoOffer and ns.CanPort() and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
+  elseif (ns.db.autoOffer or ns.db.inviteChat) and ns.CanPort() and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
     offeredAt[key] = now
     customer.offered = true
     reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
@@ -258,9 +282,9 @@ end
 if ChatFrame_AddMessageEventFilter then ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", hideRepeatBusy) end
 
 ns.On("CHAT_MSG_WHISPER", onWhisper)
-ns.On("CHAT_MSG_CHANNEL", onPublic)
-ns.On("CHAT_MSG_SAY", onPublic)
-ns.On("CHAT_MSG_YELL", onPublic)
+ns.On("CHAT_MSG_CHANNEL", function(...) onPublic(false, ...) end)
+ns.On("CHAT_MSG_SAY", function(...) onPublic(true, ...) end)
+ns.On("CHAT_MSG_YELL", function(...) onPublic(true, ...) end)
 ns.On("CHAT_MSG_PARTY", onGroupChat)
 ns.On("CHAT_MSG_PARTY_LEADER", onGroupChat)
 ns.On("CHAT_MSG_RAID", onGroupChat)

@@ -25,6 +25,7 @@ local WHISPERS = {
   thanksOpen = "Thanks! The portal to {city} is open now - click it.",
   open = "Portal to {city} is open. Safe travels!",
   noRunes = "Sorry, I am out of runes right now.",
+  wrongCity = "You are in {zone} and I am in {where}, so I can't port you from here. Please leave the group.",
 }
 
 local ADS_ONE = {
@@ -50,6 +51,7 @@ local function values(customer)
     cities = Shop.Cities(),
     options = Shop.Options(),
     where = Shop.Where(),
+    zone = customer.zone or "",
     paid = ns.Coins(customer.paid),
     missing = ns.Coins(price - customer.paid),
   }
