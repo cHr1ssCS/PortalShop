@@ -56,6 +56,7 @@ the removal of finished customers go out on your next key press.
 | `/ps block Name`, `/ps unblock Name` | block list |
 | `/ps earnings` | earnings window, day by day |
 | `/ps stats` | earnings in chat |
+| `/ps minimap` | show or hide the minimap button |
 | `/ps log` | the last messages and what was done with each |
 
 Everything else is under **Options** in the window.

@@ -125,6 +125,7 @@ local function printHelp()
   ns.Print("/ps block Name, /ps unblock Name")
   ns.Print("/ps earnings - what you made each day")
   ns.Print("/ps stats - earnings in chat")
+  ns.Print("/ps minimap - show or hide the minimap button")
   ns.Print("/ps log - what was done with each message, ready to copy")
 end
 
@@ -167,6 +168,7 @@ local COMMANDS = {
   unblock = unblock,
   stats = printStats,
   earnings = function() ns.ToggleEarnings() end,
+  minimap = function() ns.ToggleMinimap() end,
   log = showLog,
   demo = function() Shop.ToggleDemo() end,
 }

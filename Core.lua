@@ -26,6 +26,7 @@ local DEFAULTS = {
   runeWarn = 5,
   castKey = "",
   shown = true,
+  minimapIcon = true,
 }
 
 local handlers = {}
@@ -207,6 +208,7 @@ function ns.Changed()
     dirty = false
     if ns.Refresh then ns.Refresh() end
     if ns.RefreshEarnings then ns.RefreshEarnings() end
+    if ns.ApplyMinimap then ns.ApplyMinimap() end
   end)
 end
 

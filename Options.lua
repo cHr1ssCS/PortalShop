@@ -167,6 +167,9 @@ local function build()
     { "autoKick", "Remove done customers on your next key press" },
     { "paidSound", "Coin sound when someone has paid in full" },
   })
+  y = section(panel, y, "Window", {
+    { "minimapIcon", "Show the minimap button" },
+  })
   y = section(panel, y, "Ads", {
     { "adTrade", "Post in Trade" },
     { "adServices", "Post in Trade (Services)" },

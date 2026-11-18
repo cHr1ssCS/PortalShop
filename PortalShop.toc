@@ -19,4 +19,5 @@ Demo.lua
 UI.lua
 Options.lua
 Earnings.lua
+MinimapButton.lua
 Commands.lua

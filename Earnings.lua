@@ -456,10 +456,78 @@ local function chip(parent)
   return box
 end
 
+local function showMark(mark)
+  pieces.markRing:SetShown(mark ~= nil)
+  pieces.markDot:SetShown(mark ~= nil)
+  pieces.mark:SetShown(mark ~= nil)
+  if not mark then return end
+  local chart = pieces.day
+  pieces.markRing:ClearAllPoints()
+  pieces.markRing:SetPoint("CENTER", chart, "TOPLEFT", mark.x, -mark.y)
+  pieces.markDot:ClearAllPoints()
+  pieces.markDot:SetPoint("CENTER", chart, "TOPLEFT", mark.x, -mark.y)
+  local sale = mark.sale
+  local city = cityOf(sale.city)
+  local line = date("%H:%M", sale.at) .. "  " .. (city and city.name or "No city") .. "  " .. UI.Coins(sale.gold or 0, 11)
+  if (sale.tip or 0) > 0 then line = line .. UI.Hex(C.dim) .. " with " .. UI.Coins(sale.tip, 11) .. " tip|r" end
+  pieces.mark.title:SetText(line)
+  pieces.mark.value:SetText(UI.Coins(mark.total, 13) .. UI.Hex(C.dim) .. " so far|r")
+  local boxWidth = math.max(width(pieces.mark.title), width(pieces.mark.value)) + 24
+  pieces.mark:SetSize(boxWidth, 46)
+  local left = math.max(0, math.min(DAY_W - boxWidth, mark.x - boxWidth / 2))
+  place(pieces.mark, chart, left, math.max(-34, mark.y - 60))
+end
+
+local function nearestMark(chart)
+  local marks = chart.marks
+  if not marks or #marks == 0 then return nil end
+  local scale = chart:GetEffectiveScale() or 1
+  local cursor = GetCursorPosition()
+  local left = chart:GetLeft()
+  if not cursor or not left then return nil end
+  local at = cursor / scale - left
+  local best, distance
+  for i, mark in ipairs(marks) do
+    local gap = math.abs(mark.x - at)
+    if not distance or gap < distance then best, distance = i, gap end
+  end
+  return best
+end
+
+local function hover(chart)
+  local index = nearestMark(chart)
+  if index == chart.hovered then return end
+  chart.hovered = index
+  local mark = index and chart.marks[index]
+  pieces.cross:SetShown(mark ~= nil)
+  if mark then place(pieces.cross, chart, mark.x, DAY_TOP, 1, DAY_BASE - DAY_TOP) end
+  showMark(mark)
+end
+
 local function buildDayChart(detail)
   local chart = CreateFrame("Frame", nil, detail)
   place(chart, detail, PAD, DAY_Y, DAY_W, DAY_H)
   pieces.day = chart
+  chart:EnableMouse(true)
+  chart:SetScript("OnEnter", function(self)
+    self.hovered = nil
+    self:SetScript("OnUpdate", hover)
+  end)
+  chart:SetScript("OnLeave", function(self)
+    self:SetScript("OnUpdate", nil)
+    self.hovered = nil
+    pieces.cross:Hide()
+    showMark(view.sale and self.marks and self.marks[view.sale])
+  end)
+  chart:SetScript("OnMouseUp", function(self)
+    local index = nearestMark(self)
+    if not index then return end
+    view.sale = view.sale ~= index and index or nil
+    ns.RefreshEarnings()
+  end)
+  pieces.cross = chart:CreateTexture(nil, "ARTWORK", nil, -1)
+  UI.Paint(pieces.cross, INK.dash)
+  pieces.cross:Hide()
   pieces.dayGrid = pool(function() return chart:CreateTexture(nil, "BACKGROUND", nil, 1) end)
   pieces.dayLabels = pool(function() return UI.Label(chart, 12, C.dim) end)
   pieces.area = pool(function()
@@ -488,8 +556,12 @@ local function buildDayChart(detail)
   mark:SetFrameLevel(chart:GetFrameLevel() + 5)
   mark.bg = UI.Round(mark, 8)
   mark.bg:SetColor(INK.tip)
-  mark.text = UI.Label(mark, 13, C.soft)
-  mark.text:SetPoint("LEFT", 10, 0)
+  mark:SetFrameStrata("TOOLTIP")
+  mark:EnableMouse(false)
+  mark.title = UI.Label(mark, 13, C.soft)
+  mark.title:SetPoint("TOPLEFT", 12, -8)
+  mark.value = UI.Title(mark, 15, C.text)
+  mark.value:SetPoint("TOPLEFT", 12, -25)
   mark:Hide()
   pieces.mark = mark
 end
@@ -787,6 +859,8 @@ local function refreshStats(entry, list)
 end
 
 local function hideDayChart()
+  pieces.day.marks = nil
+  pieces.cross:Hide()
   pieces.dayGrid.Reset()
   pieces.dayLabels.Reset()
   pieces.area.Reset()
@@ -870,23 +944,8 @@ local function refreshDayChart(entry)
   pieces.endRing:Show()
   pieces.endDot:Show()
 
-  local mark = view.sale and marks[view.sale]
-  if mark then
-    pieces.markRing:ClearAllPoints()
-    pieces.markRing:SetPoint("CENTER", chart, "TOPLEFT", mark.x, -mark.y)
-    pieces.markDot:ClearAllPoints()
-    pieces.markDot:SetPoint("CENTER", chart, "TOPLEFT", mark.x, -mark.y)
-    pieces.markRing:Show()
-    pieces.markDot:Show()
-    local city = cityOf(mark.sale.city)
-    pieces.mark.text:SetText(date("%H:%M", mark.sale.at) .. ", " .. (city and city.name or "no city") .. ", " ..
-      UI.Coins(mark.total, 11) .. " so far")
-    local boxWidth = width(pieces.mark.text) + 20
-    pieces.mark:SetSize(boxWidth, 26)
-    local left = math.max(0, math.min(DAY_W - boxWidth, mark.x - boxWidth / 2))
-    place(pieces.mark, chart, left, math.max(-14, mark.y - 40))
-    pieces.mark:Show()
-  end
+  chart.marks = marks
+  showMark(view.sale and marks[view.sale])
 end
 
 local function refreshSide(entry)

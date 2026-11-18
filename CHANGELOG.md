@@ -4,6 +4,8 @@
 
 - New Earnings window: one bar per day of the month, with your average day marked. Click a day to see what it made, how long the shop was open, gold per hour, tips, how your gold grew through the day, where everyone went and every single portal. Open it with the chart button next to Options or /ps earnings.
 - Each portal is now kept with its time, city, gold and tip, and the open time is counted per day. Days from before 1.2 show their total only.
+- Hover the day chart to see each portal: time, city, gold, tip and the total so far. Click to keep it marked.
+- New minimap button: click shows or hides the window, right-click opens Earnings, drag to move it. Turn it off in Options or with /ps minimap.
 - /ps demo also fills the Earnings window.
 
 ## 1.1.1
