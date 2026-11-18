@@ -6,7 +6,7 @@ ns.PORTALS = {
   { key = "darnassus", spell = 11419, name = "Darnassus", words = { "darnassus", "darnasus", "darna", "darn" } },
   { key = "exodar", spell = 32266, name = "Exodar", words = { "exodar", "exo" } },
   { key = "theramore", spell = 49360, name = "Theramore", words = { "theramore", "thera" } },
-  { key = "orgrimmar", spell = 11417, name = "Orgrimmar", words = { "orgrimmar", "orgrimar", "ogrimmar", "orgri", "org", "og" } },
+  { key = "orgrimmar", spell = 11417, name = "Orgrimmar", words = { "orgrimmar", "orgrimar", "ogrimmar", "orgri", "ogri", "ogrim", "org", "ogg", "og" } },
   { key = "undercity", spell = 11418, name = "Undercity", words = { "undercity", "uc" } },
   { key = "thunderbluff", spell = 11420, name = "Thunder Bluff", words = { "thunderbluff", "thunder", "bluff", "tb" } },
   { key = "silvermoon", spell = 32267, name = "Silvermoon", words = { "silvermoon", "silvermon", "smc" } },
