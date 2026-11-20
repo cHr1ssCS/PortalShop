@@ -540,6 +540,9 @@ local function refreshAd()
     adText:SetText("Next ad in " .. wait .. "s")
     UI.Color(adText, C.dim)
     progress = 1 - wait / gap
+  elseif ns.open and Shop.Paused() then
+    adText:SetText("Ads wait until the portal closes")
+    UI.Color(adText, C.dim)
   elseif Shop.AutoAdArmed() then
     adText:SetText("Ad goes out on your next key press")
     UI.Color(adText, C.accent)

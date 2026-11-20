@@ -19,7 +19,7 @@ function Shop.AdReadyIn()
 end
 
 function Shop.AutoAdArmed()
-  return ns.open and ns.db.autoAd == true and Shop.AdReadyIn() == 0
+  return ns.open and ns.db.autoAd == true and Shop.AdReadyIn() == 0 and not Shop.Paused()
 end
 
 local function joined(id)
@@ -48,6 +48,10 @@ end
 
 function Shop.Advertise(quiet)
   if Shop.AdReadyIn() > 0 then return false end
+  if Shop.Paused() then
+    if not quiet then Shop.SetNotice("A portal is open. Ads wait until it closes.", "warn") end
+    return false
+  end
   if #Shop.offered == 0 then
     if not quiet then Shop.SetNotice("You know no portal spell on this character.", "bad") end
     return false

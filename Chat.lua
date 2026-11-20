@@ -22,6 +22,7 @@ local function log(where, sender, message, result)
   }
   while #list > LOG_MAX do table.remove(list, 1) end
 end
+ns.Log = log
 
 local function outcomeText(outcome, customer)
   return outcome .. (customer.dest and (" " .. customer.dest) or "")
@@ -217,6 +218,8 @@ local function onPublic(heard, message, sender, ...)
   if ns.db.inviteChat and here and ns.CanPort() then
     welcome(customer, customer.dest and "set" or "none")
     result = "invited"
+  elseif Shop.Paused() then
+    result = "listed, offer waits: a portal is open"
   elseif (ns.db.autoOffer or ns.db.inviteChat) and ns.CanPort() and (not offeredAt[key] or now - offeredAt[key] > OFFER_GAP) then
     offeredAt[key] = now
     customer.offered = true

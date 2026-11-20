@@ -116,14 +116,21 @@ local function groupState()
   return size < PARTY_SIZE and "open" or "partyFull"
 end
 
+function Shop.Paused()
+  return ns.db.holdWhileOpen == true and Shop.AnyPortalOpen()
+end
+
 function Shop.Held(customer)
-  return ns.db.holdWhileOpen and not Shop.HasPaid(customer) and Shop.AnyPortalOpen()
+  return Shop.Paused() and not Shop.HasPaid(customer)
 end
 
 function Shop.Invite(customer, manual)
   if not ns.open then return false end
   if not manual and Shop.Held(customer) then
-    if customer.status ~= "busy" then Shop.SetStatus(customer, "queued") end
+    if customer.status ~= "busy" and customer.status ~= "queued" then
+      ns.Log("invite", customer.name, "", "held: a portal is open")
+      Shop.SetStatus(customer, "queued")
+    end
     return false
   end
   local state = groupState()
@@ -163,8 +170,13 @@ function Shop.MarkSelf()
   if not ns.open or not ns.db.markSelf or not SetRaidTarget or not IsInGroup() then return end
   if IsInRaid() and not (UnitIsGroupLeader("player") or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))) then return end
   local current = GetRaidTargetIndex and GetRaidTargetIndex("player")
-  if ns.IsSecret(current) or current == ns.db.markIcon then return end
-  pcall(SetRaidTarget, "player", ns.db.markIcon)
+  if ns.IsSecret(current) then
+    ns.Log("mark", "you", "", "skipped: the game hides your current mark")
+    return
+  end
+  if current == ns.db.markIcon then return end
+  local ok, err = pcall(SetRaidTarget, "player", ns.db.markIcon)
+  ns.Log("mark", "you", "", ok and ("set icon " .. ns.db.markIcon) or ("failed: " .. tostring(err)))
 end
 
 function Shop.Thank(customer)
@@ -439,6 +451,7 @@ local function onCast(unit, _, spell)
   end
   if not opened then return end
   castAt[opened.key] = GetTime()
+  if ns.db.holdWhileOpen then ns.Log("portal", "you", opened.name, "open, new invites wait 60 s") end
   for _, customer in ipairs(queue) do
     if customer.status == "paid" and customer.dest == opened.key then
       Shop.SetStatus(customer, "ported")

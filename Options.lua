@@ -191,7 +191,7 @@ local function build()
 
   y = section(panel, y, "Customers", {
     { "autoInvite", "Answer whispers and invite" },
-    { "holdWhileOpen", "Hold invites while a portal is open" },
+    { "holdWhileOpen", "Pause while a portal is open", "No invites, ads or offers until it closes." },
     { "readChannels", "Watch Trade, General, say and yell" },
     { "inviteChat", "Invite people asking in chat", "In Trade they get a whisper first." },
     { "autoOffer", "Whisper an offer to people asking in chat", "Unasked whispers can get you reported." },

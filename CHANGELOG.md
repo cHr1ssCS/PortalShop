@@ -2,7 +2,7 @@
 
 ## 1.3.0
 
-- New option: hold invites while a portal is open, so nobody slips in and takes it for free. They get invited once it closes. People who already paid are still invited right away.
+- New option: pause while a portal is open. No invites, ads or offers until it closes, so nobody slips in and takes it for free. Whoever asked in the meantime is invited once it closes, people who already paid right away.
 - New option: mark yourself with a raid icon once you have a group. Click the icon next to the switch to pick another one.
 
 ## 1.2.2
