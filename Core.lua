@@ -21,6 +21,7 @@ local DEFAULTS = {
   adTrade = true,
   adServices = true,
   adGeneral = false,
+  adYell = false,
   autoAd = true,
   declineInvites = true,
   paidSound = true,
@@ -179,6 +180,10 @@ end
 
 function ns.SendChannel(text, channel)
   return pcall(send, text, "CHANNEL", nil, channel)
+end
+
+function ns.Yell(text)
+  return pcall(send, text, "YELL")
 end
 
 function ns.GroupUnits()

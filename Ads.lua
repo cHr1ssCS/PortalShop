@@ -61,6 +61,7 @@ function Shop.Advertise(quiet)
   for _, id in ipairs(wantedChannels()) do
     if ns.SendChannel(text, id) then sent = sent + 1 end
   end
+  if ns.db.adYell and ns.Yell(text) then sent = sent + 1 end
   if sent == 0 then
     if not quiet then Shop.SetNotice("No channel to advertise in. Trade is only joined inside a city.", "bad") end
     return false

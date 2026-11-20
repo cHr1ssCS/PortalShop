@@ -208,6 +208,7 @@ local function build()
     { "adTrade", "Post in Trade" },
     { "adServices", "Post in Trade (Services)" },
     { "adGeneral", "Post in General" },
+    { "adYell", "Yell it too", "Everyone around you hears it. Yell spam gets reported fast." },
     { "autoAd", "Repeat the ad on your next key press" },
   })
   y = y - 12
