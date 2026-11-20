@@ -166,17 +166,20 @@ function Shop.AnyPortalOpen()
   return false
 end
 
-function Shop.MarkSelf()
-  if not ns.open or not ns.db.markSelf or not SetRaidTarget or not IsInGroup() then return end
-  if IsInRaid() and not (UnitIsGroupLeader("player") or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))) then return end
+local MARK_SETTLE = 3
+local markedAt = -1000
+
+function Shop.NeedsMark()
+  if not ns.open or not ns.db.markSelf or Shop.demo or not IsInGroup() then return false end
+  if GetTime() - markedAt < MARK_SETTLE then return false end
+  if IsInRaid() and not (UnitIsGroupLeader("player") or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))) then return false end
   local current = GetRaidTargetIndex and GetRaidTargetIndex("player")
-  if ns.IsSecret(current) then
-    ns.Log("mark", "you", "", "skipped: the game hides your current mark")
-    return
-  end
-  if current == ns.db.markIcon then return end
-  local ok, err = pcall(SetRaidTarget, "player", ns.db.markIcon)
-  ns.Log("mark", "you", "", ok and ("set icon " .. ns.db.markIcon) or ("failed: " .. tostring(err)))
+  return not ns.IsSecret(current) and current ~= ns.db.markIcon
+end
+
+function Shop.MarkSent()
+  markedAt = GetTime()
+  C_Timer.After(MARK_SETTLE, ns.Changed)
 end
 
 function Shop.Thank(customer)
@@ -262,7 +265,6 @@ function Shop.SetOpen(open)
   if not open then pendingKicks = {} end
   ns.open = open and true or false
   trackOpen()
-  Shop.MarkSelf()
   Shop.SetNotice(ns.open and "Shop is open. Requests are answered now." or "Shop is closed.", "info", 6)
 end
 
@@ -476,10 +478,10 @@ end
 
 ns.On("GROUP_ROSTER_UPDATE", function()
   Shop.SyncRoster()
-  Shop.MarkSelf()
   pumpQueue()
 end)
 ns.On("UNIT_SPELLCAST_SUCCEEDED", onCast)
+ns.On("RAID_TARGET_UPDATE", function() ns.Changed() end)
 ns.On("BAG_UPDATE_DELAYED", function() ns.Changed() end)
 ns.On("SPELLS_CHANGED", portalsChanged)
 ns.On("ZONE_CHANGED_NEW_AREA", portalsChanged)

@@ -3,7 +3,7 @@
 ## 1.3.0
 
 - New option: pause while a portal is open. No invites, ads or offers until it closes, so nobody slips in and takes it for free. Whoever asked in the meantime is invited once it closes, people who already paid right away.
-- New option: mark yourself with a raid icon once you have a group. Click the icon next to the switch to pick another one.
+- New option: mark yourself with a raid icon once you have a group. The game only lets a click or key press set a mark, so the big button says Mark yourself until you have it, and a due portal marks you on the same press. Click the icon next to the switch to pick another one.
 
 ## 1.2.2
 

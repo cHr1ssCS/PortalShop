@@ -264,16 +264,28 @@ local stripHeight = CELL_HEIGHT
 local appliedSpell
 local secureDirty = false
 
-local function applyCast()
+local function castAction()
   local portal = Shop.Next()
-  local wanted = portal and not Shop.demo and portal.spellName or nil
+  local spell = portal and not Shop.demo and portal.spellName or nil
+  if not Shop.NeedsMark() then
+    return spell and "spell" or nil, spell, nil
+  end
+  local macro = "/tm [@player] " .. ns.db.markIcon
+  if spell then macro = macro .. "\n/cast " .. spell end
+  return "macro", nil, macro
+end
+
+local function applyCast()
+  local kind, spell, macro = castAction()
+  local wanted = tostring(kind) .. "|" .. tostring(spell) .. "|" .. tostring(macro)
   if wanted == appliedSpell then return end
   if InCombatLockdown() then
     secureDirty = true
     return
   end
-  castButton:SetAttribute("type", wanted and "spell" or nil)
-  castButton:SetAttribute("spell", wanted)
+  castButton:SetAttribute("type", kind)
+  castButton:SetAttribute("spell", spell)
+  castButton:SetAttribute("macrotext", macro)
   appliedSpell = wanted
 end
 
@@ -483,6 +495,17 @@ local function refreshCast()
     UI.Color(castButton.title, lighten(tint, 0.9))
     UI.Color(castButton.sub, lighten(tint, 0.6))
     UI.Color(castButton.keyText, lighten(tint, 0.75))
+  elseif Shop.NeedsMark() then
+    castButton.icon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_" .. ns.db.markIcon)
+    castButton.icon:SetDesaturated(false)
+    castButton.icon:SetAlpha(1)
+    castButton.title:SetText("Mark yourself")
+    castButton.sub:SetText(key ~= "" and ("Press " .. key .. " so customers find you") or "Click so customers find you")
+    castButton.bg:SetColor(C.surface)
+    castButton.keyBg:SetColor(C.raised)
+    UI.Color(castButton.title, C.text)
+    UI.Color(castButton.sub, C.soft)
+    UI.Color(castButton.keyText, C.text)
   else
     local first = Shop.offered[1]
     local title, sub = idleLine()
@@ -727,6 +750,11 @@ local function buildCastButton()
   button:SetSize(INNER, HERO_HEIGHT)
   button:SetPoint("TOPLEFT", PAD, -HERO_TOP)
   button:RegisterForClicks("AnyUp", "AnyDown")
+  button:HookScript("PostClick", function(self)
+    if self:GetAttribute("type") ~= "macro" then return end
+    Shop.MarkSent()
+    ns.Changed()
+  end)
   button.bg = UI.Round(button, 10)
   button.icon = button:CreateTexture(nil, "ARTWORK")
   button.icon:SetSize(54, 54)

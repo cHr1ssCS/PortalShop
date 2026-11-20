@@ -139,7 +139,7 @@ local function markPicker(button, holder)
     local step = mouse == "RightButton" and -2 or 0
     ns.db.markIcon = (ns.db.markIcon + step) % #MARKS + 1
     show()
-    ns.Shop.MarkSelf()
+    ns.Changed()
   end)
   picker:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -148,10 +148,7 @@ local function markPicker(button, holder)
     GameTooltip:Show()
   end)
   picker:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  button:HookScript("OnClick", function()
-    show()
-    ns.Shop.MarkSelf()
-  end)
+  button:HookScript("OnClick", show)
   refreshers[#refreshers + 1] = show
 end
 
