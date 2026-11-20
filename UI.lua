@@ -289,12 +289,9 @@ local function applyCast()
   appliedSpell = wanted
 end
 
-local KEEP_ACTIONS = {
-  "MOVEFORWARD", "MOVEBACKWARD", "STRAFELEFT", "STRAFERIGHT", "TURNLEFT", "TURNRIGHT", "JUMP",
-  "MOVEANDSTEER", "TOGGLEAUTORUN", "CAMERAZOOMIN", "CAMERAZOOMOUT", "TOGGLEGAMEMENU", "OPENCHAT",
-}
-local KEEP_KEYS = { "ENTER", "ESCAPE", "PRINTSCREEN", "BUTTON1", "BUTTON2", "MOUSEWHEELUP", "MOUSEWHEELDOWN" }
+local KEEP_KEYS = { "PRINTSCREEN", "BUTTON1", "BUTTON2" }
 local PLAIN_KEYS = {
+  "SPACE", "ENTER", "ESCAPE", "UP", "DOWN", "LEFT", "RIGHT", "MOUSEWHEELUP", "MOUSEWHEELDOWN",
   "TAB", "BACKSPACE", "DELETE", "INSERT", "HOME", "END", "PAGEUP", "PAGEDOWN", "MINUS", "EQUALS",
   "LSHIFT", "RSHIFT", "LCTRL", "RCTRL", "LALT", "RALT", "CAPSLOCK",
 }
@@ -311,11 +308,6 @@ local function markKeys()
   local skip = {}
   for _, key in ipairs(KEEP_KEYS) do skip[key] = true end
   if ns.db.castKey ~= "" then skip[ns.db.castKey] = true end
-  if GetBindingKey then
-    for _, action in ipairs(KEEP_ACTIONS) do
-      for _, key in ipairs({ GetBindingKey(action) }) do skip[key] = true end
-    end
-  end
   local keys, seen = {}, {}
   local function add(key)
     if type(key) == "string" and key ~= "" and not skip[key] and not seen[key] then
