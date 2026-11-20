@@ -367,7 +367,10 @@ local STATUS = {
     if customer.offered then return "Offer sent", C.dim end
     return "Asked in chat", C.dim
   end,
-  queued = function() return "Waiting for a slot", C.soft end,
+  queued = function(customer)
+    if Shop.Held(customer) then return "Invite after the portal", C.soft end
+    return "Waiting for a slot", C.soft
+  end,
   invited = function() return "Invited", C.accent end,
   busy = function() return "In another group", C.dim end,
   left = function() return "Paid, left the group", C.gold end,

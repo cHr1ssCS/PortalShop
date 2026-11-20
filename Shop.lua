@@ -116,8 +116,16 @@ local function groupState()
   return size < PARTY_SIZE and "open" or "partyFull"
 end
 
-function Shop.Invite(customer)
+function Shop.Held(customer)
+  return ns.db.holdWhileOpen and not Shop.HasPaid(customer) and Shop.AnyPortalOpen()
+end
+
+function Shop.Invite(customer, manual)
   if not ns.open then return false end
+  if not manual and Shop.Held(customer) then
+    if customer.status ~= "busy" then Shop.SetStatus(customer, "queued") end
+    return false
+  end
   local state = groupState()
   if state ~= "open" then
     Shop.SetStatus(customer, "queued")
@@ -144,6 +152,21 @@ function Shop.PortalOpen(dest)
   return dest ~= nil and castAt[dest] ~= nil and GetTime() - castAt[dest] < PORTAL_OPEN
 end
 
+function Shop.AnyPortalOpen()
+  for dest in pairs(castAt) do
+    if Shop.PortalOpen(dest) then return true end
+  end
+  return false
+end
+
+function Shop.MarkSelf()
+  if not ns.open or not ns.db.markSelf or not SetRaidTarget or not IsInGroup() then return end
+  if IsInRaid() and not (UnitIsGroupLeader("player") or (UnitIsGroupAssistant and UnitIsGroupAssistant("player"))) then return end
+  local current = GetRaidTargetIndex and GetRaidTargetIndex("player")
+  if ns.IsSecret(current) or current == ns.db.markIcon then return end
+  pcall(SetRaidTarget, "player", ns.db.markIcon)
+end
+
 function Shop.Thank(customer)
   if customer.status == "paid" and Shop.PortalOpen(customer.dest) then
     Shop.SetStatus(customer, "ported")
@@ -165,7 +188,7 @@ function Shop.Engage(customer)
     return
   end
   reply(customer, customer.dest and "quote" or "ask", 30)
-  Shop.Invite(customer)
+  Shop.Invite(customer, true)
   ns.Changed()
 end
 
@@ -227,6 +250,7 @@ function Shop.SetOpen(open)
   if not open then pendingKicks = {} end
   ns.open = open and true or false
   trackOpen()
+  Shop.MarkSelf()
   Shop.SetNotice(ns.open and "Shop is open. Requests are answered now." or "Shop is closed.", "info", 6)
 end
 
@@ -439,6 +463,7 @@ end
 
 ns.On("GROUP_ROSTER_UPDATE", function()
   Shop.SyncRoster()
+  Shop.MarkSelf()
   pumpQueue()
 end)
 ns.On("UNIT_SPELLCAST_SUCCEEDED", onCast)

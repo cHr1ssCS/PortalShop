@@ -67,7 +67,7 @@ local function input(parent, x, y, width, read, write, color)
   return box
 end
 
-local function switch(parent, y, text, key, hint)
+local function switch(parent, y, text, key, hint, extra)
   local height = hint and 46 or SWITCH_HEIGHT
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(INNER + 12, height)
@@ -108,6 +108,7 @@ local function switch(parent, y, text, key, hint)
     ns.Changed()
   end)
   refreshers[#refreshers + 1] = show
+  if extra then extra(button, holder) end
   return height
 end
 
@@ -115,9 +116,43 @@ local function section(parent, y, title, entries)
   heading(parent, title, y)
   y = y + 24
   for _, entry in ipairs(entries) do
-    y = y + switch(parent, y, entry[2], entry[1], entry[3])
+    y = y + switch(parent, y, entry[2], entry[1], entry[3], entry[4])
   end
   return y + 12
+end
+
+local MARK_ICON = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"
+local MARKS = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" }
+
+local function markPicker(button, holder)
+  local picker = CreateFrame("Button", "PortalShopMarkPicker", button)
+  picker:SetSize(22, 22)
+  picker:SetPoint("RIGHT", holder, "LEFT", -10, 0)
+  picker:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  local icon = picker:CreateTexture(nil, "ARTWORK")
+  icon:SetAllPoints()
+  local function show()
+    icon:SetTexture(MARK_ICON .. ns.db.markIcon)
+    icon:SetAlpha(ns.db.markSelf and 1 or 0.4)
+  end
+  picker:SetScript("OnClick", function(_, mouse)
+    local step = mouse == "RightButton" and -2 or 0
+    ns.db.markIcon = (ns.db.markIcon + step) % #MARKS + 1
+    show()
+    ns.Shop.MarkSelf()
+  end)
+  picker:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(MARKS[ns.db.markIcon], 1, 1, 1)
+    GameTooltip:AddLine("Click for the next icon, right-click for the one before.", 0.8, 0.8, 0.8, true)
+    GameTooltip:Show()
+  end)
+  picker:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  button:HookScript("OnClick", function()
+    show()
+    ns.Shop.MarkSelf()
+  end)
+  refreshers[#refreshers + 1] = show
 end
 
 local function build()
@@ -156,6 +191,7 @@ local function build()
 
   y = section(panel, y, "Customers", {
     { "autoInvite", "Answer whispers and invite" },
+    { "holdWhileOpen", "Hold invites while a portal is open" },
     { "readChannels", "Watch Trade, General, say and yell" },
     { "inviteChat", "Invite people asking in chat", "In Trade they get a whisper first." },
     { "autoOffer", "Whisper an offer to people asking in chat", "Unasked whispers can get you reported." },
@@ -164,6 +200,7 @@ local function build()
   })
   y = section(panel, y, "Group", {
     { "autoRaid", "Turn the group into a raid when it is full" },
+    { "markSelf", "Mark yourself once you have a group", nil, markPicker },
     { "autoKick", "Remove done customers on your next key press" },
     { "paidSound", "Coin sound when someone has paid in full" },
   })

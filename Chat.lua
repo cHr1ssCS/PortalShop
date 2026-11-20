@@ -89,11 +89,12 @@ local function welcome(customer, outcome)
     Shop.Drop(customer)
     return
   end
+  local held = Shop.Held(customer)
   if customer.dest then
-    reply(customer, "quote", 30)
+    reply(customer, held and "quoteHeld" or "quote", 30)
   elseif outcome == "none" then
     customer.asked = true
-    reply(customer, "ask", 30)
+    reply(customer, held and "askHeld" or "ask", 30)
   end
   Shop.Invite(customer)
 end
@@ -236,7 +237,7 @@ local function onInvited(sender)
   if ns.db.blocked[key] or not ns.CanPort() then return end
   local customer = Shop.Find(key) or Shop.Add(sender, "invite")
   if customer.unit then return end
-  reply(customer, "mine", 60)
+  reply(customer, Shop.Held(customer) and "mineHeld" or "mine", 60)
   Shop.Invite(customer)
   ns.Changed()
 end

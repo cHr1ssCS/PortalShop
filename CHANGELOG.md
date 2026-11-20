@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- New option: hold invites while a portal is open, so nobody slips in and takes it for free. They get invited once it closes. People who already paid are still invited right away.
+- New option: mark yourself with a raid icon once you have a group. Click the icon next to the switch to pick another one.
+
 ## 1.2.2
 
 - Paid in full now rings a cash register. The game coin sound it used before is silent on WoW Forever.
