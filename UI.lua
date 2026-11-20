@@ -289,8 +289,50 @@ local function applyCast()
   appliedSpell = wanted
 end
 
-local MARK_KEYS = { "MOVEFORWARD", "MOVEBACKWARD", "STRAFELEFT", "STRAFERIGHT", "TURNLEFT", "TURNRIGHT", "JUMP", "CAMERAZOOMIN", "CAMERAZOOMOUT" }
+local KEEP_ACTIONS = {
+  "MOVEFORWARD", "MOVEBACKWARD", "STRAFELEFT", "STRAFERIGHT", "TURNLEFT", "TURNRIGHT", "JUMP",
+  "MOVEANDSTEER", "TOGGLEAUTORUN", "CAMERAZOOMIN", "CAMERAZOOMOUT", "TOGGLEGAMEMENU", "OPENCHAT",
+}
+local KEEP_KEYS = { "ENTER", "ESCAPE", "PRINTSCREEN", "BUTTON1", "BUTTON2", "MOUSEWHEELUP", "MOUSEWHEELDOWN" }
+local PLAIN_KEYS = {
+  "TAB", "BACKSPACE", "DELETE", "INSERT", "HOME", "END", "PAGEUP", "PAGEDOWN", "MINUS", "EQUALS",
+  "LSHIFT", "RSHIFT", "LCTRL", "RCTRL", "LALT", "RALT", "CAPSLOCK",
+}
+for code = string.byte("A"), string.byte("Z") do PLAIN_KEYS[#PLAIN_KEYS + 1] = string.char(code) end
+for digit = 0, 9 do
+  PLAIN_KEYS[#PLAIN_KEYS + 1] = tostring(digit)
+  PLAIN_KEYS[#PLAIN_KEYS + 1] = "NUMPAD" .. digit
+end
+for f = 1, 12 do PLAIN_KEYS[#PLAIN_KEYS + 1] = "F" .. f end
+
 local markButton, markArmed
+
+local function markKeys()
+  local skip = {}
+  for _, key in ipairs(KEEP_KEYS) do skip[key] = true end
+  if ns.db.castKey ~= "" then skip[ns.db.castKey] = true end
+  if GetBindingKey then
+    for _, action in ipairs(KEEP_ACTIONS) do
+      for _, key in ipairs({ GetBindingKey(action) }) do skip[key] = true end
+    end
+  end
+  local keys, seen = {}, {}
+  local function add(key)
+    if type(key) == "string" and key ~= "" and not skip[key] and not seen[key] then
+      seen[key] = true
+      keys[#keys + 1] = key
+    end
+  end
+  for _, key in ipairs(PLAIN_KEYS) do add(key) end
+  if GetNumBindings and GetBinding then
+    for i = 1, GetNumBindings() do
+      local _, _, first, second = GetBinding(i)
+      add(first)
+      add(second)
+    end
+  end
+  return keys
+end
 
 local function applyMarkKeys()
   if not markButton then return end
@@ -302,11 +344,9 @@ local function applyMarkKeys()
   end
   ClearOverrideBindings(markButton)
   markButton:SetAttribute("macrotext", wanted and ("/tm [@player] " .. wanted) or nil)
-  if wanted and GetBindingKey then
-    for _, action in ipairs(MARK_KEYS) do
-      for _, key in ipairs({ GetBindingKey(action) }) do
-        if key ~= ns.db.castKey then SetOverrideBindingClick(markButton, true, key, "PortalShopMarkButton", "LeftButton") end
-      end
+  if wanted then
+    for _, key in ipairs(markKeys()) do
+      SetOverrideBindingClick(markButton, true, key, "PortalShopMarkButton", "LeftButton")
     end
   end
   markArmed = wanted
@@ -539,7 +579,7 @@ local function refreshCast()
     castButton.icon:SetDesaturated(false)
     castButton.icon:SetAlpha(1)
     castButton.title:SetText("Mark yourself")
-    castButton.sub:SetText("Your next step or jump marks you")
+    castButton.sub:SetText("Your next key press marks you")
     castButton.bg:SetColor(C.surface)
     castButton.keyBg:SetColor(C.raised)
     UI.Color(castButton.title, C.text)
