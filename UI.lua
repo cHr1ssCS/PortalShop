@@ -289,6 +289,45 @@ local function applyCast()
   appliedSpell = wanted
 end
 
+local MARK_KEYS = { "MOVEFORWARD", "MOVEBACKWARD", "STRAFELEFT", "STRAFERIGHT", "TURNLEFT", "TURNRIGHT", "JUMP", "CAMERAZOOMIN", "CAMERAZOOMOUT" }
+local markButton, markArmed
+
+local function applyMarkKeys()
+  if not markButton then return end
+  local wanted = Shop.NeedsMark() and ns.db.markIcon or nil
+  if wanted == markArmed then return end
+  if InCombatLockdown() then
+    secureDirty = true
+    return
+  end
+  ClearOverrideBindings(markButton)
+  markButton:SetAttribute("macrotext", wanted and ("/tm [@player] " .. wanted) or nil)
+  if wanted and GetBindingKey then
+    for _, action in ipairs(MARK_KEYS) do
+      for _, key in ipairs({ GetBindingKey(action) }) do
+        if key ~= ns.db.castKey then SetOverrideBindingClick(markButton, true, key, "PortalShopMarkButton", "LeftButton") end
+      end
+    end
+  end
+  markArmed = wanted
+end
+
+local function buildMarkButton()
+  local button = CreateFrame("Button", "PortalShopMarkButton", UIParent, "SecureActionButtonTemplate")
+  button:SetSize(1, 1)
+  button:SetPoint("TOPLEFT", UIParent, "TOPLEFT", -10, 10)
+  button:EnableMouse(false)
+  button:SetAttribute("type", "macro")
+  button:RegisterForClicks("AnyDown", "AnyUp")
+  button:HookScript("PostClick", function(_, _, down)
+    if down then return end
+    Shop.MarkSent()
+    applyMarkKeys()
+    ns.Changed()
+  end)
+  return button
+end
+
 function ns.ApplyKey()
   if not frame then return end
   if InCombatLockdown() then
@@ -500,7 +539,7 @@ local function refreshCast()
     castButton.icon:SetDesaturated(false)
     castButton.icon:SetAlpha(1)
     castButton.title:SetText("Mark yourself")
-    castButton.sub:SetText(key ~= "" and ("Press " .. key .. " so customers find you") or "Click so customers find you")
+    castButton.sub:SetText("Your next step or jump marks you")
     castButton.bg:SetColor(C.surface)
     castButton.keyBg:SetColor(C.raised)
     UI.Color(castButton.title, C.text)
@@ -614,6 +653,7 @@ local function refreshState(button)
 end
 
 function ns.Refresh()
+  applyMarkKeys()
   if not frame or not frame:IsShown() then return end
   refreshState(frame.state)
   refreshStats()
@@ -750,8 +790,8 @@ local function buildCastButton()
   button:SetSize(INNER, HERO_HEIGHT)
   button:SetPoint("TOPLEFT", PAD, -HERO_TOP)
   button:RegisterForClicks("AnyUp", "AnyDown")
-  button:HookScript("PostClick", function(self)
-    if self:GetAttribute("type") ~= "macro" then return end
+  button:HookScript("PostClick", function(self, _, down)
+    if down or self:GetAttribute("type") ~= "macro" then return end
     Shop.MarkSent()
     ns.Changed()
   end)
@@ -854,6 +894,7 @@ function ns.BuildUI()
   statsText:SetWidth(INNER - 12)
 
   castButton = buildCastButton()
+  markButton = buildMarkButton()
 
 
   notice = buildNotice()
