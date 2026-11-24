@@ -3,9 +3,13 @@ local _, ns = ...
 local UI = ns.UI
 local C = UI.C
 
-local WIDTH = 380
+local WIDTH = 740
 local PAD = 14
-local INNER = WIDTH - PAD * 2
+local GAP = 16
+local COLUMN = (WIDTH - PAD * 2 - GAP) / 2
+local LEFT = PAD
+local RIGHT = PAD + COLUMN + GAP
+local SIDE_GAP = 8
 local FIELD_HEIGHT = 30
 local SWITCH_HEIGHT = 30
 local PREVIEW_HEIGHT = 74
@@ -13,9 +17,9 @@ local PREVIEW_HEIGHT = 74
 local panel
 local refreshers = {}
 
-local function heading(parent, text, y)
+local function heading(parent, text, x, y)
   local line = UI.Title(parent, 15, C.dim)
-  line:SetPoint("TOPLEFT", PAD, -y)
+  line:SetPoint("TOPLEFT", x, -y)
   line:SetText(text)
   return line
 end
@@ -67,11 +71,10 @@ local function input(parent, x, y, width, read, write, color)
   return box
 end
 
-local function switch(parent, y, text, key, hint, extra)
-  local height = hint and 46 or SWITCH_HEIGHT
+local function switch(parent, x, y, text, key, hint, extra)
   local button = CreateFrame("Button", nil, parent)
-  button:SetSize(INNER + 12, height)
-  button:SetPoint("TOPLEFT", PAD - 6, -y)
+  button:SetSize(COLUMN + 12, SWITCH_HEIGHT)
+  button:SetPoint("TOPLEFT", x - 6, -y)
   button.bg = UI.Round(button, 8)
   UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
   local holder = CreateFrame("Frame", nil, button)
@@ -83,9 +86,13 @@ local function switch(parent, y, text, key, hint, extra)
   line:SetPoint("TOPLEFT", 6, -8)
   line:SetText(text)
   if hint then
-    local note = UI.Label(button, 13, C.dim)
-    note:SetPoint("TOPLEFT", line, "BOTTOMLEFT", 0, -4)
-    note:SetText(hint)
+    local info = UI.Dot(button, 15, "ARTWORK")
+    info:SetPoint("LEFT", line, "RIGHT", 6, 0)
+    info:SetVertexColor(C.raised[1], C.raised[2], C.raised[3])
+    local mark = UI.Title(button, 11, C.dim)
+    mark:SetPoint("CENTER", info, "CENTER", 0, 0)
+    mark:SetText("i")
+    UI.Tooltip(button, text, hint)
   end
   local function show()
     local on = ns.db[key] == true
@@ -109,14 +116,14 @@ local function switch(parent, y, text, key, hint, extra)
   end)
   refreshers[#refreshers + 1] = show
   if extra then extra(button, holder) end
-  return height
+  return SWITCH_HEIGHT
 end
 
-local function section(parent, y, title, entries)
-  heading(parent, title, y)
+local function section(parent, x, y, title, entries)
+  heading(parent, title, x, y)
   y = y + 24
   for _, entry in ipairs(entries) do
-    y = y + switch(parent, y, entry[2], entry[1], entry[3], entry[4])
+    y = y + switch(parent, x, y, entry[2], entry[1], entry[3], entry[4])
   end
   return y + 12
 end
@@ -152,12 +159,24 @@ local function markPicker(button, holder)
   refreshers[#refreshers + 1] = show
 end
 
+local function place()
+  panel:ClearAllPoints()
+  local right, screen = PortalShopFrame:GetRight(), UIParent:GetRight()
+  if right and screen and right + SIDE_GAP + WIDTH > screen then
+    panel:SetPoint("TOPRIGHT", PortalShopFrame, "TOPLEFT", -SIDE_GAP, 0)
+  else
+    panel:SetPoint("TOPLEFT", PortalShopFrame, "TOPRIGHT", SIDE_GAP, 0)
+  end
+end
+
 local function build()
   panel = CreateFrame("Frame", "PortalShopOptions", PortalShopFrame)
   panel:SetFrameStrata("MEDIUM")
-  panel:SetPoint("TOPLEFT", PortalShopFrame, "TOPRIGHT", 8, 0)
   panel:EnableMouse(true)
   UI.Window(panel)
+  PortalShopFrame:HookScript("OnDragStop", function()
+    if panel:IsShown() then place() end
+  end)
 
   local title = UI.Title(panel, 18, C.text)
   title:SetPoint("TOPLEFT", PAD + 2, -15)
@@ -165,28 +184,29 @@ local function build()
   local close = UI.Close(panel, function() panel:Hide() end)
   close:SetPoint("TOPRIGHT", -8, -9)
 
-  local y = 44
-  local third = math.floor((INNER - 16) / 3)
-  caption(panel, "Price", PAD, y)
-  caption(panel, "Portal key", PAD + third + 8, y)
-  caption(panel, "Warn at runes", PAD + (third + 8) * 2, y)
+  local top = 44
+  local y = top
+  local third = math.floor((COLUMN - 16) / 3)
+  caption(panel, "Price", LEFT, y)
+  caption(panel, "Portal key", LEFT + third + 8, y)
+  caption(panel, "Warn at runes", LEFT + (third + 8) * 2, y)
   y = y + 18
-  input(panel, PAD, y, third, function() return ns.Coins(ns.db.price) end, function(text)
+  input(panel, LEFT, y, third, function() return ns.Coins(ns.db.price) end, function(text)
     local copper = ns.ParseCoins(text)
     if copper and copper > 0 then ns.db.price = copper end
   end, C.gold)
-  input(panel, PAD + third + 8, y, third, function() return ns.db.castKey end, function(text)
+  input(panel, LEFT + third + 8, y, third, function() return ns.db.castKey end, function(text)
     text = string.upper(string.gsub(text, "%s+", ""))
     ns.db.castKey = text == "NONE" and "" or text
     ns.ApplyKey()
   end)
-  input(panel, PAD + (third + 8) * 2, y, third, function() return tostring(ns.db.runeWarn) end, function(text)
+  input(panel, LEFT + (third + 8) * 2, y, third, function() return tostring(ns.db.runeWarn) end, function(text)
     local amount = tonumber(text)
     if amount and amount >= 0 then ns.db.runeWarn = math.floor(amount) end
   end)
   y = y + FIELD_HEIGHT + 20
 
-  y = section(panel, y, "Customers", {
+  y = section(panel, LEFT, y, "Customers", {
     { "autoInvite", "Answer whispers and invite" },
     { "holdWhileOpen", "Pause while a portal is open", "No invites, ads or offers until it closes." },
     { "readChannels", "Watch Trade, General, say and yell" },
@@ -195,16 +215,18 @@ local function build()
     { "declineInvites", "Decline group invites and invite them instead" },
     { "thank", "Whisper thanks and when the portal opens" },
   })
-  y = section(panel, y, "Group", {
+  y = section(panel, LEFT, y, "Group", {
     { "autoRaid", "Turn the group into a raid when it is full" },
     { "markSelf", "Mark yourself once you have a group", nil, markPicker },
     { "autoKick", "Remove done customers on your next key press" },
     { "paidSound", "Coin sound when someone has paid in full" },
   })
-  y = section(panel, y, "Window", {
+  local leftEnd = y - 12 + PAD
+
+  y = section(panel, RIGHT, top, "Window", {
     { "minimapIcon", "Show the minimap button" },
   })
-  y = section(panel, y, "Ads", {
+  y = section(panel, RIGHT, y, "Ads", {
     { "adTrade", "Post in Trade" },
     { "adServices", "Post in Trade (Services)" },
     { "adGeneral", "Post in General" },
@@ -214,46 +236,46 @@ local function build()
   y = y - 12
 
   local gapLabel = UI.Label(panel, 14, C.text)
-  gapLabel:SetPoint("TOPLEFT", PAD, -(y + 8))
+  gapLabel:SetPoint("TOPLEFT", RIGHT, -(y + 8))
   gapLabel:SetText("Seconds between ads")
-  input(panel, PAD + INNER - 64, y + 1, 64, function() return tostring(ns.db.adEvery) end, function(text)
+  input(panel, RIGHT + COLUMN - 64, y + 1, 64, function() return tostring(ns.db.adEvery) end, function(text)
     local seconds = tonumber(text)
     if seconds then ns.db.adEvery = math.max(30, math.floor(seconds)) end
   end)
   y = y + FIELD_HEIGHT + 16
 
-  caption(panel, "Your own ad line", PAD, y, C.text)
+  caption(panel, "Your own ad line", RIGHT, y, C.text)
   y = y + 20
   local preview
-  input(panel, PAD, y, INNER, function() return ns.db.adText end, function(text)
+  input(panel, RIGHT, y, COLUMN, function() return ns.db.adText end, function(text)
     ns.db.adText = string.gsub(text, "%s+", "") == "" and "" or text
     if preview then preview:SetText(UI.Hex({ 1, 0.75, 0.63 }) .. "[Trade]|r " .. ns.Shop.AdText()) end
   end)
   y = y + FIELD_HEIGHT + 6
-  local hint = caption(panel, "Leave empty for the built-in lines. {cities}, {price} and {where} are filled in.", PAD, y)
-  hint:SetWidth(INNER)
+  local hint = caption(panel, "Leave empty for the built-in lines. {cities}, {price} and {where} are filled in.", RIGHT, y)
+  hint:SetWidth(COLUMN)
   hint:SetWordWrap(true)
   y = y + 40
 
   local box = CreateFrame("Frame", nil, panel)
-  box:SetSize(INNER, PREVIEW_HEIGHT)
-  box:SetPoint("TOPLEFT", PAD, -y)
+  box:SetSize(COLUMN, PREVIEW_HEIGHT)
+  box:SetPoint("TOPLEFT", RIGHT, -y)
   UI.Round(box, 8):SetColor(C.surface)
   local boxTitle = UI.Label(box, 13, C.dim)
   boxTitle:SetPoint("TOPLEFT", 12, -10)
   boxTitle:SetText("Next ad")
   preview = UI.Label(box, 14, C.text)
   preview:SetPoint("TOPLEFT", boxTitle, "BOTTOMLEFT", 0, -6)
-  preview:SetWidth(INNER - 24)
+  preview:SetWidth(COLUMN - 24)
   preview:SetWordWrap(true)
   refreshers[#refreshers + 1] = function()
     preview:SetText(UI.Hex({ 1, 0.75, 0.63 }) .. "[Trade]|r " .. ns.Shop.AdText())
   end
   y = y + PREVIEW_HEIGHT + 16
 
-  local half = (INNER - 8) / 2
+  local half = (COLUMN - 8) / 2
   local reset = UI.Button(panel, "Reset earnings", half, 30, C.surface, C.bad)
-  reset:SetPoint("TOPLEFT", PAD, -y)
+  reset:SetPoint("TOPLEFT", RIGHT, -y)
   reset:SetScript("OnClick", function()
     if not IsShiftKeyDown() then
       ns.Print("Shift-click Reset earnings to clear all earnings.")
@@ -277,7 +299,7 @@ local function build()
   UI.Tooltip(unblock, "Clear block list", "Shift-click to unblock everyone.")
   y = y + 30 + PAD
 
-  panel:SetSize(WIDTH, y)
+  panel:SetSize(WIDTH, math.max(leftEnd, y))
   panel:Hide()
 end
 
@@ -288,5 +310,6 @@ function ns.ToggleOptions()
     return
   end
   for _, show in ipairs(refreshers) do show() end
+  place()
   panel:Show()
 end

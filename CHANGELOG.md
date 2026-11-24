@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.1
+
+- Options fit on the screen again: two columns, 560 high instead of 1094. Customers and Group are on the left, Window and Ads on the right.
+- The notes under some switches are now tooltips. An i next to the switch shows which ones have one.
+- Options open to the left of the window when there is no room on the right.
+
 ## 1.3.0
 
 - New option: pause while a portal is open. No invites, ads or offers until it closes, so nobody slips in and takes it for free. Whoever asked in the meantime is invited once it closes, people who already paid right away.
