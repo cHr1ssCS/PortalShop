@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+- PortalShop now shows who made it: the Streambliss logo at the bottom of the window and in Options. In Options, click it to copy streambliss.cloud.
+
 ## 1.3.1
 
 - Options fit on the screen again: two columns, 560 high instead of 1094. Customers and Group are on the left, Window and Ads on the right.

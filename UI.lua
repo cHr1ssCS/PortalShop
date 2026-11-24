@@ -13,6 +13,7 @@ local CELL_HEIGHT = 38
 local CELL_GAP = 6
 local CELLS_PER_ROW = 3
 local FOOTER_HEIGHT = 42
+local CREDIT_ROW = 30
 local CELL_NAME_INSET = 6 + 26 + 8
 local CELL_COUNT_ROOM = 26
 local SHORT_NAMES = {
@@ -203,6 +204,40 @@ function UI.Tooltip(widget, title, body)
     GameTooltip:Show()
   end)
   widget:HookScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local LOGO = ADDON .. "media\\streambliss"
+local LOGO_WIDTH, LOGO_HEIGHT = 96, 24
+UI.WEBSITE = "streambliss.cloud"
+UI.CREDIT_HEIGHT = LOGO_HEIGHT
+
+function UI.Credit(parent, onClick, clickHint)
+  local holder = CreateFrame("Frame", nil, parent)
+  local made = UI.Label(holder, 13, C.dim)
+  made:SetPoint("LEFT", 0, 0)
+  made:SetText("Made by")
+  local logo = CreateFrame("Button", nil, holder)
+  logo:SetSize(LOGO_WIDTH, LOGO_HEIGHT)
+  logo:SetPoint("LEFT", made, "RIGHT", 8, 0)
+  local art = logo:CreateTexture(nil, "ARTWORK")
+  art:SetAllPoints()
+  art:SetTexture(LOGO)
+  art:SetAlpha(0.8)
+  holder:SetSize((made:GetStringWidth() or 44) + 8 + LOGO_WIDTH, LOGO_HEIGHT)
+  logo:SetScript("OnEnter", function(self)
+    art:SetAlpha(1)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText("Streambliss", 1, 1, 1)
+    GameTooltip:AddLine("A clip recorder for games: press a key and your last moments are saved, ready to share.", 0.8, 0.8, 0.8, true)
+    GameTooltip:AddLine(clickHint or UI.WEBSITE, C.accent[1], C.accent[2], C.accent[3], true)
+    GameTooltip:Show()
+  end)
+  logo:SetScript("OnLeave", function()
+    art:SetAlpha(0.8)
+    GameTooltip:Hide()
+  end)
+  if onClick then logo:SetScript("OnClick", onClick) end
+  return holder
 end
 
 local function lighten(color, amount)
@@ -734,7 +769,7 @@ function ns.Refresh()
       y = y + 22
     end
   end
-  y = y + 12 + FOOTER_HEIGHT
+  y = y + 12 + FOOTER_HEIGHT + CREDIT_ROW
   if InCombatLockdown() then
     secureDirty = true
   else
@@ -853,8 +888,10 @@ end
 local function buildFooter()
   local bar = CreateFrame("Frame", nil, frame)
   bar:SetHeight(FOOTER_HEIGHT)
-  bar:SetPoint("BOTTOMLEFT")
-  bar:SetPoint("BOTTOMRIGHT")
+  bar:SetPoint("BOTTOMLEFT", 0, CREDIT_ROW)
+  bar:SetPoint("BOTTOMRIGHT", 0, CREDIT_ROW)
+  local credit = UI.Credit(frame, nil, "Made by the team behind Streambliss: " .. UI.WEBSITE)
+  credit:SetPoint("BOTTOM", frame, "BOTTOM", 0, 8)
   local track = bar:CreateTexture(nil, "BORDER")
   track:SetPoint("TOPLEFT", PAD + 6, 0)
   track:SetPoint("TOPRIGHT", -PAD - 6, 0)

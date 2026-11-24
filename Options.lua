@@ -159,6 +159,35 @@ local function markPicker(button, holder)
   refreshers[#refreshers + 1] = show
 end
 
+local WEBSITE = UI.WEBSITE
+
+local function credit(parent, x, y)
+  local link = CreateFrame("EditBox", nil, parent)
+  link:SetSize(130, UI.CREDIT_HEIGHT)
+  link:SetPoint("TOPLEFT", x + COLUMN - 130, -y)
+  link:SetAutoFocus(false)
+  link:SetFontObject("ChatFontNormal")
+  link:SetFont(UI.BODY_FONT, 13, "")
+  link:SetTextColor(C.dim[1], C.dim[2], C.dim[3])
+  link:SetJustifyH("RIGHT")
+  link:SetText(WEBSITE)
+  link:SetScript("OnTextChanged", function(self, typed)
+    if typed then
+      self:SetText(WEBSITE)
+      self:HighlightText()
+    end
+  end)
+  link:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+  link:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
+  link:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  link:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  UI.Tooltip(link, WEBSITE, "Click, then Ctrl+C to copy the link.")
+
+  local logo = UI.Credit(parent, function() link:SetFocus() end, "Click to copy " .. WEBSITE .. ".")
+  logo:SetPoint("TOPLEFT", x, -y)
+  return y + UI.CREDIT_HEIGHT
+end
+
 local function place()
   panel:ClearAllPoints()
   local right, screen = PortalShopFrame:GetRight(), UIParent:GetRight()
@@ -221,7 +250,7 @@ local function build()
     { "autoKick", "Remove done customers on your next key press" },
     { "paidSound", "Coin sound when someone has paid in full" },
   })
-  local leftEnd = y - 12 + PAD
+  local leftEnd = credit(panel, LEFT, y) + PAD
 
   y = section(panel, RIGHT, top, "Window", {
     { "minimapIcon", "Show the minimap button" },
