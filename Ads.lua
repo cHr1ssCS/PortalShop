@@ -28,20 +28,50 @@ local function joined(id)
   return not ok or ns.IsSecret(number) or (tonumber(number) or 0) > 0
 end
 
-local function wantedChannels()
+local function channelKey(name)
+  local lowered = string.lower(name)
+  return string.match(lowered, "^(.-)%s+%-%s+") or lowered
+end
+
+local function usualChoice(key)
+  if string.find(key, "service", 1, true) then return ns.db.adServices == true end
+  if string.find(key, "^trade") then return ns.db.adTrade == true end
+  if string.find(key, "^general") then return ns.db.adGeneral == true end
+  return false
+end
+
+function Shop.AdChannelOn(name)
+  local key = channelKey(name)
+  local chosen = ns.db.adChannels[key]
+  if chosen == nil then return usualChoice(key) end
+  return chosen == true
+end
+
+function Shop.SetAdChannel(name, on)
+  ns.db.adChannels[channelKey(name)] = on == true
+end
+
+function Shop.Channels()
   local list = { GetChannelList() }
-  local ids = {}
+  local channels = {}
   for i = 1, #list, 3 do
     local id, name, disabled = ns.Number(list[i]), ns.Text(list[i + 1]), list[i + 2]
-    if id and name and disabled ~= true and joined(id) then
-      local lowered = string.lower(name)
-      local services = string.find(lowered, "service", 1, true) ~= nil
-      local trade = not services and string.find(lowered, "^trade") ~= nil
-      local general = string.find(lowered, "^general") ~= nil
-      if (ns.db.adTrade and trade) or (ns.db.adServices and services) or (ns.db.adGeneral and general) then
-        ids[#ids + 1] = id
-      end
+    if id and name then
+      channels[#channels + 1] = {
+        id = id,
+        name = name,
+        on = Shop.AdChannelOn(name),
+        here = disabled ~= true and joined(id),
+      }
     end
+  end
+  return channels
+end
+
+local function wantedChannels()
+  local ids = {}
+  for _, channel in ipairs(Shop.Channels()) do
+    if channel.on and channel.here then ids[#ids + 1] = channel.id end
   end
   return ids
 end

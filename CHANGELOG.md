@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.3
+
+- Pick the channels the ad goes to: Options > Ads > Post in opens a list of every channel you are in, with a switch each. So Trade and Trade (Local) can now be told apart, and General or a channel of your own can get the ad too.
+- A pick is kept by the channel's name without the city, so Trade (Local) off stays off in every city.
+- Channels you never picked keep what you had: Trade and Trade (Services) on, General off, unless you had changed them. Channels of your own start off.
+
 ## 1.3.2
 
 - PortalShop now shows who made it: the Streambliss logo at the bottom of the window and in Options. In Options, click it to copy streambliss.cloud.

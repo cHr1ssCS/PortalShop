@@ -71,10 +71,9 @@ local function input(parent, x, y, width, read, write, color)
   return box
 end
 
-local function switch(parent, x, y, text, key, hint, extra)
-  local button = CreateFrame("Button", nil, parent)
-  button:SetSize(COLUMN + 12, SWITCH_HEIGHT)
-  button:SetPoint("TOPLEFT", x - 6, -y)
+local function toggle(parent, width, text, hint, name)
+  local button = CreateFrame("Button", name, parent)
+  button:SetSize(width, SWITCH_HEIGHT)
   button.bg = UI.Round(button, 8)
   UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
   local holder = CreateFrame("Frame", nil, button)
@@ -94,36 +93,163 @@ local function switch(parent, x, y, text, key, hint, extra)
     mark:SetText("i")
     UI.Tooltip(button, text, hint)
   end
-  local function show()
-    local on = ns.db[key] == true
+  local function set(on, faded)
     knob:ClearAllPoints()
     if on then
       track:SetColor({ 0.2, 0.45, 0.8 })
       knob:SetVertexColor(1, 1, 1)
       knob:SetPoint("RIGHT", holder, "RIGHT", -3, 0)
-      UI.Color(line, C.text)
     else
       track:SetColor(C.raised)
       knob:SetVertexColor(C.dim[1], C.dim[2], C.dim[3])
       knob:SetPoint("LEFT", holder, "LEFT", 3, 0)
-      UI.Color(line, C.soft)
     end
+    UI.Color(line, faded and C.faint or on and C.text or C.soft)
   end
+  button.holder, button.line = holder, line
+  return button, set
+end
+
+local function switch(parent, x, y, text, key, hint, extra)
+  local button, set = toggle(parent, COLUMN + 12, text, hint)
+  button:SetPoint("TOPLEFT", x - 6, -y)
+  local function show() set(ns.db[key] == true) end
   button:SetScript("OnClick", function()
     ns.db[key] = not ns.db[key]
     show()
     ns.Changed()
   end)
   refreshers[#refreshers + 1] = show
-  if extra then extra(button, holder) end
+  if extra then extra(button, button.holder) end
   return SWITCH_HEIGHT
 end
+
+local PICKER_WIDTH = COLUMN + 28
+local picker, pickerRows, pickerEmpty
+local summaryShown = {}
+
+local function shortName(name)
+  return string.match(name, "^(.-)%s+%-%s+") or name
+end
+
+local function channelSummary()
+  local names = {}
+  for _, channel in ipairs(ns.Shop.Channels()) do
+    if channel.on then names[#names + 1] = shortName(channel.name) end
+  end
+  return #names > 0 and table.concat(names, ", ") or "None"
+end
+
+local function refreshSummary()
+  for _, show in ipairs(summaryShown) do show() end
+end
+
+local function refreshPicker()
+  if not picker then return end
+  local inner = PICKER_WIDTH - PAD * 2
+  local y = picker.listTop
+  local channels = ns.Shop.Channels()
+  for i, channel in ipairs(channels) do
+    local row = pickerRows[i]
+    if not row then
+      local button, set = toggle(picker, inner + 12, "", nil, "PortalShopChannelRow" .. i)
+      row = { button = button, set = set }
+      button:SetScript("OnClick", function()
+        ns.Shop.SetAdChannel(row.channel.name, not row.channel.on)
+        refreshPicker()
+        refreshSummary()
+        ns.Changed()
+      end)
+      button:HookScript("OnEnter", function(self)
+        if row.channel.here then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(row.channel.name, 1, 1, 1)
+        GameTooltip:AddLine("Not available where you are. Your pick still counts once it is.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+      end)
+      button:HookScript("OnLeave", function() GameTooltip:Hide() end)
+      pickerRows[i] = row
+    end
+    row.channel = channel
+    row.button:ClearAllPoints()
+    row.button:SetPoint("TOPLEFT", PAD - 6, -y)
+    row.button.line:SetText(channel.id .. ". " .. channel.name)
+    row.set(channel.on, not channel.here)
+    row.button:Show()
+    y = y + SWITCH_HEIGHT
+  end
+  for i = #channels + 1, #pickerRows do pickerRows[i].button:Hide() end
+  pickerEmpty:SetShown(#channels == 0)
+  if #channels == 0 then y = y + 24 end
+  picker:SetSize(PICKER_WIDTH, y + PAD)
+end
+
+local function buildPicker(anchor)
+  picker = CreateFrame("Frame", "PortalShopChannels", panel)
+  picker:SetFrameStrata("DIALOG")
+  picker:EnableMouse(true)
+  UI.Window(picker)
+  picker:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -8, -4)
+  local title = UI.Title(picker, 16, C.text)
+  title:SetPoint("TOPLEFT", PAD + 2, -15)
+  title:SetText("Ad channels")
+  local close = UI.Close(picker, function() picker:Hide() end)
+  close:SetPoint("TOPRIGHT", -8, -9)
+  local note = caption(picker, "Your channels right now. Your pick is kept by name, so it holds in every city.", PAD, 44)
+  note:SetWidth(PICKER_WIDTH - PAD * 2)
+  note:SetWordWrap(true)
+  picker.listTop = 44 + 40
+  pickerRows = {}
+  pickerEmpty = caption(picker, "You are in no channel right now.", PAD, picker.listTop + 4, C.soft)
+  panel:HookScript("OnHide", function() picker:Hide() end)
+  picker:Hide()
+end
+
+local function channelRow(parent, x, y)
+  local button = CreateFrame("Button", "PortalShopChannelsButton", parent)
+  button:SetSize(COLUMN + 12, SWITCH_HEIGHT)
+  button:SetPoint("TOPLEFT", x - 6, -y)
+  button.bg = UI.Round(button, 8)
+  UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
+  local line = UI.Label(button, 14, C.text)
+  line:SetPoint("TOPLEFT", 6, -8)
+  line:SetText("Post in")
+  local summary = UI.Label(button, 14, C.accent, nil, "RIGHT")
+  summary:SetPoint("TOPRIGHT", -10, -8)
+  summary:SetWidth(COLUMN - 70)
+  local function show() summary:SetText(channelSummary() .. "  >") end
+  button:SetScript("OnClick", function()
+    if not picker then buildPicker(button) end
+    if picker:IsShown() then
+      picker:Hide()
+    else
+      refreshPicker()
+      picker:Show()
+    end
+  end)
+  UI.Tooltip(button, "Ad channels", "Click to pick each channel the ad goes to.")
+  refreshers[#refreshers + 1] = show
+  summaryShown[#summaryShown + 1] = show
+  return SWITCH_HEIGHT
+end
+
+local function channelsChanged()
+  if not panel or not panel:IsShown() then return end
+  refreshSummary()
+  if picker and picker:IsShown() then refreshPicker() end
+end
+ns.On("CHANNEL_UI_UPDATE", channelsChanged)
+ns.On("CHAT_MSG_CHANNEL_NOTICE", channelsChanged)
 
 local function section(parent, x, y, title, entries)
   heading(parent, title, x, y)
   y = y + 24
   for _, entry in ipairs(entries) do
-    y = y + switch(parent, x, y, entry[2], entry[1], entry[3], entry[4])
+    if entry.build then
+      y = y + entry.build(parent, x, y)
+    else
+      y = y + switch(parent, x, y, entry[2], entry[1], entry[3], entry[4])
+    end
   end
   return y + 12
 end
@@ -256,9 +382,7 @@ local function build()
     { "minimapIcon", "Show the minimap button" },
   })
   y = section(panel, RIGHT, y, "Ads", {
-    { "adTrade", "Post in Trade" },
-    { "adServices", "Post in Trade (Services)" },
-    { "adGeneral", "Post in General" },
+    { build = channelRow },
     { "adYell", "Yell it too", "Everyone around you hears it. Yell spam gets reported fast." },
     { "autoAd", "Repeat the ad on your next key press" },
   })

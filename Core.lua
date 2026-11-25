@@ -252,6 +252,7 @@ ns.On("ADDON_LOADED", function(name)
   for key, value in pairs(DEFAULTS) do
     if ns.db[key] == nil then ns.db[key] = value end
   end
+  ns.db.adChannels = ns.db.adChannels or {}
   ns.db.blocked = ns.db.blocked or {}
   ns.db.log = ns.db.log or {}
   if not ns.db.stats then ns.ResetStats() end
