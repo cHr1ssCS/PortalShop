@@ -222,6 +222,7 @@ L["Log"] = true
 L["All selected. Press Ctrl+C to copy."] = true
 L["Nothing logged yet."] = true
 L["Today %s from %d portals"] = true
+L["Other PortalShop mages here: %d"] = true
 L["Click to show or hide the window"] = true
 L["Right-click for earnings"] = true
 L["Drag to move this button"] = true

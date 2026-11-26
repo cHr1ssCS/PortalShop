@@ -38,6 +38,10 @@ local function tooltip(self)
   self:SetText("PortalShop", 1, 1, 1)
   addLine(self, status(), TOOLTIP_TEXT)
   addLine(self, string.format(L["Today %s from %d portals"], UI.Coins(day.gold), day.count), TOOLTIP_TEXT)
+  local mages = ns.Sync:PeersHere()
+  if mages > 0 then
+    addLine(self, string.format(L["Other PortalShop mages here: %d"], mages), TOOLTIP_TEXT)
+  end
   self:AddLine(" ")
   addLine(self, L["Click to show or hide the window"], TOOLTIP_HINT)
   addLine(self, L["Right-click for earnings"], TOOLTIP_HINT)
