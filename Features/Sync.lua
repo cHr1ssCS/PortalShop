@@ -23,6 +23,7 @@ local JITTER = 1.5
 local CHANNEL_NAME_ARG = 4
 local CHANNEL_BASE_ARG = 9
 local JOIN_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true }
+local ROUTINE_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true, YOU_LEFT = true }
 local HIDDEN_EVENTS = {
   "CHAT_MSG_CHANNEL", "CHAT_MSG_CHANNEL_NOTICE", "CHAT_MSG_CHANNEL_NOTICE_USER",
   "CHAT_MSG_CHANNEL_JOIN", "CHAT_MSG_CHANNEL_LEAVE",
@@ -244,7 +245,8 @@ function Sync:Settle()
   if active() and ns.InGuild() then hello("GUILD", nil, ns.Session:IsOpen()) end
 end
 
-local function hideOwnChannel(_, _, ...)
+local function hideOwnChannel(_, event, ...)
+  if event == "CHAT_MSG_CHANNEL_NOTICE" and not ROUTINE_NOTICES[(...)] then return false end
   return Sync:FromOwnChannel(...)
 end
 
