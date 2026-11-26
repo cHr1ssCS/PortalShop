@@ -7,6 +7,8 @@ local Settings = {}
 UI.Settings = Settings
 
 Settings.MARK_NAMES = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" }
+Settings.RUNE_WARN_MAX = 100
+Settings.AD_EVERY_MAX = 3600
 
 local function profile()
   return ns.db.profile
@@ -42,12 +44,14 @@ end
 
 function Settings.SetRuneWarn(value)
   local amount = tonumber(value)
-  if amount and amount >= 0 then profile().runeWarn = math.floor(amount) end
+  if not amount or amount < 0 then return end
+  profile().runeWarn = math.min(Settings.RUNE_WARN_MAX, math.floor(amount))
 end
 
 function Settings.SetAdEvery(value)
   local seconds = tonumber(value)
-  if seconds then profile().adEvery = math.max(ns.Ads.GAP_MIN, math.floor(seconds)) end
+  if not seconds then return end
+  profile().adEvery = math.max(ns.Ads.GAP_MIN, math.min(Settings.AD_EVERY_MAX, math.floor(seconds)))
 end
 
 function Settings.SetAdText(text)
