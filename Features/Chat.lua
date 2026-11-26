@@ -250,9 +250,8 @@ end
 function Chat:PARTY_INVITE_REQUEST(_, sender)
   if not ns.Session:IsOpen() or not ns.db.profile.declineInvites or not ns.Portals:Any() then return end
   sender = ns.Text(sender)
-  if not sender or not DeclineGroup then return end
-  pcall(DeclineGroup)
-  if StaticPopup_Hide then pcall(StaticPopup_Hide, "PARTY_INVITE") end
+  if not sender then return end
+  ns.DeclineInvite()
   local key = ns.Key(sender)
   if ns.Group:IsBlocked(key) or not ns.Portals:CanPort() then return end
   local customer = Customers:Find(key) or Customers:Add(sender, "invite")

@@ -1,0 +1,95 @@
+local _, ns = ...
+
+local L = ns.L
+local UI = ns.UI
+local C = UI.C
+local Stats = ns.Stats
+
+local Kit = {}
+UI.EarningsKit = Kit
+
+Kit.WIDTH = 860
+Kit.HEIGHT = 736
+Kit.PAD = 24
+Kit.CHART_Y = 112
+Kit.CHART_H = 196
+Kit.DETAIL_Y = Kit.CHART_Y + Kit.CHART_H + 10
+Kit.DETAIL_H = Kit.HEIGHT - Kit.DETAIL_Y - 40
+Kit.DAY_Y = 210
+
+Kit.INK = {
+  bar = { 0.48, 0.4, 0.16 },
+  barToday = { 0.79, 0.64, 0.23 },
+  barPicked = C.gold,
+  well = { 0.09, 0.08, 0.04 },
+  grid = { 0.11, 0.11, 0.11 },
+  base = { 0.2, 0.2, 0.2 },
+  dash = { 0.36, 0.36, 0.36 },
+  panel = { 0.055, 0.055, 0.055 },
+  tip = { 0.15, 0.15, 0.15 },
+  rug = { 0.29, 0.29, 0.29 },
+  picked = { 0.11, 0.15, 0.2 },
+  live = { 0.07, 0.19, 0.12 },
+  closed = { 0.23, 0.23, 0.23 },
+}
+
+local WEEKDAYS = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" }
+local MONTHS = { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+  "November", "December" }
+
+function Kit.Width(text)
+  return text:GetStringWidth() or 0
+end
+
+function Kit.Weekday(wday) return L[WEEKDAYS[wday]] end
+function Kit.MonthName(month) return L[MONTHS[month]] end
+
+function Kit.LongDate(stamp)
+  local _, month, day, wday = Stats.DateParts(stamp)
+  return string.format(L["%s %d %s"], Kit.Weekday(wday), day, Kit.MonthName(month))
+end
+
+function Kit.ShortDate(stamp)
+  local _, month, day, wday = Stats.DateParts(stamp)
+  local weekday, monthName = Kit.Weekday(wday), Kit.MonthName(month)
+  return string.format(L["%s %d %s"], string.sub(weekday, 1, 3), day, string.sub(monthName, 1, 3))
+end
+
+function Kit.CityName(key)
+  local portal = ns.PortalByKey(key)
+  return portal and portal.name or L["No city"]
+end
+
+local function axisCoins(copper)
+  if copper <= 0 then return "0" end
+  return UI.Coins(copper, 10)
+end
+
+function Kit.DrawGrid(grid, labels, parent, left, right, top, step, yOf, labelRight)
+  local value = 0
+  while value <= top do
+    local line = grid.Get()
+    UI.Place(line, parent, left, yOf(value), right - left, 1)
+    UI.Paint(line, value == 0 and Kit.INK.base or Kit.INK.grid)
+    local label = labels.Get()
+    label:SetJustifyH("RIGHT")
+    label:SetWidth(labelRight)
+    label:ClearAllPoints()
+    label:SetPoint("RIGHT", parent, "TOPLEFT", labelRight, -yOf(value))
+    label:SetText(axisCoins(value))
+    value = value + step
+  end
+end
+
+function Kit.TooltipBox(parent, titleSize, valueSize, valueY)
+  local box = CreateFrame("Frame", nil, parent)
+  box:SetFrameStrata("TOOLTIP")
+  box.bg = UI.Round(box, 8)
+  box.bg:SetColor(Kit.INK.tip)
+  box.title = UI.Label(box, titleSize, C.soft)
+  box.title:SetPoint("TOPLEFT", 12, -8)
+  box.value = UI.Title(box, valueSize, C.text)
+  box.value:SetPoint("TOPLEFT", 12, valueY)
+  box:Hide()
+  return box
+end

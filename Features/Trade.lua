@@ -41,16 +41,11 @@ local function credit(name, amount)
   if not wasPaid and customer.dest and paid then ns.Group:Thank(customer) end
 end
 
-local function readMoney(getter)
-  if not getter then return nil end
-  local ok, amount = pcall(getter)
-  return ok and ns.Number(amount) or nil
-end
-
 function Trade:Read()
   if not current or current.closed then return end
-  current.offered = readMoney(GetTargetTradeMoney) or current.offered
-  current.given = readMoney(GetPlayerTradeMoney) or current.given
+  local offered, given = ns.TradeMoney()
+  current.offered = offered or current.offered
+  current.given = given or current.given
   ns.Changed()
 end
 

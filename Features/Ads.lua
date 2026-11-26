@@ -33,12 +33,6 @@ function Ads:AutoArmed()
   return ns.Session:IsOpen() and ns.db.profile.autoAd == true and self:ReadyIn() == 0 and not ns.Portals:Paused()
 end
 
-local function joined(id)
-  if not GetChannelName then return true end
-  local ok, number = pcall(GetChannelName, id)
-  return not ok or ns.IsSecret(number) or (tonumber(number) or 0) > 0
-end
-
 local function channelKey(name)
   return string.lower(ns.Templates.ChannelBase(name))
 end
@@ -72,7 +66,7 @@ function Ads:Channels()
         id = id,
         name = name,
         on = self:ChannelOn(name),
-        here = disabled ~= true and joined(id),
+        here = disabled ~= true and ns.InChannel(id),
       }
     end
   end

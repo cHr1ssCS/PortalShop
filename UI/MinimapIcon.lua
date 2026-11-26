@@ -50,7 +50,7 @@ function MinimapIcon:Toggle()
 end
 
 function MinimapIcon:OnEnable()
-  local faction = UnitFactionGroup and UnitFactionGroup("player")
+  local faction = UnitFactionGroup("player")
   local launcher = LibStub("LibDataBroker-1.1"):NewDataObject(ns.NAME, {
     type = "launcher",
     text = ns.NAME,

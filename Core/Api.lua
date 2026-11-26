@@ -53,7 +53,7 @@ function ns.UnitFullName(unit)
 end
 
 function ns.Key(name)
-  local realm = GetNormalizedRealmName and GetNormalizedRealmName()
+  local realm = GetNormalizedRealmName()
   if not ns.FOREVER and type(realm) == "string" and realm ~= "" then
     local suffix = "-" .. realm
     if #name > #suffix and string.sub(name, -#suffix) == suffix then
@@ -113,7 +113,7 @@ function ns.RuneCount()
 end
 
 function ns.Zone()
-  return ns.Text(GetRealZoneText and GetRealZoneText())
+  return ns.Text(GetRealZoneText())
 end
 
 function ns.CityOf(unit)
@@ -156,7 +156,7 @@ end
 
 function ns.CanMark()
   if not IsInRaid() then return true end
-  return ns.IsLeader() or (UnitIsGroupAssistant and UnitIsGroupAssistant("player")) == true
+  return ns.IsLeader() or UnitIsGroupAssistant("player") == true
 end
 
 function ns.SendWhisper(text, to)
@@ -176,4 +176,42 @@ function ns.AddonVersion()
   if not read then return "?" end
   local ok, value = pcall(read, ns.NAME, "Version")
   return ok and ns.Text(value) or "?"
+end
+
+local inviteUnit = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
+local uninviteUnit = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
+local convertToRaid = (C_PartyInfo and C_PartyInfo.ConvertToRaid) or ConvertToRaid
+
+function ns.Invite(name)
+  pcall(inviteUnit, name)
+end
+
+function ns.Uninvite(name)
+  pcall(uninviteUnit, name)
+end
+
+function ns.MakeRaid()
+  pcall(convertToRaid)
+end
+
+function ns.DeclineInvite()
+  pcall(DeclineGroup)
+  pcall(StaticPopup_Hide, "PARTY_INVITE")
+end
+
+function ns.RaidMark(unit)
+  local mark = GetRaidTargetIndex(unit)
+  if ns.IsSecret(mark) then return nil end
+  return mark
+end
+
+function ns.InChannel(id)
+  local ok, number = pcall(GetChannelName, id)
+  return not ok or ns.IsSecret(number) or (tonumber(number) or 0) > 0
+end
+
+function ns.TradeMoney()
+  local okTarget, offered = pcall(GetTargetTradeMoney)
+  local okPlayer, given = pcall(GetPlayerTradeMoney)
+  return okTarget and ns.Number(offered) or nil, okPlayer and ns.Number(given) or nil
 end

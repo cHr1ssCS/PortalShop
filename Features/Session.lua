@@ -46,7 +46,7 @@ function Session:SetOpen(wanted)
     session.seconds = session.seconds + (now - session.openedAt)
     session.openedAt = nil
   end
-  open = wanted and true or false
+  open = wanted == true
   trackOpen()
   ns.addon:SendMessage(ns.OPEN_CHANGED, open)
   ns.Notify(open and L["Shop is open. Requests are answered now."] or L["Shop is closed."], "info",

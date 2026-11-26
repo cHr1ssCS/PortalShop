@@ -16,9 +16,6 @@ local EXPIRY = { lead = 180, invited = 90, left = 300 }
 local BUSY_TTL = 120
 local PORTAL_TTL = 75
 
-local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
-local uninvite = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
-local toRaid = (C_PartyInfo and C_PartyInfo.ConvertToRaid) or ConvertToRaid
 
 local invitedAt = {}
 local pendingKicks = {}
@@ -51,8 +48,8 @@ local function noRoom(customer, state)
   Customers:SetStatus(customer, "queued")
   if state == "follower" then
     ns.Notify(L["You are not the group leader, so nobody can be invited."], "bad")
-  elseif state == "partyFull" and ns.db.profile.autoRaid and toRaid then
-    pcall(toRaid)
+  elseif state == "partyFull" and ns.db.profile.autoRaid then
+    ns.MakeRaid()
   elseif state == "partyFull" then
     ns.Notify(L["Group is full. Make room or turn on raids in Options."], "warn")
   else
@@ -75,7 +72,7 @@ function Group:Invite(customer, manual)
   if invitedAt[customer.key] and now - invitedAt[customer.key] < INVITE_GAP then return false end
   invitedAt[customer.key] = now
   Customers:SetStatus(customer, "invited")
-  pcall(invite, customer.name)
+  ns.Invite(customer.name)
   return true
 end
 
@@ -84,8 +81,8 @@ function Group:NeedsMark()
   if not ns.Session:IsOpen() or not profile.markSelf or ns.Demo:Active() or not IsInGroup() then return false end
   if GetTime() - markedAt < MARK_SETTLE then return false end
   if not ns.CanMark() then return false end
-  local current = GetRaidTargetIndex and GetRaidTargetIndex("player")
-  return not ns.IsSecret(current) and current ~= profile.markIcon
+  local current = ns.RaidMark("player")
+  return current ~= profile.markIcon
 end
 
 function Group:MarkSent()
@@ -155,10 +152,10 @@ function Group:FlushKicks(forced)
   if #pendingKicks == 0 or not (ns.Session:IsOpen() or forced) then return end
   local waiting = pendingKicks
   pendingKicks = {}
-  if not uninvite or not ns.IsLeader() then return end
+  if not ns.IsLeader() then return end
   local present = roster()
   for _, name in ipairs(waiting) do
-    if present[ns.Key(name)] then pcall(uninvite, name) end
+    if present[ns.Key(name)] then ns.Uninvite(name) end
   end
 end
 

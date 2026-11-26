@@ -51,7 +51,11 @@ UI\Secure.lua
 UI\CastButton.lua
 UI\MainWindow.lua
 UI\Options.lua
-UI\Earnings.lua
+UI\Earnings\Kit.lua
+UI\Earnings\MonthChart.lua
+UI\Earnings\DayChart.lua
+UI\Earnings\SaleList.lua
+UI\Earnings\Window.lua
 UI\LogWindow.lua
 UI\MinimapIcon.lua
 UI\Commands.lua
