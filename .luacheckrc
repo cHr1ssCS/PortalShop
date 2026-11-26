@@ -54,6 +54,7 @@ read_globals = {
   "GetSpellTexture",
   "GetTargetTradeMoney",
   "GetTime",
+  "geterrorhandler",
   "InCombatLockdown",
   "InviteUnit",
   "IsInGroup",

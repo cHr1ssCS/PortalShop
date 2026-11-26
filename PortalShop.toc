@@ -79,6 +79,7 @@ UI\CastButton.lua
 UI\MainWindow.lua
 UI\Settings.lua
 UI\Options.lua
+UI\BlizzardOptions.lua
 UI\Earnings\Kit.lua
 UI\Earnings\MonthChart.lua
 UI\Earnings\DayChart.lua

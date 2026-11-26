@@ -8,7 +8,9 @@ UI.Settings = Settings
 
 Settings.MARK_NAMES = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" }
 Settings.RUNE_WARN_MAX = 100
+Settings.RUNE_WARN_SOFT_MAX = 20
 Settings.AD_EVERY_MAX = 3600
+Settings.AD_EVERY_SOFT_MAX = 600
 
 local function profile()
   return ns.db.profile

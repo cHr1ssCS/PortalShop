@@ -61,7 +61,7 @@ ad or the removal of finished customers goes out on your next key press.
 | `/ps minimap` | show or hide the minimap button |
 | `/ps log` | the last messages and what was done with each |
 
-Everything else is under Options in the window.
+Everything else is under Options in the window, and in the game options under AddOns > PortalShop.
 
 ## Good to know
 
