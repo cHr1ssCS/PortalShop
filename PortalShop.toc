@@ -63,6 +63,7 @@ Domain\Money.lua
 Domain\Templates.lua
 Domain\Parser.lua
 Domain\Stats.lua
+Domain\Version.lua
 
 Features\Log.lua
 Features\Portals.lua
