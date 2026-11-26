@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0
+
+- PortalShop now runs on Ace3. It works the same as before. Under the hood it is split into small parts, which makes
+  it easier to fix and extend.
+- Your settings, earnings, block list and log are moved to the new saved variables format the first time you log in.
+  Keep a copy of `WTF/Account/<account>/SavedVariables/PortalShop.lua` if you want to be able to go back to 1.3.
+- The minimap button is now a LibDBIcon button. It stays where you had it, and works with minimap and broker addons.
+- Every text is in `Locales/enUS.lua`, ready for translations. The chat reading stays English.
+
 ## 1.3.3
 
 - Pick the channels the ad goes to: Options > Ads > Post in opens a list of every channel you are in, with a switch each. So Trade and Trade (Local) can now be told apart, and General or a channel of your own can get the ad too.

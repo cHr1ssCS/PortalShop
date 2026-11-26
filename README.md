@@ -83,8 +83,23 @@ Say what the player wrote and what PortalShop did. `/ps log` shows both.
 
 ## Development
 
-`tools/package.ps1 -Version 1.0.0` builds the zip into `dist/`. Pushing a tag like `v1.0.1` releases
-through the CurseForge packager, which reads `.pkgmeta`.
+PortalShop is built on Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceLocale) with LibDataBroker and
+LibDBIcon for the minimap button. The libraries are embedded in `Libs/`.
+
+The code is split into layers. Each layer only uses the ones above it in this list:
+
+| Folder | Holds |
+| --- | --- |
+| `Core/` | the addon object, saved variables and their migration, WoW API wrappers, change messages |
+| `Domain/` | plain Lua with no frames or events: portals, chat parser, money, text templates, earnings math |
+| `Features/` | the shop itself: session, customers, group, chat, trade, ads, messages, log, demo |
+| `UI/` | windows and widgets. They redraw when `PORTALSHOP_CHANGED` is sent |
+| `Locales/` | every text a player sees |
+
+- `node tools/locale.js` writes `Locales/enUS.lua` from every `L["..."]` in the code. Run it after adding a text.
+- `luacheck .` checks the code against `.luacheckrc`.
+- `tools/package.ps1 -Version 1.0.0` builds the zip into `dist/`. Pushing a tag like `v1.0.1` releases
+  through the CurseForge packager, which reads `.pkgmeta`.
 
 ## Credits
 
