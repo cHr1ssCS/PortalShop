@@ -58,6 +58,7 @@ L["invited"] = true
 L["listed, offer waits: a portal is open"] = true
 L["offer sent"] = true
 L["listed"] = true
+L["ignored: %s has them"] = true
 L["ignored: not a request"] = true
 L["%s offers %s"] = true
 L["%s - enough, accept."] = true

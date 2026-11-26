@@ -72,6 +72,7 @@ function Group:Invite(customer, manual)
   invitedAt[customer.key] = now
   Customers:SetStatus(customer, "invited")
   ns.Invite(customer.name)
+  ns.Sync:Claim(customer.key)
   return true
 end
 

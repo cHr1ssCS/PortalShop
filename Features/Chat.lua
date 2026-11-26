@@ -205,9 +205,24 @@ local function approach(customer, key, nearby)
     offeredAt[key] = now
     customer.offered = true
     reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
+    ns.Sync:Claim(key)
     return L["offer sent"]
   end
   return L["listed"]
+end
+
+local function take(request)
+  local key, sender, message = request.key, request.sender, request.message
+  if not ns.Session:IsOpen() or Customers:Find(key) then return end
+  local claimer = ns.Sync:ClaimedBy(key)
+  if claimer then
+    log("chat", sender, message, string.format(L["ignored: %s has them"], claimer))
+    return
+  end
+  local customer = Customers:Add(sender, "channel")
+  customer.dest = request.dest or customer.dest
+  log("chat", sender, message, outcomeText(approach(customer, key, request.nearby), customer))
+  ns.Changed()
 end
 
 local function onPublic(heard, message, sender, ...)
@@ -232,11 +247,14 @@ local function onPublic(heard, message, sender, ...)
     log("chat", sender, message, skip)
     return
   end
-  local customer = Customers:Add(sender, "channel")
-  customer.dest = parsed.dest or customer.dest
   local nearby = heard or parsed.origin ~= nil or zoneChannel(...) or ns.IsNearby(guid)
-  log("chat", sender, message, outcomeText(approach(customer, key, nearby), customer))
-  ns.Changed()
+  local request = { message = message, sender = sender, key = key, dest = parsed.dest, nearby = nearby }
+  local delay = ns.Sync:Jitter()
+  if delay == 0 then
+    take(request)
+  else
+    C_Timer.After(delay, function() take(request) end)
+  end
 end
 
 function Chat:OnChannel(_, ...)
