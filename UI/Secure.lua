@@ -34,12 +34,12 @@ end
 
 local function listen()
   local listener = CreateFrame("Frame", "PortalShopInput", UIParent)
-  if listener.SetPropagateKeyboardInput then
+  listener:SetScript("OnKeyDown", input)
+  Secure.Run("input", function()
     listener:SetPropagateKeyboardInput(true)
     listener:EnableKeyboard(true)
-    listener:SetScript("OnKeyDown", input)
-  end
-  if WorldFrame then WorldFrame:HookScript("OnMouseDown", input) end
+  end)
+  WorldFrame:HookScript("OnMouseDown", input)
 end
 
 function Secure:OnEnable()
