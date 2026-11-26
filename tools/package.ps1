@@ -8,7 +8,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $tocPath = Join-Path $root 'PortalShop.toc'
 $toc = Get-Content $tocPath -Raw
 $luaFiles = ($toc -split "`r?`n") | ForEach-Object { $_.Trim() } | Where-Object { $_ -like '*.lua' }
-$files = @('PortalShop.toc') + $luaFiles + @('README.md', 'CHANGELOG.md', 'LICENSE')
+$files = @('PortalShop.toc') + $luaFiles + @('README.md', 'CHANGELOG.md', 'LICENSE', 'Libs\Ace3-LICENSE.txt')
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
@@ -23,7 +23,7 @@ try {
   foreach ($file in $files) {
     $text = Get-Content (Join-Path $root $file) -Raw
     $text = $text.Replace('@project-version@', $Version)
-    $entry = $archive.CreateEntry("PortalShop/$file", [System.IO.Compression.CompressionLevel]::Optimal)
+    $entry = $archive.CreateEntry("PortalShop/$($file.Replace('\', '/'))",[System.IO.Compression.CompressionLevel]::Optimal)
     $writer = New-Object System.IO.StreamWriter($entry.Open(), (New-Object System.Text.UTF8Encoding($false)))
     $writer.Write($text)
     $writer.Dispose()
