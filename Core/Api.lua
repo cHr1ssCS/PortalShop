@@ -201,8 +201,8 @@ end
 
 function ns.RaidMark(unit)
   local mark = GetRaidTargetIndex(unit)
-  if ns.IsSecret(mark) then return nil end
-  return mark
+  if ns.IsSecret(mark) then return nil, false end
+  return mark, true
 end
 
 function ns.InChannel(id)

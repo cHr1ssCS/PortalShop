@@ -81,8 +81,8 @@ function Group:NeedsMark()
   if not ns.Session:IsOpen() or not profile.markSelf or ns.Demo:Active() or not IsInGroup() then return false end
   if GetTime() - markedAt < MARK_SETTLE then return false end
   if not ns.CanMark() then return false end
-  local current = ns.RaidMark("player")
-  return current ~= profile.markIcon
+  local current, readable = ns.RaidMark("player")
+  return readable and current ~= profile.markIcon
 end
 
 function Group:MarkSent()
