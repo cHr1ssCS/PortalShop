@@ -29,7 +29,9 @@ end
 
 function Settings.SetPrice(text)
   local copper = ns.Money.Parse(text)
-  if copper and copper > 0 then profile().price = copper end
+  if not copper or copper <= 0 then return false end
+  profile().price = copper
+  return true
 end
 
 function Settings.SetKey(text)

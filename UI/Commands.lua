@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local L = ns.L
+local Settings = ns.UI.Settings
 
 local Commands = ns.addon:NewModule("Commands", "AceConsole-3.0")
 ns.Commands = Commands
@@ -38,21 +39,20 @@ local function printStats()
 end
 
 local function setPrice(text)
-  local copper = ns.Money.Parse(text)
-  if not copper or copper <= 0 then
-    ns.Print(string.format(L["Price is %s. Set it with /ps price 40"], ns.Money.Text(ns.db.profile.price)))
+  local price = ns.Money.Text(ns.db.profile.price)
+  if not Settings.SetPrice(text) then
+    ns.Print(string.format(L["Price is %s. Set it with /ps price 40"], price))
     return
   end
-  ns.db.profile.price = copper
-  ns.Print(string.format(L["Price is now %s."], ns.Money.Text(copper)))
-  ns.Changed()
+  Settings.Changed()
+  ns.Print(string.format(L["Price is now %s."], ns.Money.Text(ns.db.profile.price)))
 end
 
 local function setKey(text)
-  local profile = ns.db.profile
-  profile.castKey = (text == "" or string.lower(text) == "none") and "" or string.upper(text)
-  ns.CastButton:ApplyKey()
-  ns.Print(profile.castKey == "" and L["Portal key removed."] or string.format(L["Portal key is %s."], profile.castKey))
+  Settings.SetKey(text)
+  Settings.Changed()
+  local key = ns.db.profile.castKey
+  ns.Print(key == "" and L["Portal key removed."] or string.format(L["Portal key is %s."], key))
 end
 
 local function block(name)
