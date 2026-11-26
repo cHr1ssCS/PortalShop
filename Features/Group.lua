@@ -28,10 +28,18 @@ local function queueKick(customer)
   pendingKicks[#pendingKicks + 1] = customer.name
 end
 
-local function groupState()
-  if not IsInGroup() then return "open" end
-  if not ns.IsLeader() then return "follower" end
-  local size = GetNumGroupMembers()
+local function openInvites(except)
+  local count = 0
+  for _, customer in ipairs(Customers:All()) do
+    if customer ~= except and customer.status == "invited" and not customer.demo then count = count + 1 end
+  end
+  return count
+end
+
+local function groupState(customer)
+  local grouped = IsInGroup()
+  if grouped and not ns.IsLeader() then return "follower" end
+  local size = (grouped and GetNumGroupMembers() or 1) + openInvites(customer)
   if IsInRaid() then return size < RAID_SIZE and "open" or "full" end
   return size < PARTY_SIZE and "open" or "partyFull"
 end
@@ -48,7 +56,7 @@ local function noRoom(customer, state)
   if state == "follower" then
     ns.Notify(L["You are not the group leader, so nobody can be invited."], "bad")
   elseif state == "partyFull" and ns.db.profile.autoRaid then
-    ns.MakeRaid()
+    if IsInGroup() then ns.MakeRaid() end
   elseif state == "partyFull" then
     ns.Notify(L["Group is full. Make room or turn on raids in Options."], "warn")
   else
@@ -62,7 +70,7 @@ function Group:Invite(customer, manual)
     holdInvite(customer)
     return false
   end
-  local state = groupState()
+  local state = groupState(customer)
   if state ~= "open" then
     noRoom(customer, state)
     return false
