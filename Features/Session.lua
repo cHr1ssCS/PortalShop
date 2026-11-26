@@ -7,6 +7,7 @@ ns.Session = Session
 local TRACK_EVERY = 2
 local RATE_AFTER = 60
 local OPEN_NOTICE_SECONDS = 6
+local HOUR = 3600
 
 local open = false
 local openTick
@@ -75,5 +76,5 @@ end
 function Session:PerHour()
   local seconds = session.seconds + (session.openedAt and (GetTime() - session.openedAt) or 0)
   if seconds < RATE_AFTER then return nil end
-  return session.gold / seconds * 3600
+  return session.gold / seconds * HOUR
 end
