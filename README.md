@@ -74,6 +74,12 @@ Ads can go out every 30 seconds at the fastest. Two or three minutes is nicer fo
 
 It only reads English, and it knows which city you're in by the English name.
 
+While your shop is open PortalShop joins a hidden channel, PortalShopSync, to talk to other PortalShop
+mages. It sends your PortalShop version, the city you're in, whether your shop is open, and the names of
+the customers you invite or send an offer to. Mages in the same city then leave those customers alone.
+Once after login it also tells your guild which version you run, so you hear about updates. Nothing else
+is sent. Turn it off under Options > Other mages.
+
 `/ps log` keeps the last 100 messages it looked at and what it decided, in your saved variables. Nothing
 leaves your computer.
 

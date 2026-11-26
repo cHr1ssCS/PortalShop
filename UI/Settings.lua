@@ -123,6 +123,17 @@ Settings.WINDOW = {
   },
 }
 
+Settings.MAGES = {
+  {
+    key = "sync", text = L["Work together with other PortalShop mages"],
+    hint = L["Mages in the same city skip a customer one of them already has. Needs a hidden channel while open."],
+    set = function(on)
+      profile().sync = on
+      ns.Sync:Apply()
+    end,
+  },
+}
+
 Settings.ADS = {
   { key = "adYell", text = L["Yell it too"], hint = L["Everyone around you hears it. Yell spam gets reported fast."] },
   { key = "autoAd", text = L["Repeat the ad on your next key press"] },

@@ -328,6 +328,7 @@ local function build()
 
   local right = column(RIGHT, TOP)
   right:Section(L["Window"], Settings.WINDOW)
+  right:Section(L["Other mages"], Settings.MAGES)
   right:Section(L["Ads"], ADS)
   right:Take(-SECTION_GAP)
   buildAdText(right)

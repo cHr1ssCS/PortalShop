@@ -153,6 +153,7 @@ local function options()
       shop = shop(),
       customers = section(L["Customers"], 20, switches(Settings.CUSTOMERS, {}, 0)),
       group = group(),
+      mages = section(L["Other mages"], 40, switches(Settings.MAGES, {}, 0)),
       window = section(L["Window"], 45, switches(Settings.WINDOW, {}, 0)),
       ads = ads(),
       data = data(),

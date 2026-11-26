@@ -92,6 +92,7 @@ read_globals = {
   "UnitName",
   "UnitTokenFromGUID",
   "unpack",
+  "wipe",
   "WorldFrame",
   "WOW_PROJECT_CAMELOT",
   "WOW_PROJECT_ID",

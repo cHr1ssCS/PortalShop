@@ -33,6 +33,7 @@ local DEFAULTS = {
     runeWarn = 5,
     castKey = "",
     shown = true,
+    sync = true,
     adChannels = {},
     minimap = { hide = false, minimapPos = DEFAULT_MINIMAP_ANGLE },
   },

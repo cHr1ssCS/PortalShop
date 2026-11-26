@@ -71,6 +71,7 @@ Features\Session.lua
 Features\Customers.lua
 Features\Messages.lua
 Features\Group.lua
+Features\Sync.lua
 Features\Chat.lua
 Features\Trade.lua
 Features\Ads.lua
