@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0
+
+- PortalShop is now in the game options too: Esc > Options > AddOns > PortalShop. Everything from the Options panel is there, and a change in one shows up in the other.
+- Broker addons like Titan Panel, ChocolateBar or ElvUI datatexts can show PortalShop: open or closed and what you made today. Click and right-click work like the minimap button.
+- Mages who both use PortalShop now work together. In the same city, a customer one of you has already invited or sent an offer to is left alone by the others. A lead you only listed drops off your list when another mage takes it. While your shop is open PortalShop sits in a hidden channel for this, which never shows in your chat. Turn it off in Options > Other mages.
+- You get a note in chat, once, when a PortalShop mage in your guild or in the hidden channel runs a newer version.
+- Fixed: Mark yourself kept asking for the mark when the game did not tell PortalShop which mark you have.
+- `/ps price` and `/ps key` now update open option panels right away.
+
 ## 2.0.0
 
 - PortalShop now runs on Ace3. It works the same as before. Under the hood it is split into small parts, which makes
