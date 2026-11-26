@@ -77,7 +77,7 @@ local COMMANDS = {
   unblock = unblock,
   stats = printStats,
   earnings = function() ns.Earnings:Toggle() end,
-  minimap = function() ns.MinimapIcon:Toggle() end,
+  minimap = function() ns.Broker:ToggleIcon() end,
   log = function() ns.LogWindow:Show() end,
   demo = function() ns.Demo:Toggle() end,
 }

@@ -86,5 +86,5 @@ UI\Earnings\DayChart.lua
 UI\Earnings\SaleList.lua
 UI\Earnings\Window.lua
 UI\LogWindow.lua
-UI\MinimapIcon.lua
+UI\Broker.lua
 UI\Commands.lua

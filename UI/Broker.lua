@@ -2,9 +2,10 @@ local _, ns = ...
 
 local L = ns.L
 local UI = ns.UI
+local C = UI.C
 
-local MinimapIcon = ns.addon:NewModule("MinimapIcon", "AceEvent-3.0")
-ns.MinimapIcon = MinimapIcon
+local Broker = ns.addon:NewModule("Broker", "AceEvent-3.0")
+ns.Broker = Broker
 
 local ICONS = {
   Horde = "Interface\\Icons\\Spell_Arcane_PortalOrgrimmar",
@@ -15,14 +16,27 @@ local TOOLTIP_HINT = { 0.8, 0.8, 0.8 }
 local TOOLTIP_FAINT = { 0.56, 0.56, 0.56 }
 
 local icon = LibStub("LibDBIcon-1.0")
+local feed
+local iconHidden
 
 local function addLine(tooltip, text, color)
   tooltip:AddLine(text, color[1], color[2], color[3])
 end
 
+local function status()
+  if ns.Session:IsOpen() then return UI.Colored(L["Open"], C.good) end
+  return UI.Colored(L["Closed"], C.dim)
+end
+
+function Broker:Text()
+  local day = ns.Database.Today()
+  return status() .. "  " .. ns.Money.Text(ns.Money.FloorSilver(day.gold))
+end
+
 local function tooltip(self)
   local day = ns.Database.Today()
   self:SetText("PortalShop", 1, 1, 1)
+  addLine(self, status(), TOOLTIP_TEXT)
   addLine(self, string.format(L["Today %s from %d portals"], UI.Coins(day.gold), day.count), TOOLTIP_TEXT)
   self:AddLine(" ")
   addLine(self, L["Click to show or hide the window"], TOOLTIP_HINT)
@@ -38,26 +52,33 @@ local function click(_, mouse)
   end
 end
 
-function MinimapIcon:Apply()
-  if ns.db.profile.minimap.hide then icon:Hide(ns.NAME) else icon:Show(ns.NAME) end
+function Broker:Refresh()
+  local text = self:Text()
+  if feed.text ~= text then feed.text = text end
+  local hide = ns.db.profile.minimap.hide == true
+  if hide == iconHidden then return end
+  iconHidden = hide
+  if hide then icon:Hide(ns.NAME) else icon:Show(ns.NAME) end
 end
 
-function MinimapIcon:Toggle()
+function Broker:ToggleIcon()
   local settings = ns.db.profile.minimap
   settings.hide = not settings.hide
-  self:Apply()
+  self:Refresh()
+  UI.Settings.Changed()
   ns.Print(settings.hide and L["Minimap button hidden. /ps minimap brings it back."] or L["Minimap button shown."])
 end
 
-function MinimapIcon:OnEnable()
-  local faction = UnitFactionGroup("player")
-  local launcher = LibStub("LibDataBroker-1.1"):NewDataObject(ns.NAME, {
-    type = "launcher",
-    text = ns.NAME,
-    icon = ICONS[faction] or ICONS.Horde,
+function Broker:OnEnable()
+  feed = LibStub("LibDataBroker-1.1"):NewDataObject(ns.NAME, {
+    type = "data source",
+    label = ns.NAME,
+    text = self:Text(),
+    icon = ICONS[UnitFactionGroup("player")] or ICONS.Horde,
     OnClick = click,
     OnTooltipShow = tooltip,
   })
-  icon:Register(ns.NAME, launcher, ns.db.profile.minimap)
-  self:RegisterMessage(ns.CHANGED, "Apply")
+  icon:Register(ns.NAME, feed, ns.db.profile.minimap)
+  iconHidden = ns.db.profile.minimap.hide == true
+  self:RegisterMessage(ns.CHANGED, "Refresh")
 end
