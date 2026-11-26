@@ -61,7 +61,7 @@ function Ads:Channels()
   local channels = {}
   for i = 1, #list, 3 do
     local id, name, disabled = ns.Number(list[i]), ns.Text(list[i + 1]), list[i + 2]
-    if id and name then
+    if id and name and not ns.Sync:Owns(name) then
       channels[#channels + 1] = {
         id = id,
         name = name,

@@ -240,6 +240,7 @@ local function onPublic(heard, message, sender, ...)
 end
 
 function Chat:OnChannel(_, ...)
+  if ns.Sync:FromOwnChannel(...) then return end
   onPublic(false, ...)
 end
 
