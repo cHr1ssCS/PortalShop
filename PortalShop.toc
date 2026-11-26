@@ -50,6 +50,7 @@ UI\Widgets.lua
 UI\Secure.lua
 UI\CastButton.lua
 UI\MainWindow.lua
+UI\Settings.lua
 UI\Options.lua
 UI\Earnings\Kit.lua
 UI\Earnings\MonthChart.lua

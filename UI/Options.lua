@@ -3,6 +3,7 @@ local _, ns = ...
 local L = ns.L
 local UI = ns.UI
 local C = UI.C
+local Settings = UI.Settings
 
 local Options = ns.addon:NewModule("Options", "AceEvent-3.0")
 ns.Options = Options
@@ -22,11 +23,11 @@ local SECTION_GAP = 12
 local PREVIEW_HEIGHT = 74
 local PICKER_WIDTH = COLUMN + 28
 local PICKER_LIST_TOP = 84
-local MARK_NAMES = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" }
 
 local panel, picker, showSummary
 local pickerRows = {}
 local refreshers = {}
+local EXTRAS = {}
 
 local function profile()
   return ns.db.profile
@@ -78,7 +79,7 @@ local function field(parent, x, y, width, read, write, color)
   local function commit()
     write(box:GetText())
     show()
-    ns.Changed()
+    Settings.Changed()
   end
   box:SetScript("OnEnterPressed", function(self)
     commit()
@@ -89,22 +90,17 @@ local function field(parent, x, y, width, read, write, color)
     show()
     self:ClearFocus()
   end)
-  onRefresh(show)
+  onRefresh(function() if not box:HasFocus() then show() end end)
   return box
 end
 
 function Column:Switch(entry)
   local button = UI.Switch(panel, COLUMN + 12, SWITCH_HEIGHT, entry.text, entry.hint)
   button:SetPoint("TOPLEFT", self.x - 6, -self:Take(SWITCH_HEIGHT))
-  local get = entry.get or function() return profile()[entry.key] == true end
-  local set = entry.set or function(on) profile()[entry.key] = on end
-  local show = onRefresh(function() button.Set(get()) end)
-  button:SetScript("OnClick", function()
-    set(not get())
-    show()
-    ns.Changed()
-  end)
-  if entry.extra then entry.extra(button) end
+  onRefresh(function() button.Set(Settings.IsOn(entry)) end)
+  button:SetScript("OnClick", function() Settings.Turn(entry, not Settings.IsOn(entry)) end)
+  local extra = entry.key and EXTRAS[entry.key]
+  if extra then extra(button) end
 end
 
 function Column:Section(title, entries)
@@ -115,14 +111,6 @@ function Column:Section(title, entries)
   self:Take(SECTION_GAP)
 end
 
-local function channelSummary()
-  local names = {}
-  for _, channel in ipairs(ns.Ads:Channels()) do
-    if channel.on then names[#names + 1] = ns.Templates.ChannelBase(channel.name) end
-  end
-  return #names > 0 and table.concat(names, ", ") or L["None"]
-end
-
 local refreshPicker
 
 local function pickerRow(index)
@@ -130,9 +118,7 @@ local function pickerRow(index)
   local row = { button = UI.Switch(picker, inner + 12, SWITCH_HEIGHT, "", nil, "PortalShopChannelRow" .. index) }
   row.button:SetScript("OnClick", function()
     ns.Ads:SetChannel(row.channel.name, not row.channel.on)
-    showSummary()
-    refreshPicker()
-    ns.Changed()
+    Settings.Changed()
   end)
   UI.Tooltip(row.button, function() return not row.channel.here and row.channel.name or nil end,
     L["Not available where you are. Your pick still counts once it is."])
@@ -200,7 +186,7 @@ local function channelRow(col)
   local summary = UI.Label(button, 14, C.accent, nil, "RIGHT")
   summary:SetPoint("TOPRIGHT", -10, -8)
   summary:SetWidth(COLUMN - 70)
-  showSummary = onRefresh(function() summary:SetText(channelSummary() .. "  >") end)
+  showSummary = onRefresh(function() summary:SetText(Settings.ChannelSummary() .. "  >") end)
   button:SetScript("OnClick", function() togglePicker(button) end)
   UI.Tooltip(button, L["Ad channels"], L["Click to pick each channel the ad goes to."])
 end
@@ -217,16 +203,15 @@ local function markPicker(button)
     art:SetAlpha(profile().markSelf and 1 or 0.4)
   end
   icon:SetScript("OnClick", function(_, mouse)
-    local step = mouse == "RightButton" and -2 or 0
-    profile().markIcon = (profile().markIcon + step) % #MARK_NAMES + 1
-    show()
-    ns.Changed()
+    Settings.SetMark(profile().markIcon + (mouse == "RightButton" and -1 or 1))
+    Settings.Changed()
   end)
-  UI.Tooltip(icon, function() return L[MARK_NAMES[profile().markIcon]] end,
+  UI.Tooltip(icon, function() return Settings.MarkName() end,
     L["Click for the next icon, right-click for the one before."])
-  button:HookScript("OnClick", show)
   onRefresh(show)
 end
+
+EXTRAS.markSelf = markPicker
 
 local function credit(col)
   local link = UI.EditBox(panel, 130, UI.CREDIT_HEIGHT, 13, C.dim)
@@ -243,37 +228,12 @@ local function credit(col)
   logo:SetPoint("TOPLEFT", col.x, -col:Take(UI.CREDIT_HEIGHT))
 end
 
-local function setPrice(text)
-  local copper = ns.Money.Parse(text)
-  if copper and copper > 0 then profile().price = copper end
-end
-
-local function setKey(text)
-  text = string.upper(string.gsub(text, "%s+", ""))
-  profile().castKey = text == "NONE" and "" or text
-  ns.CastButton:ApplyKey()
-end
-
-local function setRuneWarn(text)
-  local amount = tonumber(text)
-  if amount and amount >= 0 then profile().runeWarn = math.floor(amount) end
-end
-
-local function setAdEvery(text)
-  local seconds = tonumber(text)
-  if seconds then profile().adEvery = math.max(ns.Ads.GAP_MIN, math.floor(seconds)) end
-end
-
-local function setAdText(text)
-  profile().adText = ns.Templates.IsBlank(text) and "" or text
-end
-
 local function buildFields(col)
   local third = math.floor((COLUMN - 16) / 3)
   local fields = {
-    { L["Price"], function() return ns.Money.Text(profile().price) end, setPrice, C.gold },
-    { L["Portal key"], function() return profile().castKey end, setKey },
-    { L["Warn at runes"], function() return tostring(profile().runeWarn) end, setRuneWarn },
+    { L["Price"], function() return ns.Money.Text(profile().price) end, Settings.SetPrice, C.gold },
+    { L["Portal key"], function() return profile().castKey end, Settings.SetKey },
+    { L["Warn at runes"], function() return tostring(profile().runeWarn) end, Settings.SetRuneWarn },
   }
   for i, spec in ipairs(fields) do
     local x = col.x + (third + 8) * (i - 1)
@@ -285,19 +245,16 @@ local function buildFields(col)
   col:Take(18 + FIELD_HEIGHT + 20)
 end
 
-local function adPreview()
-  return UI.Colored(L["[Trade]"], C.tradeTag) .. " " .. ns.Ads:Text()
-end
-
 local function buildAdText(col)
   local label = UI.Label(panel, 14, C.text)
   label:SetPoint("TOPLEFT", col.x, -(col.y + 8))
   label:SetText(L["Seconds between ads"])
-  field(panel, col.x + COLUMN - 64, col.y + 1, 64, function() return tostring(profile().adEvery) end, setAdEvery)
+  field(panel, col.x + COLUMN - 64, col.y + 1, 64, function() return tostring(profile().adEvery) end,
+    Settings.SetAdEvery)
   col:Take(FIELD_HEIGHT + 16)
   col:Caption(L["Your own ad line"], C.text)
   col:Take(20)
-  field(panel, col.x, col:Take(FIELD_HEIGHT + 6), COLUMN, function() return profile().adText end, setAdText)
+  field(panel, col.x, col:Take(FIELD_HEIGHT + 6), COLUMN, function() return profile().adText end, Settings.SetAdText)
   col:Caption(L["Leave empty for the built-in lines. {cities}, {price} and {where} are filled in."], nil, COLUMN)
   col:Take(40)
   local box = CreateFrame("Frame", nil, panel)
@@ -309,7 +266,7 @@ local function buildAdText(col)
   title:SetText(L["Next ad"])
   local preview = UI.Wrapped(UI.Label(box, 14, C.text), COLUMN - 24)
   preview:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-  onRefresh(function() preview:SetText(adPreview()) end)
+  onRefresh(function() preview:SetText(Settings.AdPreview()) end)
 end
 
 local function guarded(label, hint, color, action)
@@ -327,58 +284,18 @@ end
 
 local function buildDanger(col)
   local y = col:Take(30 + PAD)
-  local reset = guarded(L["Reset earnings"], L["Shift-click Reset earnings to clear all earnings."], C.bad, function()
-    ns.Database.ResetStats()
-    ns.Print(L["Earnings cleared."])
-    ns.Changed()
-  end)
+  local resetHint = L["Shift-click Reset earnings to clear all earnings."]
+  local reset = guarded(L["Reset earnings"], resetHint, C.bad, Settings.ResetEarnings)
   reset:SetPoint("TOPLEFT", col.x, -y)
   UI.Tooltip(reset, L["Reset earnings"], L["Shift-click to clear all earnings."])
   local unblockHint = L["Shift-click Clear block list to unblock everyone."]
-  local unblock = guarded(L["Clear block list"], unblockHint, C.soft, function()
-    ns.Database.ClearBlocked()
-    ns.Print(L["Block list cleared."])
-  end)
+  local unblock = guarded(L["Clear block list"], unblockHint, C.soft, Settings.ClearBlocked)
   unblock:SetPoint("TOPRIGHT", -PAD, -y)
   UI.Tooltip(unblock, L["Clear block list"], L["Shift-click to unblock everyone."])
 end
 
-local CUSTOMERS = {
-  { key = "autoInvite", text = L["Answer whispers and invite"] },
-  {
-    key = "holdWhileOpen", text = L["Pause while a portal is open"],
-    hint = L["No invites, ads or offers until it closes."],
-  },
-  { key = "readChannels", text = L["Watch Trade, General, say and yell"] },
-  { key = "inviteChat", text = L["Invite people asking in chat"], hint = L["In Trade they get a whisper first."] },
-  {
-    key = "autoOffer", text = L["Whisper an offer to people asking in chat"],
-    hint = L["Unasked whispers can get you reported."],
-  },
-  { key = "declineInvites", text = L["Decline group invites and invite them instead"] },
-  { key = "thank", text = L["Whisper thanks and when the portal opens"] },
-}
-
-local GROUP = {
-  { key = "autoRaid", text = L["Turn the group into a raid when it is full"] },
-  { key = "markSelf", text = L["Mark yourself once you have a group"], extra = markPicker },
-  { key = "autoKick", text = L["Remove done customers on your next key press"] },
-  { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
-}
-
-local WINDOW = {
-  {
-    text = L["Show the minimap button"],
-    get = function() return not profile().minimap.hide end,
-    set = function(on) profile().minimap.hide = not on end,
-  },
-}
-
-local ADS = {
-  { build = channelRow },
-  { key = "adYell", text = L["Yell it too"], hint = L["Everyone around you hears it. Yell spam gets reported fast."] },
-  { key = "autoAd", text = L["Repeat the ad on your next key press"] },
-}
+local ADS = { { build = channelRow } }
+for _, entry in ipairs(Settings.ADS) do ADS[#ADS + 1] = entry end
 
 local function place()
   local main = ns.MainWindow:Frame()
@@ -404,13 +321,13 @@ local function build()
 
   local left = column(LEFT, TOP)
   buildFields(left)
-  left:Section(L["Customers"], CUSTOMERS)
-  left:Section(L["Group"], GROUP)
+  left:Section(L["Customers"], Settings.CUSTOMERS)
+  left:Section(L["Group"], Settings.GROUP)
   credit(left)
   left:Take(PAD)
 
   local right = column(RIGHT, TOP)
-  right:Section(L["Window"], WINDOW)
+  right:Section(L["Window"], Settings.WINDOW)
   right:Section(L["Ads"], ADS)
   right:Take(-SECTION_GAP)
   buildAdText(right)
@@ -437,7 +354,14 @@ function Options:OnChannelsChanged()
   if picker and picker:IsShown() then refreshPicker() end
 end
 
+function Options:OnSettingsChanged()
+  if not panel or not panel:IsShown() then return end
+  refreshAll()
+  if picker and picker:IsShown() then refreshPicker() end
+end
+
 function Options:OnEnable()
+  self:RegisterMessage(ns.SETTINGS_CHANGED, "OnSettingsChanged")
   self:RegisterEvent("CHANNEL_UI_UPDATE", "OnChannelsChanged")
   self:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE", "OnChannelsChanged")
 end
