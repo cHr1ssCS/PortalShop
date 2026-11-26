@@ -35,7 +35,7 @@ local function credit(name, amount)
   customer.paid = customer.paid + amount
   ns.Session:Earn(amount)
   settlePayment(customer, wasPaid)
-  ns.Group:Sync()
+  ns.Group:UpdateRoster()
   local paid = Customers:HasPaid(customer)
   if not customer.unit and paid then ns.Group:Invite(customer) end
   if not wasPaid and customer.dest and paid then ns.Group:Thank(customer) end

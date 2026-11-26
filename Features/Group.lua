@@ -16,7 +16,6 @@ local EXPIRY = { lead = 180, invited = 90, left = 300 }
 local BUSY_TTL = 120
 local PORTAL_TTL = 75
 
-
 local invitedAt = {}
 local pendingKicks = {}
 local markedAt = -1000
@@ -201,7 +200,7 @@ local function settle(customer, present)
   end
 end
 
-function Group:Sync()
+function Group:UpdateRoster()
   if ns.Demo:Active() then return end
   local present = roster()
   local queue = Customers:All()
@@ -265,7 +264,7 @@ function Group:OnOpenChanged(_, open)
 end
 
 function Group:GROUP_ROSTER_UPDATE()
-  self:Sync()
+  self:UpdateRoster()
   pumpQueue()
 end
 
