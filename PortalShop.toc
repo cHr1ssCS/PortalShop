@@ -18,6 +18,9 @@ Libs\AceTimer-3.0\AceTimer-3.0.lua
 Libs\AceDB-3.0\AceDB-3.0.lua
 Libs\AceConsole-3.0\AceConsole-3.0.lua
 Libs\AceLocale-3.0\AceLocale-3.0.lua
+Libs\AceSerializer-3.0\AceSerializer-3.0.lua
+Libs\AceComm-3.0\ChatThrottleLib.lua
+Libs\AceComm-3.0\AceComm-3.0.lua
 Libs\AceGUI-3.0\AceGUI-3.0.lua
 Libs\AceGUI-3.0\widgets\AceGUIContainer-BlizOptionsGroup.lua
 Libs\AceGUI-3.0\widgets\AceGUIContainer-DropDownGroup.lua

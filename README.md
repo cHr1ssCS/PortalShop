@@ -83,8 +83,9 @@ Say what the player wrote and what PortalShop did. `/ps log` shows both.
 
 ## Development
 
-PortalShop is built on Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceLocale, AceConfig) with
-LibDataBroker and LibDBIcon for the broker feed and the minimap button. The libraries are embedded in `Libs/`.
+PortalShop is built on Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceLocale, AceConfig, AceComm,
+AceSerializer) with LibDataBroker and LibDBIcon for the broker feed and the minimap button. The libraries are
+embedded in `Libs/`.
 
 The code is split into layers. Each layer only uses the ones above it in this list:
 
