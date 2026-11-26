@@ -1,0 +1,95 @@
+std = "lua51"
+max_line_length = 120
+codes = true
+
+exclude_files = {
+  "Libs/",
+  "tests/",
+  "dist/",
+  ".release/",
+}
+
+ignore = {
+  "212/self",
+}
+
+globals = {
+  "PortalShopDB",
+}
+
+read_globals = {
+  "C_AddOns",
+  "C_ChatInfo",
+  "C_Item",
+  "C_Map",
+  "C_PartyInfo",
+  "C_Spell",
+  "C_SpellBook",
+  "C_Timer",
+  "ChatFrame_AddMessageEventFilter",
+  "ClearOverrideBindings",
+  "Constants",
+  "ConvertToRaid",
+  "CreateFrame",
+  "DEFAULT_CHAT_FRAME",
+  "DeclineGroup",
+  "ERR_TRADE_COMPLETE",
+  "GameTooltip",
+  "GetAddOnMetadata",
+  "GetBinding",
+  "GetChannelList",
+  "GetChannelName",
+  "GetCursorPosition",
+  "GetItemCount",
+  "GetMoney",
+  "GetNormalizedRealmName",
+  "GetNumBindings",
+  "GetNumGroupMembers",
+  "GetPlayerInfoByGUID",
+  "GetPlayerTradeMoney",
+  "GetRaidTargetIndex",
+  "GetRealZoneText",
+  "GetSpellInfo",
+  "GetSpellTexture",
+  "GetTargetTradeMoney",
+  "GetTime",
+  "InCombatLockdown",
+  "InviteUnit",
+  "IsInGroup",
+  "IsInRaid",
+  "IsPlayerSpell",
+  "IsShiftKeyDown",
+  "IsSpellKnown",
+  "IsUsableSpell",
+  "LibStub",
+  "MAX_PARTY_MEMBERS",
+  "MAX_RAID_MEMBERS",
+  "PlaySound",
+  "PlaySoundFile",
+  "SOUNDKIT",
+  "SendChatMessage",
+  "SetOverrideBindingClick",
+  "StaticPopup_Hide",
+  "TradeFrameRecipientNameText",
+  "UIParent",
+  "UISpecialFrames",
+  "UninviteUnit",
+  "UnitExists",
+  "UnitFactionGroup",
+  "UnitIsGroupAssistant",
+  "UnitIsGroupLeader",
+  "UnitIsUnit",
+  "UnitIsVisible",
+  "UnitName",
+  "UnitTokenFromGUID",
+  "WOW_PROJECT_CAMELOT",
+  "WOW_PROJECT_ID",
+  "WorldFrame",
+  "date",
+  "issecretvalue",
+  "time",
+  "unpack",
+}
+
+files["Locales/"] = { ignore = { "631" } }
+files["Features/Messages.lua"] = { ignore = { "631" } }
