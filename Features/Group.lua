@@ -1,0 +1,282 @@
+local _, ns = ...
+
+local L = ns.L
+local Group = ns.addon:NewModule("Group", "AceEvent-3.0", "AceTimer-3.0")
+ns.Group = Group
+
+local Customers = ns.Customers
+
+local TICK_EVERY = 2
+local INVITE_GAP = 20
+local PARTY_SIZE = 5
+local RAID_SIZE = 40
+local MARK_SETTLE = 3
+local NOTICE_SECONDS = 12
+local EXPIRY = { lead = 180, invited = 90, left = 300 }
+local BUSY_TTL = 120
+local PORTAL_TTL = 75
+
+local invite = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
+local uninvite = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
+local toRaid = (C_PartyInfo and C_PartyInfo.ConvertToRaid) or ConvertToRaid
+
+local invitedAt = {}
+local pendingKicks = {}
+local markedAt = -1000
+
+local function reply(customer, template, window)
+  ns.Messages:Reply(customer, template, window)
+end
+
+local function queueKick(customer)
+  pendingKicks[#pendingKicks + 1] = customer.name
+end
+
+local function groupState()
+  if not IsInGroup() then return "open" end
+  if not ns.IsLeader() then return "follower" end
+  local size = GetNumGroupMembers()
+  if IsInRaid() then return size < RAID_SIZE and "open" or "full" end
+  return size < PARTY_SIZE and "open" or "partyFull"
+end
+
+local function holdInvite(customer)
+  if customer.status ~= "busy" and customer.status ~= "queued" then
+    ns.Log.Add("invite", customer.name, "", L["held: a portal is open"])
+    Customers:SetStatus(customer, "queued")
+  end
+end
+
+local function noRoom(customer, state)
+  Customers:SetStatus(customer, "queued")
+  if state == "follower" then
+    ns.Notify(L["You are not the group leader, so nobody can be invited."], "bad")
+  elseif state == "partyFull" and ns.db.profile.autoRaid and toRaid then
+    pcall(toRaid)
+  elseif state == "partyFull" then
+    ns.Notify(L["Group is full. Make room or turn on raids in Options."], "warn")
+  else
+    ns.Notify(L["Raid is full. Make room to invite more."], "warn")
+  end
+end
+
+function Group:Invite(customer, manual)
+  if not ns.Session:IsOpen() then return false end
+  if not manual and Customers:Held(customer) then
+    holdInvite(customer)
+    return false
+  end
+  local state = groupState()
+  if state ~= "open" then
+    noRoom(customer, state)
+    return false
+  end
+  local now = GetTime()
+  if invitedAt[customer.key] and now - invitedAt[customer.key] < INVITE_GAP then return false end
+  invitedAt[customer.key] = now
+  Customers:SetStatus(customer, "invited")
+  pcall(invite, customer.name)
+  return true
+end
+
+function Group:NeedsMark()
+  local profile = ns.db.profile
+  if not ns.Session:IsOpen() or not profile.markSelf or ns.Demo:Active() or not IsInGroup() then return false end
+  if GetTime() - markedAt < MARK_SETTLE then return false end
+  if not ns.CanMark() then return false end
+  local current = GetRaidTargetIndex and GetRaidTargetIndex("player")
+  return not ns.IsSecret(current) and current ~= profile.markIcon
+end
+
+function Group:MarkSent()
+  markedAt = GetTime()
+  self:ScheduleTimer(ns.Changed, MARK_SETTLE)
+end
+
+function Group:Thank(customer)
+  if customer.status == "paid" and ns.Portals:IsOpen(customer.dest) then
+    Customers:SetStatus(customer, "ported")
+    reply(customer, "thanksOpen", 60)
+  elseif ns.db.profile.thank then
+    reply(customer, "thanks", 60)
+  end
+  ns.Changed()
+end
+
+function Group:Engage(customer)
+  if customer.unit then return end
+  if not ns.Session:IsOpen() then
+    ns.Notify(L["Shop is closed. Open it to whisper and invite."], "warn")
+    return
+  end
+  if not ns.Portals:CanPort() then
+    ns.Notify(L["No Rune of Portals left."], "bad")
+    return
+  end
+  reply(customer, customer.dest and "quote" or "ask", 30)
+  self:Invite(customer, true)
+  ns.Changed()
+end
+
+function Group:Block(name)
+  local key = ns.Key(name)
+  ns.db.global.blocked[key] = name
+  local customer = Customers:Find(key)
+  if customer then
+    if customer.unit then queueKick(customer) end
+    Customers:Drop(customer)
+    self:FlushKicks(true)
+  end
+  ns.Changed()
+end
+
+function Group:Unblock(name)
+  ns.db.global.blocked[ns.Key(name)] = nil
+end
+
+function Group:IsBlocked(key)
+  return ns.db.global.blocked[key] ~= nil
+end
+
+local function roster()
+  local present = {}
+  for _, unit in ipairs(ns.GroupUnits()) do
+    local name = ns.UnitFullName(unit)
+    if name then present[ns.Key(name)] = unit end
+  end
+  return present
+end
+
+function Group:Has(key)
+  return roster()[key] ~= nil
+end
+
+function Group:FlushKicks(forced)
+  if #pendingKicks == 0 or not (ns.Session:IsOpen() or forced) then return end
+  local waiting = pendingKicks
+  pendingKicks = {}
+  if not uninvite or not ns.IsLeader() then return end
+  local present = roster()
+  for _, name in ipairs(waiting) do
+    if present[ns.Key(name)] then pcall(uninvite, name) end
+  end
+end
+
+function Group:PendingKicks()
+  return #pendingKicks
+end
+
+local function complete(customer, kick)
+  ns.Session:RecordSale(customer)
+  if kick and customer.unit and ns.db.profile.autoKick then queueKick(customer) end
+  Customers:Drop(customer)
+end
+
+local function wrongCity(customer)
+  if customer.zoneChecked or not customer.unit or customer.paid > 0 then return false end
+  local mine = ns.CityOf("player")
+  local theirs, name = ns.CityOf(customer.unit)
+  if not mine or not theirs then return false end
+  customer.zoneChecked = true
+  if mine == theirs then return false end
+  customer.zone = name or L["another zone"]
+  reply(customer, "wrongCity", 60)
+  if ns.db.profile.autoKick then queueKick(customer) end
+  ns.Notify(string.format(L["%s is in %s, not in your city."], customer.name, customer.zone), "warn", NOTICE_SECONDS)
+  Customers:Drop(customer)
+  return true
+end
+
+local function settle(customer, present)
+  local status = customer.status
+  customer.unit = present[customer.key]
+  if customer.unit then
+    customer.busySince = nil
+    local waiting = status ~= "joined" and status ~= "paid" and status ~= "ported"
+    local paid = Customers:HasPaid(customer)
+    if not wrongCity(customer) and (waiting or (status == "joined" and paid)) then
+      Customers:SetStatus(customer, paid and "paid" or "joined")
+    end
+  elseif status == "ported" then
+    complete(customer, false)
+  elseif status == "joined" or status == "paid" then
+    if customer.paid > 0 then Customers:SetStatus(customer, "left") else Customers:Drop(customer) end
+  end
+end
+
+function Group:Sync()
+  if ns.Demo:Active() then return end
+  local present = roster()
+  local queue = Customers:All()
+  for i = #queue, 1, -1 do settle(queue[i], present) end
+  ns.Changed()
+end
+
+local function pumpQueue()
+  if not ns.Session:IsOpen() then return end
+  for _, customer in ipairs(Customers:All()) do
+    if customer.status == "queued" and not Group:Invite(customer) then return end
+  end
+end
+
+local function unitGone(unit)
+  local visible = UnitIsVisible(unit)
+  return not ns.IsSecret(visible) and visible == false
+end
+
+local function age(customer, now)
+  local status, since = customer.status, now - customer.since
+  if status == "busy" then
+    if now - (customer.busySince or customer.since) > BUSY_TTL then
+      Customers:Drop(customer)
+      return true
+    end
+    Group:Invite(customer)
+  elseif EXPIRY[status] and since > EXPIRY[status] then
+    Customers:Drop(customer)
+    return true
+  elseif status == "ported" and (since > PORTAL_TTL or (customer.unit and unitGone(customer.unit))) then
+    complete(customer, true)
+    return true
+  elseif status == "joined" then
+    return wrongCity(customer)
+  end
+  return false
+end
+
+function Group:Tick()
+  local queue = Customers:All()
+  if #queue == 0 or ns.Demo:Active() then return end
+  local now = GetTime()
+  for i = #queue, 1, -1 do
+    if age(queue[i], now) then ns.Changed() end
+  end
+  pumpQueue()
+end
+
+function Group:OnPortalOpened(_, key)
+  for _, customer in ipairs(Customers:All()) do
+    if customer.status == "paid" and customer.dest == key then
+      Customers:SetStatus(customer, "ported")
+      if ns.db.profile.thank then reply(customer, "open", 60) end
+    end
+  end
+end
+
+function Group:OnOpenChanged(_, open)
+  if not open then pendingKicks = {} end
+end
+
+function Group:GROUP_ROSTER_UPDATE()
+  self:Sync()
+  pumpQueue()
+end
+
+function Group:OnEnable()
+  self:RegisterEvent("GROUP_ROSTER_UPDATE")
+  self:RegisterEvent("RAID_TARGET_UPDATE", ns.Changed)
+  self:RegisterMessage(ns.PORTAL_OPENED, "OnPortalOpened")
+  self:RegisterMessage(ns.OPEN_CHANGED, "OnOpenChanged")
+  self:RegisterMessage(ns.INPUT, function() self:FlushKicks() end)
+  self:ScheduleRepeatingTimer("Tick", TICK_EVERY)
+end

@@ -1,0 +1,355 @@
+local _, ns = ...
+
+local L = ns.L
+local UI = ns.UI
+local C = UI.C
+
+local HEADER_TITLE_Y = -15
+local CLOSE_INSET = { -8, -9 }
+local CLOSE_SIZE = 28
+local CLOSE_GLYPH = "\195\151"
+local LOGO_WIDTH, LOGO_HEIGHT = 96, 24
+local LOGO_ALPHA = 0.8
+local TOOLTIP_BODY = { 0.8, 0.8, 0.8 }
+local COIN_SIZE = 12
+local EDIT_INSET = 10
+
+UI.CREDIT_HEIGHT = LOGO_HEIGHT
+
+local function coinIcon(texture, size)
+  return "|T" .. texture .. ":" .. size .. ":" .. size .. ":2:0|t"
+end
+
+local function coinIcons(size)
+  local textures = UI.COIN_TEXTURES
+  return coinIcon(textures[1], size), coinIcon(textures[2], size), coinIcon(textures[3], size)
+end
+
+local GOLD, SILVER, COPPER = coinIcons(COIN_SIZE)
+local COIN_ICONS = { g = GOLD, s = SILVER, c = COPPER }
+
+function UI.Coins(copper, size)
+  if not size then return ns.Money.Format(copper, GOLD, SILVER, COPPER) end
+  return ns.Money.Format(copper, coinIcons(size))
+end
+
+function UI.Iconize(text)
+  return (string.gsub(text, "(%d+)([gsc])%f[^%a]", function(amount, unit) return amount .. COIN_ICONS[unit] end))
+end
+
+function UI.Label(parent, size, color, face, justify)
+  local text = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  text:SetFont(face or UI.BODY_FONT, size or 14, "")
+  text:SetJustifyH(justify or "LEFT")
+  text:SetWordWrap(false)
+  UI.Color(text, color or C.text)
+  return text
+end
+
+function UI.Title(parent, size, color, justify)
+  return UI.Label(parent, size, color or C.text, UI.TITLE_FONT, justify)
+end
+
+function UI.Wrapped(label, width)
+  label:SetWidth(width)
+  label:SetWordWrap(true)
+  return label
+end
+
+function UI.Place(region, parent, x, y, width, height)
+  region:ClearAllPoints()
+  region:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
+  if width then region:SetSize(math.max(1, width), math.max(1, height)) end
+end
+
+local CORNERS = {
+  { "TOPLEFT", 1, -1, 0, 0.5, 0, 0.5 },
+  { "TOPRIGHT", -1, -1, 0.5, 1, 0, 0.5 },
+  { "BOTTOMLEFT", 1, 1, 0, 0.5, 0.5, 1 },
+  { "BOTTOMRIGHT", -1, 1, 0.5, 1, 0.5, 1 },
+}
+
+local Shape = {}
+Shape.__index = Shape
+
+function Shape:SetColor(color, alpha)
+  for _, texture in ipairs(self.corners) do UI.Tint(texture, color, alpha) end
+  for _, texture in ipairs(self.rects) do UI.Paint(texture, color, alpha) end
+end
+
+function Shape:SetShown(shown)
+  for _, texture in ipairs(self.parts) do texture:SetShown(shown) end
+end
+
+function UI.Round(parent, radius, layer, sublevel, inset)
+  inset = inset or 0
+  local shape = setmetatable({ parts = {}, corners = {}, rects = {} }, Shape)
+  local function piece(list, file)
+    local texture = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
+    if file then texture:SetTexture(file) end
+    list[#list + 1] = texture
+    shape.parts[#shape.parts + 1] = texture
+    return texture
+  end
+  for _, spot in ipairs(CORNERS) do
+    local corner = piece(shape.corners, UI.ROUND)
+    corner:SetSize(radius, radius)
+    corner:SetPoint(spot[1], spot[2] * inset, spot[3] * inset)
+    corner:SetTexCoord(spot[4], spot[5], spot[6], spot[7])
+  end
+  local edge = radius + inset
+  local top = piece(shape.rects)
+  top:SetPoint("TOPLEFT", edge, -inset)
+  top:SetPoint("BOTTOMRIGHT", parent, "TOPRIGHT", -edge, -edge)
+  local bottom = piece(shape.rects)
+  bottom:SetPoint("TOPLEFT", parent, "BOTTOMLEFT", edge, edge)
+  bottom:SetPoint("BOTTOMRIGHT", -edge, inset)
+  local middle = piece(shape.rects)
+  middle:SetPoint("TOPLEFT", inset, -edge)
+  middle:SetPoint("BOTTOMRIGHT", -inset, edge)
+  return shape
+end
+
+function UI.Dot(parent, size, layer, color)
+  local dot = parent:CreateTexture(nil, layer or "ARTWORK")
+  dot:SetTexture(UI.ROUND)
+  dot:SetSize(size, size)
+  if color then UI.Tint(dot, color) end
+  return dot
+end
+
+function UI.RoundIcon(parent, icon)
+  if not parent.CreateMaskTexture or not icon.AddMaskTexture then return end
+  local mask = parent:CreateMaskTexture()
+  if not mask then return end
+  mask:SetTexture(UI.ROUNDED, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+  mask:SetAllPoints(icon)
+  icon:AddMaskTexture(mask)
+end
+
+function UI.Icon(parent, size, holder)
+  local icon = parent:CreateTexture(nil, "ARTWORK")
+  icon:SetSize(size, size)
+  icon:SetTexCoord(unpack(UI.ICON_CROP))
+  UI.RoundIcon(holder or parent, icon)
+  return icon
+end
+
+function UI.Hover(widget, shape, base, over, baseAlpha, overAlpha)
+  shape:SetColor(base, baseAlpha)
+  widget:HookScript("OnEnter", function() shape:SetColor(over, overAlpha) end)
+  widget:HookScript("OnLeave", function() shape:SetColor(base, baseAlpha) end)
+end
+
+local function resolve(value, widget)
+  if type(value) == "function" then return value(widget) end
+  return value
+end
+
+function UI.Tooltip(widget, title, body, note)
+  widget:HookScript("OnEnter", function(self)
+    local heading = resolve(title, self)
+    if not heading then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(heading, 1, 1, 1)
+    local text = resolve(body, self)
+    if text then GameTooltip:AddLine(text, TOOLTIP_BODY[1], TOOLTIP_BODY[2], TOOLTIP_BODY[3], true) end
+    if note then GameTooltip:AddLine(resolve(note, self), C.accent[1], C.accent[2], C.accent[3], true) end
+    GameTooltip:Show()
+  end)
+  widget:HookScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+function UI.Button(parent, text, width, height, fill, color)
+  local button = CreateFrame("Button", nil, parent)
+  button:SetSize(width, height)
+  local base = fill or C.surface
+  button.bg = UI.Round(button, 7)
+  UI.Hover(button, button.bg, base, UI.Lighten(base, 0.08))
+  button.label = UI.Title(button, 14, color or C.text)
+  button.label:SetPoint("CENTER")
+  button.label:SetText(text)
+  return button
+end
+
+function UI.Ghost(parent, size)
+  local button = CreateFrame("Button", nil, parent)
+  button:SetSize(size, size)
+  button.bg = UI.Round(button, 7)
+  UI.Hover(button, button.bg, C.raised, C.raised, 0, 1)
+  return button
+end
+
+function UI.GlyphButton(parent, size, paint)
+  local button = UI.Ghost(parent, size)
+  paint(button, C.faint)
+  button:HookScript("OnEnter", function() paint(button, C.text) end)
+  button:HookScript("OnLeave", function() paint(button, C.faint) end)
+  return button
+end
+
+function UI.Close(parent, onClick, size, glyphSize)
+  local button
+  button = UI.GlyphButton(parent, size or CLOSE_SIZE, function(self, color)
+    if not self.glyph then
+      self.glyph = UI.Label(self, glyphSize or 20, color, nil, "CENTER")
+      self.glyph:SetPoint("CENTER", 0, 1)
+      self.glyph:SetText(CLOSE_GLYPH)
+    end
+    UI.Color(self.glyph, color)
+  end)
+  button:SetScript("OnClick", onClick)
+  return button
+end
+
+function UI.Window(frame)
+  UI.Round(frame, 12, "BACKGROUND", -8, -1):SetColor(C.edge)
+  UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)
+end
+
+function UI.Header(frame, text, onClose, options)
+  options = options or {}
+  local title = UI.Title(frame, options.size or 18, C.text)
+  title:SetPoint("TOPLEFT", options.left or 16, options.top or HEADER_TITLE_Y)
+  title:SetText(text)
+  local close = UI.Close(frame, onClose)
+  local inset = options.closeInset or CLOSE_INSET
+  close:SetPoint("TOPRIGHT", inset[1], inset[2])
+  return title, close
+end
+
+function UI.Movable(frame, onStop, guard)
+  frame:SetClampedToScreen(true)
+  frame:EnableMouse(true)
+  frame:SetMovable(true)
+  frame:RegisterForDrag("LeftButton")
+  frame:SetScript("OnDragStart", function(self)
+    if not guard or guard() then self:StartMoving() end
+  end)
+  frame:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    if onStop then onStop(self) end
+  end)
+end
+
+function UI.Closable(name)
+  if UISpecialFrames then table.insert(UISpecialFrames, name) end
+end
+
+function UI.EditBox(parent, width, height, size, color)
+  local box = CreateFrame("EditBox", nil, parent)
+  box:SetSize(width, height)
+  box:SetAutoFocus(false)
+  box:SetFontObject("ChatFontNormal")
+  box:SetFont(UI.BODY_FONT, size, "")
+  UI.Color(box, color or C.text)
+  return box
+end
+
+function UI.Field(parent, width, height, color)
+  local box = UI.EditBox(parent, width, height, 15, color)
+  box:SetTextInsets(EDIT_INSET, EDIT_INSET, 0, 0)
+  box:SetMaxLetters(220)
+  local ring = UI.Round(box, 8, "BACKGROUND", -2, -1)
+  ring:SetColor(C.accent, 0)
+  UI.Round(box, 7, "BACKGROUND", -1):SetColor(C.surface)
+  box:HookScript("OnEditFocusGained", function() ring:SetColor(C.accent, 0.8) end)
+  box:HookScript("OnEditFocusLost", function() ring:SetColor(C.accent, 0) end)
+  return box
+end
+
+function UI.ReadOnly(box, text)
+  box:SetScript("OnTextChanged", function(self, typed)
+    if not typed then return end
+    self:SetText(resolve(text, self))
+    self:HighlightText()
+  end)
+end
+
+function UI.Scroll(frame, step)
+  frame:EnableMouseWheel(true)
+  frame:SetScript("OnMouseWheel", function(self, delta)
+    local range = self:GetVerticalScrollRange() or 0
+    self:SetVerticalScroll(math.max(0, math.min(range, (self:GetVerticalScroll() or 0) - delta * step)))
+  end)
+end
+
+function UI.Pool(make)
+  local items, used = {}, 0
+  local pool = {}
+  function pool.Reset()
+    for i = 1, #items do items[i]:Hide() end
+    used = 0
+  end
+  function pool.Get()
+    used = used + 1
+    local item = items[used]
+    if not item then
+      item = make()
+      items[used] = item
+    end
+    item:Show()
+    return item
+  end
+  return pool
+end
+
+function UI.Switch(parent, width, height, text, hint, name)
+  local button = CreateFrame("Button", name, parent)
+  button:SetSize(width, height)
+  button.bg = UI.Round(button, 8)
+  UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
+  local holder = CreateFrame("Frame", nil, button)
+  holder:SetSize(36, 20)
+  holder:SetPoint("TOPRIGHT", -8, -(height - 20) / 2)
+  local track = UI.Round(holder, 10, "ARTWORK")
+  local knob = UI.Dot(holder, 14, "OVERLAY")
+  local line = UI.Label(button, 14, C.text)
+  line:SetPoint("TOPLEFT", 6, -8)
+  line:SetText(text)
+  if hint then
+    local info = UI.Dot(button, 15, "ARTWORK", C.raised)
+    info:SetPoint("LEFT", line, "RIGHT", 6, 0)
+    local mark = UI.Title(button, 11, C.dim)
+    mark:SetPoint("CENTER", info, "CENTER", 0, 0)
+    mark:SetText("i")
+    UI.Tooltip(button, text, hint)
+  end
+  function button.Set(on, faded)
+    knob:ClearAllPoints()
+    if on then
+      track:SetColor(C.switchOn)
+      UI.Tint(knob, C.white)
+      knob:SetPoint("RIGHT", holder, "RIGHT", -3, 0)
+    else
+      track:SetColor(C.raised)
+      UI.Tint(knob, C.dim)
+      knob:SetPoint("LEFT", holder, "LEFT", 3, 0)
+    end
+    UI.Color(line, faded and C.faint or on and C.text or C.soft)
+  end
+  button.holder, button.line = holder, line
+  return button
+end
+
+function UI.Credit(parent, onClick, clickHint)
+  local holder = CreateFrame("Frame", nil, parent)
+  local made = UI.Label(holder, 13, C.dim)
+  made:SetPoint("LEFT", 0, 0)
+  made:SetText(L["Made by"])
+  local logo = CreateFrame("Button", nil, holder)
+  logo:SetSize(LOGO_WIDTH, LOGO_HEIGHT)
+  logo:SetPoint("LEFT", made, "RIGHT", 8, 0)
+  local art = logo:CreateTexture(nil, "ARTWORK")
+  art:SetAllPoints()
+  art:SetTexture(UI.LOGO)
+  art:SetAlpha(LOGO_ALPHA)
+  holder:SetSize((made:GetStringWidth() or 44) + 8 + LOGO_WIDTH, LOGO_HEIGHT)
+  logo:HookScript("OnEnter", function() art:SetAlpha(1) end)
+  logo:HookScript("OnLeave", function() art:SetAlpha(LOGO_ALPHA) end)
+  UI.Tooltip(logo, "Streambliss",
+    L["A clip recorder for games: press a key and your last moments are saved, ready to share."],
+    clickHint or UI.WEBSITE)
+  if onClick then logo:SetScript("OnClick", onClick) end
+  return holder
+end

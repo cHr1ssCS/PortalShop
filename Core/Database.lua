@@ -1,0 +1,114 @@
+local _, ns = ...
+
+local Database = {}
+ns.Database = Database
+
+local SCHEMA = 2
+local KEEP_SALES_DAYS = 400
+local DAY_SECONDS = 86400
+local DEFAULT_MINIMAP_ANGLE = 200
+
+local DEFAULTS = {
+  profile = {
+    price = 4000,
+    autoInvite = true,
+    readChannels = true,
+    inviteChat = true,
+    autoOffer = false,
+    holdWhileOpen = false,
+    autoRaid = true,
+    markSelf = false,
+    markIcon = 1,
+    thank = true,
+    autoKick = true,
+    adTrade = true,
+    adServices = true,
+    adGeneral = false,
+    adYell = false,
+    autoAd = true,
+    declineInvites = true,
+    paidSound = true,
+    adEvery = 60,
+    adText = "",
+    runeWarn = 5,
+    castKey = "",
+    shown = true,
+    adChannels = {},
+    minimap = { hide = false, minimapPos = DEFAULT_MINIMAP_ANGLE },
+  },
+  global = {
+    schema = SCHEMA,
+    blocked = {},
+    log = {},
+    stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} },
+  },
+}
+
+local function isFlat(saved)
+  return type(saved) == "table" and saved.profiles == nil and saved.global == nil and next(saved) ~= nil
+end
+
+function Database.Migrate(saved)
+  if not isFlat(saved) then return saved end
+  local profile = {}
+  for key in pairs(DEFAULTS.profile) do
+    if saved[key] ~= nil then profile[key] = saved[key] end
+  end
+  profile.position = saved.position
+  profile.minimap = {
+    hide = saved.minimapIcon == false,
+    minimapPos = saved.minimapAngle or DEFAULT_MINIMAP_ANGLE,
+  }
+  return {
+    profileKeys = {},
+    profiles = { Default = profile },
+    global = { schema = SCHEMA, blocked = saved.blocked, log = saved.log, stats = saved.stats },
+  }
+end
+
+local function pruneSales(stats)
+  local cutoff = Database.DayKey(time() - KEEP_SALES_DAYS * DAY_SECONDS)
+  for key, day in pairs(stats.days) do
+    if key < cutoff then day.sales = nil end
+  end
+end
+
+function Database.Open()
+  PortalShopDB = Database.Migrate(PortalShopDB)
+  local db = LibStub("AceDB-3.0"):New("PortalShopDB", DEFAULTS, true)
+  db.global.schema = SCHEMA
+  pruneSales(db.global.stats)
+  return db
+end
+
+function Database.DayKey(stamp)
+  return date("%Y-%m-%d", stamp)
+end
+
+local function newDay()
+  return { gold = 0, count = 0, tips = 0, open = 0, sales = {} }
+end
+
+local EMPTY_DAY = setmetatable({}, {
+  __index = newDay(),
+  __newindex = function() error("read-only day") end,
+})
+
+function Database.Today(create)
+  local days = ns.db.global.stats.days
+  local key = Database.DayKey()
+  local day = days[key]
+  if day then return day end
+  if not create then return EMPTY_DAY end
+  day = newDay()
+  days[key] = day
+  return day
+end
+
+function Database.ResetStats()
+  ns.db.global.stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} }
+end
+
+function Database.ClearBlocked()
+  ns.db.global.blocked = {}
+end

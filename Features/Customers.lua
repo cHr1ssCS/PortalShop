@@ -1,0 +1,111 @@
+local _, ns = ...
+
+local Customers = {}
+ns.Customers = Customers
+
+local queue = {}
+local byKey = {}
+
+function Customers:All()
+  return queue
+end
+
+function Customers:Find(key)
+  return byKey[key]
+end
+
+function Customers:Add(name, source)
+  local key = ns.Key(name)
+  local customer = byKey[key]
+  if customer then return customer end
+  customer = { name = name, key = key, status = "lead", paid = 0, source = source, since = GetTime() }
+  local only = ns.Portals:Only()
+  if only then customer.dest = only.key end
+  byKey[key] = customer
+  queue[#queue + 1] = customer
+  return customer
+end
+
+function Customers:Drop(customer)
+  byKey[customer.key] = nil
+  for i = #queue, 1, -1 do
+    if queue[i] == customer then table.remove(queue, i) end
+  end
+end
+
+function Customers:Remove(customer)
+  self:Drop(customer)
+  ns.Changed()
+end
+
+function Customers:SetStatus(customer, status)
+  customer.status = status
+  customer.since = GetTime()
+end
+
+function Customers:HasPaid(customer)
+  return customer.paid >= ns.db.profile.price
+end
+
+function Customers:Owed(customer)
+  return ns.db.profile.price - customer.paid
+end
+
+function Customers:Tip(customer)
+  return math.max(0, customer.paid - ns.db.profile.price)
+end
+
+function Customers:Held(customer)
+  return ns.Portals:Paused() and not self:HasPaid(customer)
+end
+
+function Customers:CycleDest(customer)
+  local list = ns.Portals:Offered()
+  if #list == 0 then return end
+  local index = 0
+  for i, portal in ipairs(list) do
+    if portal.key == customer.dest then index = i end
+  end
+  customer.dest = list[index % #list + 1].key
+  customer.asked, customer.unclear = nil, nil
+  ns.Changed()
+end
+
+function Customers:Visible()
+  if not ns.Demo:Active() then return queue end
+  local list = {}
+  for _, customer in ipairs(queue) do
+    if customer.demo then list[#list + 1] = customer end
+  end
+  return list
+end
+
+function Customers:WithStatus(status, dest)
+  local list = {}
+  for _, customer in ipairs(self:Visible()) do
+    if customer.status == status and (dest == nil or customer.dest == dest) then list[#list + 1] = customer end
+  end
+  return list
+end
+
+function Customers:Next()
+  local first
+  for _, customer in ipairs(self:WithStatus("paid")) do
+    if customer.dest and ns.Portals:Get(customer.dest) then
+      if not first or customer.since < first.since then first = customer end
+    end
+  end
+  if not first then return nil, 0 end
+  return ns.Portals:Get(first.dest), #self:WithStatus("paid", first.dest)
+end
+
+function Customers:Waiting()
+  local waiting, paid = {}, {}
+  for _, customer in ipairs(self:Visible()) do
+    if customer.dest and customer.status ~= "ported" then
+      waiting[customer.dest] = (waiting[customer.dest] or 0) + 1
+      if customer.status == "paid" then paid[customer.dest] = true end
+    end
+  end
+  return waiting, paid
+end

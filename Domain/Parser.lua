@@ -1,20 +1,7 @@
 local _, ns = ...
 
-ns.PORTALS = {
-  { key = "stormwind", spell = 10059, name = "Stormwind", words = { "stormwind", "stormwin", "sw" } },
-  { key = "ironforge", spell = 11416, name = "Ironforge", words = { "ironforge", "ironforg", "forge" }, weak = { "if" } },
-  { key = "darnassus", spell = 11419, name = "Darnassus", words = { "darnassus", "darnasus", "darna", "darn" } },
-  { key = "exodar", spell = 32266, name = "Exodar", words = { "exodar", "exo" } },
-  { key = "theramore", spell = 49360, name = "Theramore", words = { "theramore", "thera" } },
-  { key = "orgrimmar", spell = 11417, name = "Orgrimmar", words = { "orgrimmar", "orgrimar", "ogrimmar", "orgri", "ogri", "ogrim", "org", "ogg", "og" } },
-  { key = "undercity", spell = 11418, name = "Undercity", words = { "undercity", "uc" } },
-  { key = "thunderbluff", spell = 11420, name = "Thunder Bluff", words = { "thunderbluff", "thunder", "bluff", "tb" } },
-  { key = "silvermoon", spell = 32267, name = "Silvermoon", words = { "silvermoon", "silvermon", "smc" } },
-  { key = "stonard", spell = 49361, name = "Stonard", words = { "stonard" } },
-  { key = "shattrath", spell = 33691, name = "Shattrath", words = { "shattrath", "shattra", "shatt", "shat" } },
-  { key = "shattrath", spell = 35717, name = "Shattrath", words = {} },
-  { key = "dalaran", spell = 53142, name = "Dalaran", words = { "dalaran", "dala", "dal" } },
-}
+local Parser = {}
+ns.Parser = Parser
 
 local function set(list)
   local out = {}
@@ -107,7 +94,7 @@ local function tokens(message)
   return words, text
 end
 
-function ns.Parse(message)
+function Parser.Parse(message)
   local words, text = tokens(message)
   local result = { words = #words, dests = 0, list = {} }
   local seen, cities = {}, {}
@@ -164,7 +151,7 @@ function ns.Parse(message)
   return result
 end
 
-function ns.IsChannelRequest(parsed)
+function Parser.IsChannelRequest(parsed)
   if not parsed.portal or parsed.sellHard then return false end
   if not (parsed.dest or parsed.mage or parsed.words <= 3) then return false end
   if parsed.dests > 1 and (parsed.price or parsed.sellSoft) then return false end
@@ -174,7 +161,7 @@ function ns.IsChannelRequest(parsed)
   return parsed.dest ~= nil and parsed.words <= 4
 end
 
-function ns.IsWhisperRequest(parsed, known, advertised, offered)
+function Parser.IsWhisperRequest(parsed, known, advertised, offered)
   if not known and parsed.sellHard then return false end
   if parsed.portal or (offered or 0) > 0 then return true end
   local short = parsed.words <= 3
@@ -182,34 +169,4 @@ function ns.IsWhisperRequest(parsed, known, advertised, offered)
   if known and (parsed.invite or parsed.dest or (parsed.affirm and short)) then return true end
   if advertised and (parsed.dest or (parsed.invite and short)) then return true end
   return false
-end
-
-function ns.Coins(copper)
-  copper = math.max(0, math.floor(copper or 0))
-  local gold = math.floor(copper / 10000)
-  local silver = math.floor(copper % 10000 / 100)
-  local rest = copper % 100
-  local parts = {}
-  if gold > 0 then parts[#parts + 1] = gold .. "g" end
-  if silver > 0 then parts[#parts + 1] = silver .. "s" end
-  if rest > 0 or #parts == 0 then parts[#parts + 1] = rest .. "c" end
-  return table.concat(parts, " ")
-end
-
-function ns.ParseCoins(text)
-  if type(text) ~= "string" then return nil end
-  local lowered = string.lower(text)
-  local total, found = 0, false
-  for amount, unit in string.gmatch(lowered, "(%d+)%s*([gsc]?)") do
-    local value = tonumber(amount)
-    if unit == "g" then value = value * 10000 elseif unit == "c" then value = value else value = value * 100 end
-    total = total + value
-    found = true
-  end
-  if not found then return nil end
-  return total
-end
-
-function ns.Fill(template, values)
-  return (string.gsub(template, "{(%w+)}", function(name) return values[name] end))
 end
