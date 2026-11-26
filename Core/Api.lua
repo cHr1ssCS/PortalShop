@@ -215,3 +215,7 @@ function ns.TradeMoney()
   local okPlayer, given = pcall(GetPlayerTradeMoney)
   return okTarget and ns.Number(offered) or nil, okPlayer and ns.Number(given) or nil
 end
+
+function ns.AddChatFilter(event, filter)
+  pcall(ChatFrame_AddMessageEventFilter, event, filter)
+end

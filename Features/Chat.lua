@@ -319,5 +319,5 @@ function Chat:OnEnable()
   self:RegisterEvent("CHAT_MSG_RAID_LEADER", "OnGroupChat")
   self:RegisterEvent("CHAT_MSG_SYSTEM")
   self:RegisterEvent("PARTY_INVITE_REQUEST")
-  if ChatFrame_AddMessageEventFilter then ChatFrame_AddMessageEventFilter("CHAT_MSG_SYSTEM", hideRepeatBusy) end
+  ns.AddChatFilter("CHAT_MSG_SYSTEM", hideRepeatBusy)
 end
