@@ -216,6 +216,33 @@ function ns.TradeMoney()
   return okTarget and ns.Number(offered) or nil, okPlayer and ns.Number(given) or nil
 end
 
+function ns.ChannelId(name)
+  local ok, id = pcall(GetChannelName, name)
+  id = ok and ns.Number(id) or nil
+  return id and id > 0 and id or nil
+end
+
+function ns.HideChannel(name)
+  for i = 1, NUM_CHAT_WINDOWS or 10 do
+    local frame = _G["ChatFrame" .. i]
+    if frame then pcall(ChatFrame_RemoveChannel, frame, name) end
+  end
+end
+
+function ns.JoinHiddenChannel(name)
+  local ok = pcall(JoinTemporaryChannel, name)
+  if ok then ns.HideChannel(name) end
+  return ok
+end
+
+function ns.LeaveChannel(name)
+  pcall(LeaveChannelByName, name)
+end
+
+function ns.InGuild()
+  return IsInGuild() == true
+end
+
 function ns.AddChatFilter(event, filter)
   pcall(ChatFrame_AddMessageEventFilter, event, filter)
 end
