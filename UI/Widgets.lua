@@ -233,7 +233,7 @@ function UI.Movable(frame, onStop, guard)
 end
 
 function UI.Closable(name)
-  if UISpecialFrames then table.insert(UISpecialFrames, name) end
+  table.insert(UISpecialFrames, name)
 end
 
 function UI.EditBox(parent, width, height, size, color)

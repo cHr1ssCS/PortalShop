@@ -68,12 +68,10 @@ local function markKeys()
     end
   end
   for _, key in ipairs(PLAIN_KEYS) do add(key) end
-  if GetNumBindings and GetBinding then
-    for i = 1, GetNumBindings() do
-      local _, _, first, second = GetBinding(i)
-      add(first)
-      add(second)
-    end
+  for i = 1, GetNumBindings() do
+    local _, _, first, second = GetBinding(i)
+    add(first)
+    add(second)
   end
   return keys
 end
