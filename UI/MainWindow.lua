@@ -31,6 +31,7 @@ local EMPTY_HEIGHT = 34
 local MORE_HEIGHT = 26
 local FOOTER_HEIGHT = 44
 local CREDIT_ROW = 30
+local HEAD_ICON = 16
 local TICK = 0.5
 local MINUTE, HOUR = 60, 3600
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 320, 60 }
@@ -370,32 +371,6 @@ function MainWindow:Frame()
   return frame
 end
 
-local function optionsGlyph(button, color)
-  if not button.parts then
-    button.parts = {}
-    for i = 1, 3 do
-      local bar = button:CreateTexture(nil, "ARTWORK")
-      bar:SetSize(14, 2)
-      bar:SetPoint("CENTER", 0, 5 - (i - 1) * 5)
-      button.parts[i] = bar
-    end
-  end
-  for _, part in ipairs(button.parts) do UI.Paint(part, color) end
-end
-
-local function earningsGlyph(button, color)
-  if not button.bars then
-    button.bars = {}
-    for i, height in ipairs({ 6, 12, 9 }) do
-      local bar = button:CreateTexture(nil, "ARTWORK")
-      bar:SetSize(3, height)
-      bar:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", 8 + (i - 1) * 5, 8)
-      button.bars[i] = bar
-    end
-  end
-  for _, bar in ipairs(button.bars) do UI.Paint(bar, color) end
-end
-
 local function buildHeader()
   header = {}
   local title = UI.Title(frame, 19, C.text)
@@ -407,11 +382,11 @@ local function buildHeader()
   header.state:SetPoint("LEFT", header.dot, "RIGHT", 6, 0)
   local close = UI.Close(frame, function() MainWindow:Toggle() end)
   close:SetPoint("TOPRIGHT", -8, -10)
-  local options = UI.GlyphButton(frame, 28, optionsGlyph)
+  local options = UI.IconButton(frame, 28, "options", HEAD_ICON)
   options:SetPoint("RIGHT", close, "LEFT", -2, 0)
   options:SetScript("OnClick", function() ns.Options:Toggle() end)
   UI.Tooltip(options, L["Options"])
-  local earnings = UI.GlyphButton(frame, 28, earningsGlyph)
+  local earnings = UI.IconButton(frame, 28, "earnings", HEAD_ICON)
   earnings:SetPoint("RIGHT", options, "LEFT", -2, 0)
   earnings:SetScript("OnClick", function() ns.Earnings:Toggle() end)
   UI.Tooltip(earnings, L["Earnings"], L["What you made each day."])
