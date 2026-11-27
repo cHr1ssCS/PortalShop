@@ -96,5 +96,6 @@ UI\Earnings\DayChart.lua
 UI\Earnings\SaleList.lua
 UI\Earnings\Window.lua
 UI\LogWindow.lua
+UI\Blocked.lua
 UI\Broker.lua
 UI\Commands.lua
