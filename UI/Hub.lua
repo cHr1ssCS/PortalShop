@@ -110,6 +110,12 @@ local function buildBrand()
   UI.Paint(rule, C.line)
 end
 
+local function versionText()
+  local version = ns.AddonVersion()
+  if string.find(version, "@", 1, true) then return L["Development build"] end
+  return string.format(L["Version %s"], version)
+end
+
 local function buildSideFoot()
   local card = CreateFrame("Frame", nil, side)
   card:SetSize(SIDE - 24, 38)
@@ -129,7 +135,7 @@ local function buildSideFoot()
   credit:SetPoint("BOTTOMLEFT", 16, 32)
   local version = UI.Label(side, 12, C.faint)
   version:SetPoint("BOTTOMLEFT", 16, 14)
-  version:SetText(string.format(L["Version %s"], ns.AddonVersion()))
+  version:SetText(versionText())
 end
 
 local function openTime()
