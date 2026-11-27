@@ -8,62 +8,72 @@ local Customers = ns.Customers
 local MainWindow = ns.addon:NewModule("MainWindow", "AceEvent-3.0")
 ns.MainWindow = MainWindow
 
-local WIDTH = 372
-local PAD = 10
+local WIDTH = 336
+local PAD = 14
 local INNER = WIDTH - PAD * 2
+local HERO_TOP = 58
+local HERO_HEIGHT = 66
+local STRIP_TOP = HERO_TOP + HERO_HEIGHT + 10
+local SEG_HEIGHT = 30
+local SEG_GAP = 2
+local SEG_INSET = 3
+local SEGS_PER_LINE = 4
+local SEG_ICON = 18
+local CARD_GAP = 10
+local CARD_HEAD = 32
+local CARD_BOTTOM = 4
 local ROWS = 8
-local ROW_HEIGHT = 32
-local HERO_TOP = 64
-local HERO_HEIGHT = 80
-local CELL_HEIGHT = 38
-local CELL_GAP = 6
-local CELLS_PER_ROW = 3
-local FOOTER_HEIGHT = 42
-local CREDIT_ROW = 30
-local CELL_NAME_INSET = 6 + 26 + 8
-local CELL_COUNT_ROOM = 26
-local STRIP_TOP = HERO_TOP + HERO_HEIGHT + 8
+local ROW_HEIGHT = 34
+local ROW_ICON = 18
+local PAY_ALPHA = 0.8
+local NOTICE_PAD = 14
+local EMPTY_HEIGHT = 34
+local MORE_HEIGHT = 26
+local FOOTER_HEIGHT = 44
 local TICK = 0.5
+local MINUTE, HOUR = 60, 3600
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 320, 60 }
 
-local frame, statsText, emptyText, notice, footer
+local frame, strip, list, notice, emptyText, footer, header
 local rows, cells = {}, {}
-local stripHeight = CELL_HEIGHT
+local stripHeight = SEG_HEIGHT + SEG_INSET * 2
+
+local function paintCell(cell)
+  cell.bg:SetColor(C.raised, cell.selected and 1 or cell.hover and 0.5 or 0)
+end
 
 local function buildCell(index)
   local cell = CreateFrame("Button", "PortalShopPortal" .. index, frame, "SecureActionButtonTemplate")
-  cell:SetHeight(CELL_HEIGHT)
+  cell:SetHeight(SEG_HEIGHT)
   cell:RegisterForClicks("AnyUp", "AnyDown")
-  cell.bg = UI.Round(cell, 8)
-  UI.Hover(cell, cell.bg, C.surface, C.raised)
-  cell.icon = UI.Icon(cell, 26)
-  cell.icon:SetPoint("LEFT", 6, 0)
-  cell.name = UI.Title(cell, 14, C.soft)
-  cell.name:SetPoint("LEFT", cell.icon, "RIGHT", 8, 0)
-  cell.count = UI.Title(cell, 14, C.dim, "RIGHT")
-  cell.count:SetPoint("RIGHT", -10, 0)
+  cell.bg = UI.Round(cell, 6)
+  cell.icon = UI.Icon(cell, SEG_ICON)
+  cell.icon:SetPoint("CENTER")
+  cell.count = UI.Title(cell, 14, C.soft)
+  cell.count:SetPoint("LEFT", cell.icon, "RIGHT", 6, 0)
+  cell:HookScript("OnEnter", function()
+    cell.hover = true
+    paintCell(cell)
+  end)
+  cell:HookScript("OnLeave", function()
+    cell.hover = false
+    paintCell(cell)
+  end)
   UI.Tooltip(cell, function(self) return self.title or "" end, L["Opens this portal now, paid or not."])
   cells[index] = cell
+  paintCell(cell)
   return cell
 end
 
-local function fitName(cell, portal, width)
-  local room = width - CELL_NAME_INSET - CELL_COUNT_ROOM
-  cell.name:SetWidth(room)
-  cell.name:SetText(portal.name)
-  if (cell.name:GetStringWidth() or 0) > room and portal.short then cell.name:SetText(portal.short) end
-end
-
-local function layoutCell(cell, index, count, portal)
-  local line = math.floor((index - 1) / CELLS_PER_ROW)
-  local column = (index - 1) % CELLS_PER_ROW
-  local inRow = math.min(CELLS_PER_ROW, count - line * CELLS_PER_ROW)
-  local width = math.floor((INNER - CELL_GAP * (inRow - 1)) / inRow)
+local function layoutCell(cell, index, count)
+  local line = math.floor((index - 1) / SEGS_PER_LINE)
+  local column = (index - 1) % SEGS_PER_LINE
+  local inLine = math.min(SEGS_PER_LINE, count - line * SEGS_PER_LINE)
+  local width = math.floor((INNER - SEG_INSET * 2 - SEG_GAP * (inLine - 1)) / inLine)
   cell:SetWidth(width)
   cell:ClearAllPoints()
-  cell:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + column * (width + CELL_GAP),
-    -(STRIP_TOP + line * (CELL_HEIGHT + CELL_GAP)))
-  fitName(cell, portal, width)
+  cell:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + SEG_INSET + column * (width + SEG_GAP),
+    -(STRIP_TOP + SEG_INSET + line * (SEG_HEIGHT + SEG_GAP)))
 end
 
 local function rebuildCells()
@@ -76,12 +86,30 @@ local function rebuildCells()
     cell.icon:SetTexture(ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON)
     cell:SetAttribute("type", "spell")
     cell:SetAttribute("spell", portal.spellName)
-    layoutCell(cell, i, count, portal)
+    layoutCell(cell, i, count)
     cell:Show()
   end
   for i = count + 1, #cells do cells[i]:Hide() end
-  local lines = math.max(1, math.ceil(count / CELLS_PER_ROW))
-  stripHeight = lines * CELL_HEIGHT + (lines - 1) * CELL_GAP
+  local lines = math.max(1, math.ceil(count / SEGS_PER_LINE))
+  stripHeight = lines * SEG_HEIGHT + (lines - 1) * SEG_GAP + SEG_INSET * 2
+  strip:SetHeight(stripHeight)
+end
+
+local function refreshStrip()
+  local waiting, paid = Customers:Waiting()
+  local due = Customers:Next()
+  for _, cell in ipairs(cells) do
+    if cell:IsShown() then
+      local count = waiting[cell.key] or 0
+      cell.count:SetText(count > 0 and count or "")
+      UI.Color(cell.count, paid[cell.key] and C.gold or C.soft)
+      cell.icon:ClearAllPoints()
+      local shift = count > 0 and -((cell.count:GetStringWidth() or 8) + 6) / 2 or 0
+      cell.icon:SetPoint("CENTER", shift, 0)
+      cell.selected = due ~= nil and due.key == cell.key
+      paintCell(cell)
+    end
+  end
 end
 
 function MainWindow:RebuildPortals()
@@ -108,8 +136,8 @@ local STATUS = {
   paid = function(customer)
     if not customer.dest then return L["Paid, needs a city"], C.gold end
     local tip = Customers:Tip(customer)
-    if tip > 0 then return string.format(L["Paid +%s tip"], UI.Coins(tip)), C.gold end
-    return L["Paid"], C.gold
+    if tip > 0 then return string.format(L["Paid +%s tip"], UI.Coins(tip)), C.text end
+    return L["Paid"], C.text
   end,
   joined = function(customer)
     local owed = UI.Coins(Customers:Owed(customer))
@@ -123,6 +151,20 @@ local function statusOf(customer)
   return STATUS[customer.status](customer)
 end
 
+local function classColor(customer)
+  local colors = RAID_CLASS_COLORS
+  local color = colors and customer.class and colors[customer.class]
+  if not color then return nil end
+  return { color.r, color.g, color.b }
+end
+
+local function paidShare(customer)
+  if customer.status == "paid" or customer.status == "left" or customer.status == "ported" then return 1 end
+  local paid = customer.paid or 0
+  if paid <= 0 then return 0 end
+  return paid / (paid + Customers:Owed(customer))
+end
+
 local function removeClicked(row)
   local customer = row.customer
   if not customer then return end
@@ -130,123 +172,103 @@ local function removeClicked(row)
 end
 
 local function buildRow(index)
-  local row = CreateFrame("Button", nil, frame)
+  local row = CreateFrame("Button", nil, list)
   row:SetSize(INNER, ROW_HEIGHT)
   row:RegisterForClicks("LeftButtonUp")
-  row.bg = UI.Round(row, 8)
-  UI.Hover(row, row.bg, C.surface, C.surface, 0, 1)
+  local rule = row:CreateTexture(nil, "BORDER")
+  rule:SetPoint("TOPLEFT")
+  rule:SetPoint("TOPRIGHT")
+  rule:SetHeight(1)
+  UI.Paint(rule, C.line)
+  local over = row:CreateTexture(nil, "HIGHLIGHT")
+  over:SetAllPoints()
+  UI.Paint(over, C.white, 0.03)
   row.dest = CreateFrame("Button", nil, row)
-  row.dest:SetSize(24, 24)
-  row.dest:SetPoint("LEFT", 6, 0)
-  row.dest.icon = UI.Icon(row.dest, 20)
+  row.dest:SetSize(ROW_ICON + 6, ROW_ICON + 6)
+  row.dest:SetPoint("LEFT", 9, 0)
+  row.dest.icon = UI.Icon(row.dest, ROW_ICON)
   row.dest.icon:SetPoint("CENTER")
   row.dest:SetScript("OnClick", function() if row.customer then Customers:CycleDest(row.customer) end end)
   UI.Tooltip(row.dest, L["City"], L["Click to change the city for this customer."])
-  row.name = UI.Label(row, 15, C.text)
-  row.name:SetPoint("LEFT", row.dest, "RIGHT", 8, 0)
-  row.name:SetWidth(160)
-  row.status = UI.Title(row, 14, C.soft, "RIGHT")
-  row.status:SetPoint("RIGHT", -34, 0)
-  row.status:SetWidth(140)
-  row.remove = UI.Close(row, function() removeClicked(row) end, 24, 17)
-  row.remove:SetPoint("RIGHT", -4, 0)
+  row.name = UI.Title(row, 14, C.text)
+  row.name:SetPoint("LEFT", row.dest, "RIGHT", 7, 0)
+  row.name:SetWidth(150)
+  row.status = UI.Title(row, 13, C.soft, "RIGHT")
+  row.status:SetPoint("RIGHT", -32, 0)
+  row.status:SetWidth(120)
+  row.remove = UI.Close(row, function() removeClicked(row) end, 22, 16)
+  row.remove:SetPoint("RIGHT", -6, 0)
   UI.Tooltip(row.remove, L["Remove"], L["Click removes this customer from the list. Shift-click blocks them for good."])
+  row.pay = row:CreateTexture(nil, "ARTWORK")
+  row.pay:SetPoint("BOTTOMLEFT", 0, 0)
+  row.pay:SetHeight(2)
   row:SetScript("OnClick", function() if row.customer then ns.Group:Engage(row.customer) end end)
   UI.Tooltip(row, L["Customer"], L["Click whispers the price and invites, if they are not in your group yet."])
   rows[index] = row
   return row
 end
 
+local function showPay(row, customer, color)
+  local share = math.max(0, math.min(1, paidShare(customer)))
+  row.pay:SetShown(share > 0)
+  if share <= 0 then return end
+  row.pay:SetWidth(math.max(1, INNER * share))
+  UI.Paint(row.pay, color or C.gold, PAY_ALPHA)
+end
+
 local function showRow(row, customer, y)
   local portal = ns.Portals:Get(customer.dest)
   local text, color = statusOf(customer)
+  local class = classColor(customer)
   row.dest.icon:SetTexture(portal and ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON)
   row.name:SetText(customer.name)
-  UI.Color(row.name, customer.status == "lead" and C.soft or C.text)
+  UI.Color(row.name, class or C.text)
+  row.name:SetAlpha(customer.status == "lead" and 0.7 or 1)
   row.status:SetText(text)
   UI.Color(row.status, color)
-  row:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -y)
+  showPay(row, customer, class)
+  row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
   row:Show()
 end
 
-local function refreshStrip()
-  local waiting, paid = Customers:Waiting()
-  for _, cell in ipairs(cells) do
-    if cell:IsShown() then
-      local count = waiting[cell.key] or 0
-      cell.count:SetText(count > 0 and count or "")
-      UI.Color(cell.count, paid[cell.key] and C.gold or C.dim)
-      UI.Color(cell.name, count > 0 and C.text or C.soft)
-    end
-  end
-end
-
-local function refreshStats()
-  local demo = ns.Demo:Figures()
-  local day = demo or ns.Database.Today()
+local function runesText()
   local runes = ns.RuneCount()
-  local rate = demo and demo.rate or ns.Session:PerHour()
-  local function value(text, color) return UI.Colored(text, color or C.text) end
-  local parts = { string.format(L["Today %s"], value(UI.Coins(ns.Money.FloorSilver(day.gold)))) }
-  if rate then parts[#parts + 1] = string.format(L["Hour %s"], value(UI.Coins(ns.Money.FloorSilver(rate)))) end
-  parts[#parts + 1] = string.format(L["Portals %s"], value(day.count))
-  if runes > 0 or not ns.Portals:RunesFree() then
-    local warn = runes < ns.db.profile.runeWarn and C.bad or C.text
-    parts[#parts + 1] = string.format(L["Runes %s"], value(runes, warn))
-  end
-  statsText:SetText(table.concat(parts, "   "))
+  if runes <= 0 and ns.Portals:RunesFree() then return nil end
+  local color = runes < ns.db.profile.runeWarn and C.bad or C.dim
+  return UI.Colored(string.format(L["%d runes"], runes), color)
 end
 
-local function adState()
-  local demo = ns.Demo:Figures()
-  local wait = demo and demo.adIn or ns.Ads:ReadyIn()
-  local open = ns.Session:IsOpen()
-  if wait > 0 then return string.format(L["Next ad in %ds"], wait), C.dim, 1 - wait / ns.Ads:Gap() end
-  if open and ns.Portals:Paused() then return L["Ads wait until the portal closes"], C.dim, 1 end
-  if ns.Ads:AutoArmed() then return L["Ad goes out on your next key press"], C.accent, 1 end
-  if ns.db.profile.autoAd and not open then return L["Ads start when the shop is open"], C.dim, 1 end
-  return L["Ready to advertise"], C.soft, 1
+local function refreshCaption(waiting)
+  local parts = { string.format(L["%d waiting"], waiting) }
+  local runes = runesText()
+  if runes then parts[#parts + 1] = runes end
+  list.caption:SetText(table.concat(parts, UI.Colored(", ", C.dim)))
 end
 
-local function refreshAd()
-  local text, color, progress = adState()
-  footer.text:SetText(text)
-  UI.Color(footer.text, color)
-  footer.advertise:SetShown(ns.db.profile.autoAd ~= true)
-  progress = math.max(0, math.min(1, progress))
-  footer.fill:SetWidth(math.max(1, (INNER - 12) * progress))
-  footer.fill:SetShown(progress > 0)
-end
-
-local function refreshNotice()
+local function refreshNotice(y)
   local text, tone = ns.Trade:Line()
   local current = ns.CurrentNotice()
   if not text and current then text, tone = current.text, current.tone end
   if not text then
     notice:Hide()
-    return 0
+    return y
   end
   local style = UI.NOTICE[tone] or UI.NOTICE.info
-  notice.bg:SetColor(style.bg)
+  UI.Paint(notice.bg, style.bg)
+  UI.Paint(notice.bar, style.text)
   UI.Color(notice.text, style.text)
   notice.text:SetText(UI.Iconize(text))
-  local height = math.floor((notice.text:GetStringHeight() or 14) + 18)
+  local height = math.floor((notice.text:GetStringHeight() or 14) + NOTICE_PAD)
   notice:SetHeight(height)
+  notice:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
   notice:Show()
-  return height
-end
-
-local function refreshState(button)
-  local open = ns.Session:IsOpen() or ns.Demo:Active()
-  button.label:SetText(open and L["Open"] or L["Closed"])
-  button.bg:SetColor(open and C.openBg or C.surface)
-  UI.Tint(button.dot, open and C.openDot or C.faint)
-  UI.Color(button.label, open and C.good or C.dim)
+  return y + height
 end
 
 local function placeEmpty(text, y)
   emptyText:SetText(text)
-  emptyText:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD + 8, -y)
+  emptyText:ClearAllPoints()
+  emptyText:SetPoint("TOPLEFT", list, "TOPLEFT", 14, -(y + 10))
   emptyText:Show()
 end
 
@@ -258,33 +280,77 @@ local function refreshRows(y)
     row.customer = customer
     if customer then showRow(row, customer, y + (i - 1) * ROW_HEIGHT) else row:Hide() end
   end
+  refreshCaption(#queue)
   local shown = math.min(#queue, ROWS)
   if shown == 0 then
-    placeEmpty(ns.Session:IsOpen() and L["Nobody is waiting."] or L["Shop is closed. Click Closed to start."], y + 8)
-    return y + 32
+    placeEmpty(ns.Session:IsOpen() and L["Nobody is waiting."] or L["Shop is closed. Turn it on to start."], y)
+    return y + EMPTY_HEIGHT
   end
   emptyText:Hide()
   y = y + shown * ROW_HEIGHT
   if #queue <= ROWS then return y end
-  placeEmpty(string.format(L["+%d more waiting"], #queue - ROWS), y + 4)
-  return y + 22
+  placeEmpty(string.format(L["+%d more waiting"], #queue - ROWS), y - 4)
+  return y + MORE_HEIGHT
+end
+
+local function openText()
+  local seconds = ns.Session:OpenFor()
+  if not seconds then return L["Open"] end
+  if seconds < HOUR then return string.format(L["Open for %d min"], math.floor(seconds / MINUTE)) end
+  return string.format(L["Open for %d h %d min"], math.floor(seconds / HOUR), math.floor(seconds % HOUR / MINUTE))
+end
+
+local function refreshHeader()
+  local open = ns.Session:IsOpen() or ns.Demo:Active()
+  header.toggle.Set(open)
+  UI.Tint(header.dot, open and C.good or C.faint)
+  header.state:SetText(open and openText() or L["Closed"])
+end
+
+local function adState()
+  local demo = ns.Demo:Figures()
+  local wait = demo and demo.adIn or ns.Ads:ReadyIn()
+  local open = ns.Session:IsOpen()
+  if wait > 0 then
+    return string.format(L["Ad in %ds"], wait), string.format(L["Next ad in %ds"], wait), C.dim
+  end
+  if open and ns.Portals:Paused() then return L["Ads paused"], L["Ads wait until the portal closes"], C.dim end
+  if ns.Ads:AutoArmed() then return L["Ad on next key"], L["Ad goes out on your next key press"], C.accent end
+  if ns.db.profile.autoAd and not open then
+    return L["Ads wait"], L["Ads start when the shop is open"], C.dim
+  end
+  return L["Ready to post"], L["Ready to advertise"], C.soft
+end
+
+local function refreshFooter()
+  local demo = ns.Demo:Figures()
+  local day = demo or ns.Database.Today()
+  footer.today:SetText(UI.Coins(ns.Money.FloorSilver(day.gold)) .. " " .. UI.Colored(L["today"], C.dim))
+  local short, long, color = adState()
+  footer.ad:SetText(short)
+  footer.ad.long = long
+  UI.Color(footer.ad, color)
+  footer.post:SetShown(ns.db.profile.autoAd ~= true)
+  footer.ad:ClearAllPoints()
+  if footer.post:IsShown() then
+    footer.ad:SetPoint("RIGHT", footer.post, "LEFT", -8, 0)
+  else
+    footer.ad:SetPoint("RIGHT", -PAD - 2, 0)
+  end
 end
 
 function MainWindow:Refresh()
   if not frame or not frame:IsShown() then return end
-  refreshState(frame.state)
-  refreshStats()
+  refreshHeader()
   ns.CastButton:Refresh()
-  refreshAd()
+  refreshFooter()
   refreshStrip()
-  local y = STRIP_TOP + stripHeight + 10
-  local noticeHeight = refreshNotice()
-  if noticeHeight > 0 then
-    notice:SetPoint("TOPLEFT", frame, "TOPLEFT", PAD, -y)
-    y = y + noticeHeight + 6
-  end
-  y = refreshRows(y) + 12 + FOOTER_HEIGHT + CREDIT_ROW
-  ns.Secure.Run("height", function() frame:SetHeight(y) end)
+  local top = STRIP_TOP + stripHeight + CARD_GAP
+  local y = refreshRows(refreshNotice(CARD_HEAD)) + CARD_BOTTOM
+  ns.Secure.Run("height", function()
+    list:SetHeight(y)
+    frame:SetHeight(top + y + FOOTER_HEIGHT)
+  end)
 end
 
 function MainWindow:Toggle()
@@ -306,20 +372,14 @@ end
 local function optionsGlyph(button, color)
   if not button.parts then
     button.parts = {}
-    local function bar(width, height, x, y, round)
-      local texture = round and UI.Dot(button, width) or button:CreateTexture(nil, "ARTWORK")
-      if not round then texture:SetSize(width, height) end
-      texture:SetPoint("CENTER", x, y)
-      button.parts[#button.parts + 1] = { texture = texture, round = round }
+    for i = 1, 3 do
+      local bar = button:CreateTexture(nil, "ARTWORK")
+      bar:SetSize(14, 2)
+      bar:SetPoint("CENTER", 0, 5 - (i - 1) * 5)
+      button.parts[i] = bar
     end
-    bar(14, 2, 0, 3)
-    bar(14, 2, 0, -3)
-    bar(6, 6, 3, 3, true)
-    bar(6, 6, -3, -3, true)
   end
-  for _, part in ipairs(button.parts) do
-    if part.round then UI.Tint(part.texture, color) else UI.Paint(part.texture, color) end
-  end
+  for _, part in ipairs(button.parts) do UI.Paint(part, color) end
 end
 
 local function earningsGlyph(button, color)
@@ -335,22 +395,17 @@ local function earningsGlyph(button, color)
   for _, bar in ipairs(button.bars) do UI.Paint(bar, color) end
 end
 
-local function buildStateButton()
-  local button = CreateFrame("Button", nil, frame)
-  button:SetSize(78, 28)
-  button.bg = UI.Round(button, 14)
-  button.dot = UI.Dot(button, 8)
-  button.dot:SetPoint("LEFT", 12, 0)
-  button.label = UI.Title(button, 14, C.good)
-  button.label:SetPoint("LEFT", button.dot, "RIGHT", 7, 0)
-  button:SetScript("OnClick", function() ns.Session:SetOpen(not ns.Session:IsOpen()) end)
-  UI.Tooltip(button, L["Shop"],
-    L["Open: whispers and chat requests are answered and invited. Closed: nothing is sent."])
-  return button
-end
-
 local function buildHeader()
-  local _, close = UI.Header(frame, "PortalShop", function() MainWindow:Toggle() end, { left = PAD + 6 })
+  header = {}
+  local title = UI.Title(frame, 19, C.text)
+  title:SetPoint("TOPLEFT", PAD + 2, -14)
+  title:SetText("PortalShop")
+  header.dot = UI.Dot(frame, 6)
+  header.dot:SetPoint("TOPLEFT", PAD + 3, -42)
+  header.state = UI.Label(frame, 12, C.dim)
+  header.state:SetPoint("LEFT", header.dot, "RIGHT", 6, 0)
+  local close = UI.Close(frame, function() MainWindow:Toggle() end)
+  close:SetPoint("TOPRIGHT", -8, -10)
   local options = UI.GlyphButton(frame, 28, optionsGlyph)
   options:SetPoint("RIGHT", close, "LEFT", -2, 0)
   options:SetScript("OnClick", function() ns.Options:Toggle() end)
@@ -359,42 +414,75 @@ local function buildHeader()
   earnings:SetPoint("RIGHT", options, "LEFT", -2, 0)
   earnings:SetScript("OnClick", function() ns.Earnings:Toggle() end)
   UI.Tooltip(earnings, L["Earnings"], L["What you made each day."])
-  frame.state = buildStateButton()
-  frame.state:SetPoint("RIGHT", earnings, "LEFT", -6, 0)
+  header.toggle = UI.Toggle(frame, function() ns.Session:SetOpen(not ns.Session:IsOpen()) end)
+  header.toggle:SetPoint("RIGHT", earnings, "LEFT", -8, 0)
+  UI.Tooltip(header.toggle, L["Shop"],
+    L["Open: whispers and chat requests are answered and invited. Closed: nothing is sent."])
+end
+
+local function buildStrip()
+  strip = CreateFrame("Frame", nil, frame)
+  strip:SetSize(INNER, stripHeight)
+  strip:SetPoint("TOPLEFT", PAD, -STRIP_TOP)
+  UI.Card(strip, 8, C.field, C.line)
+end
+
+local function buildList()
+  list = CreateFrame("Frame", nil, frame)
+  list:SetSize(INNER, CARD_HEAD)
+  list:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 0, -CARD_GAP)
+  UI.Card(list, 8)
+  local title = UI.Title(list, 14, C.text)
+  title:SetPoint("TOPLEFT", 14, -10)
+  title:SetText(L["Customers"])
+  list.caption = UI.Label(list, 12, C.dim)
+  list.caption:SetPoint("LEFT", title, "RIGHT", 8, 0)
+  notice = CreateFrame("Frame", nil, list)
+  notice:SetWidth(INNER)
+  notice.bg = notice:CreateTexture(nil, "BACKGROUND")
+  notice.bg:SetAllPoints()
+  notice.bar = notice:CreateTexture(nil, "BORDER")
+  notice.bar:SetPoint("TOPLEFT")
+  notice.bar:SetPoint("BOTTOMLEFT")
+  notice.bar:SetWidth(2)
+  notice.text = UI.Wrapped(UI.Title(notice, 13, C.soft), INNER - 28)
+  notice.text:SetPoint("TOPLEFT", 14, -7)
+  notice:Hide()
+  emptyText = UI.Label(list, 13, C.dim)
+  emptyText:SetWidth(INNER - 28)
 end
 
 local function buildFooter()
   footer = CreateFrame("Frame", nil, frame)
   footer:SetHeight(FOOTER_HEIGHT)
-  footer:SetPoint("BOTTOMLEFT", 0, CREDIT_ROW)
-  footer:SetPoint("BOTTOMRIGHT", 0, CREDIT_ROW)
-  local credit = UI.Credit(frame, nil, string.format(L["Made by the team behind Streambliss: %s"], UI.WEBSITE))
-  credit:SetPoint("BOTTOM", frame, "BOTTOM", 0, 8)
-  local track = footer:CreateTexture(nil, "BORDER")
-  track:SetPoint("TOPLEFT", PAD + 6, 0)
-  track:SetPoint("TOPRIGHT", -PAD - 6, 0)
-  track:SetHeight(2)
-  UI.Paint(track, C.surface)
-  footer.fill = footer:CreateTexture(nil, "ARTWORK")
-  footer.fill:SetPoint("TOPLEFT", PAD + 6, 0)
-  footer.fill:SetHeight(2)
-  UI.Paint(footer.fill, C.accent)
-  footer.text = UI.Label(footer, 14, C.dim)
-  footer.text:SetPoint("LEFT", PAD + 6, -1)
-  footer.advertise = UI.Button(footer, L["Advertise now"], 120, 30, C.advertiseBg, C.advertiseText)
-  footer.advertise:SetPoint("RIGHT", -PAD, -1)
-  footer.advertise:SetScript("OnClick", function() ns.Ads:Advertise() end)
-  UI.Tooltip(footer.advertise, L["Advertise"], L["Posts your ad line once. The game only allows this from a click."])
-end
-
-local function buildNotice()
-  local box = CreateFrame("Frame", nil, frame)
-  box:SetWidth(INNER)
-  box.bg = UI.Round(box, 8)
-  box.text = UI.Wrapped(UI.Label(box, 15, C.soft), INNER - 24)
-  box.text:SetPoint("TOPLEFT", 12, -9)
-  box:Hide()
-  return box
+  footer:SetPoint("BOTTOMLEFT")
+  footer:SetPoint("BOTTOMRIGHT")
+  footer.today = UI.Title(footer, 13, C.text)
+  footer.today:SetPoint("LEFT", PAD + 2, 0)
+  local today = CreateFrame("Frame", nil, footer)
+  today:SetAllPoints(footer.today)
+  UI.Tooltip(today, L["Today"], function()
+    local demo = ns.Demo:Figures()
+    local day = demo or ns.Database.Today()
+    local rate = demo and demo.rate or ns.Session:PerHour()
+    local lines = { string.format(L["Portals %s"], day.count) }
+    if rate then lines[#lines + 1] = string.format(L["Hour %s"], UI.Coins(ns.Money.FloorSilver(rate))) end
+    return table.concat(lines, "\n")
+  end)
+  footer.post = CreateFrame("Button", nil, footer)
+  footer.post:SetSize(62, 24)
+  footer.post:SetPoint("RIGHT", -PAD + 4, 0)
+  local label = UI.Title(footer.post, 13, C.accent, "RIGHT")
+  label:SetPoint("RIGHT")
+  label:SetText(L["Post now"])
+  footer.post:HookScript("OnEnter", function() UI.Color(label, C.text) end)
+  footer.post:HookScript("OnLeave", function() UI.Color(label, C.accent) end)
+  footer.post:SetScript("OnClick", function() ns.Ads:Advertise() end)
+  UI.Tooltip(footer.post, L["Advertise"], L["Posts your ad line once. The game only allows this from a click."])
+  footer.ad = UI.Label(footer, 13, C.dim, nil, "RIGHT")
+  local ad = CreateFrame("Frame", nil, footer)
+  ad:SetAllPoints(footer.ad)
+  UI.Tooltip(ad, L["Ads"], function() return footer.ad.long end)
 end
 
 local function savePosition(self)
@@ -415,21 +503,17 @@ local function build()
   end
   UI.Window(frame)
   buildHeader()
-  statsText = UI.Label(frame, 13, C.dim)
-  statsText:SetPoint("TOPLEFT", PAD + 6, -42)
-  statsText:SetWidth(INNER - 12)
   ns.CastButton:Build(frame, INNER, HERO_HEIGHT):SetPoint("TOPLEFT", PAD, -HERO_TOP)
-  notice = buildNotice()
-  emptyText = UI.Label(frame, 15, C.dim)
-  emptyText:SetWidth(INNER - 16)
+  buildStrip()
+  buildList()
   buildFooter()
   local elapsed = 0
   frame:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
     if elapsed < TICK then return end
     elapsed = 0
-    refreshAd()
-    refreshStats()
+    refreshHeader()
+    refreshFooter()
   end)
   frame:SetScript("OnShow", ns.Changed)
 end

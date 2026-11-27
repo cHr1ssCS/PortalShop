@@ -74,6 +74,7 @@ read_globals = {
   "NUM_CHAT_WINDOWS",
   "PlaySound",
   "PlaySoundFile",
+  "RAID_CLASS_COLORS",
   "SendChatMessage",
   "SetOverrideBindingClick",
   "SOUNDKIT",
