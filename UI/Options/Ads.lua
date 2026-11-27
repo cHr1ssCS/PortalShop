@@ -106,16 +106,18 @@ function Ads.Section(col)
   col:Section(L["Ads"], ENTRIES)
 end
 
-function Ads.Text(col)
-  local parent = col.parent
-  local label = UI.Label(parent, 14, C.text)
+function Ads.Gap(col)
+  local label = UI.Label(col.parent, 14, C.text)
   label:SetPoint("TOPLEFT", col.x, -(col.y + 8))
   label:SetText(L["Seconds between ads"])
-  Kit.Field(parent, col.x + COLUMN - 64, col.y + 1, 64, function() return tostring(profile().adEvery) end,
+  Kit.Field(col.parent, col.x + COLUMN - 64, col.y + 1, 64, function() return tostring(profile().adEvery) end,
     Settings.SetAdEvery)
   col:Take(Kit.FIELD_HEIGHT + 16)
-  col:Caption(L["Your own ad line"], C.text)
-  col:Take(20)
+end
+
+function Ads.Text(col)
+  local parent = col.parent
+  col:Heading(L["Your own ad line"])
   Kit.Field(parent, col.x, col:Take(Kit.FIELD_HEIGHT + 6), COLUMN, function() return profile().adText end,
     Settings.SetAdText)
   col:Caption(L["Leave empty for the built-in lines. {cities}, {price} and {where} are filled in."], nil, COLUMN)
