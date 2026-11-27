@@ -44,3 +44,18 @@ end
 function Templates.IsBlank(text)
   return string.gsub(text or "", "%s+", "") == ""
 end
+
+function Templates.Lines(text)
+  local lines = {}
+  for line in string.gmatch(text or "", "[^\n]+") do
+    line = string.match(line, "^%s*(.-)%s*$")
+    if line ~= "" then lines[#lines + 1] = line end
+  end
+  return lines
+end
+
+function Templates.Pick(text)
+  local lines = Templates.Lines(text)
+  if #lines < 2 then return lines[1] end
+  return lines[math.random(#lines)]
+end

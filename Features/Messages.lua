@@ -81,7 +81,7 @@ end
 
 function Messages:SetText(key, text)
   if not WHISPERS[key] then return end
-  text = string.match(text or "", "^%s*(.-)%s*$")
+  text = table.concat(ns.Templates.Lines(text), "\n")
   custom()[key] = (text ~= "" and text ~= WHISPERS[key]) and text or nil
 end
 
@@ -110,7 +110,8 @@ function Messages:Reply(customer, template, window)
   local now = GetTime()
   if repliedAt[id] and now - repliedAt[id] < (window or DEFAULT_WINDOW) then return end
   repliedAt[id] = now
-  self:Whisper(customer.name, ns.Templates.ChatLine(self:Text(template), values(customer)))
+  local line = ns.Templates.Pick(self:Text(template))
+  if line then self:Whisper(customer.name, ns.Templates.ChatLine(line, values(customer))) end
 end
 
 function Messages:Ad(index)
