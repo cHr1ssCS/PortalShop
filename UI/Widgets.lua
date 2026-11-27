@@ -200,6 +200,25 @@ function UI.GlyphButton(parent, size, paint)
   return button
 end
 
+function UI.Glyph(parent, name, size, layer)
+  local glyph = parent:CreateTexture(nil, layer or "ARTWORK")
+  glyph:SetSize(size, size)
+  glyph:SetTexture(UI.ICONS)
+  local index = UI.ICON_INDEX[name] - 1
+  glyph:SetTexCoord(index / UI.ICON_SLOTS, (index + 1) / UI.ICON_SLOTS, 0, 1)
+  return glyph
+end
+
+function UI.IconButton(parent, size, name, iconSize)
+  return UI.GlyphButton(parent, size, function(self, color)
+    if not self.icon then
+      self.icon = UI.Glyph(self, name, iconSize)
+      self.icon:SetPoint("CENTER")
+    end
+    UI.Tint(self.icon, color)
+  end)
+end
+
 function UI.Close(parent, onClick, size, glyphSize)
   local button
   button = UI.GlyphButton(parent, size or CLOSE_SIZE, function(self, color)

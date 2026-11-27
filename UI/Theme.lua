@@ -9,6 +9,9 @@ UI.ROUND = ns.MEDIA .. "media\\round"
 UI.ROUNDED = ns.MEDIA .. "media\\rounded"
 UI.GLOW = ns.MEDIA .. "media\\glow"
 UI.LOGO = ns.MEDIA .. "media\\streambliss"
+UI.ICONS = ns.MEDIA .. "media\\icons"
+UI.ICON_SLOTS = 8
+UI.ICON_INDEX = { options = 1, earnings = 2, shop = 3, whispers = 4, ads = 5, log = 6, blocked = 7 }
 UI.UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
 UI.RAID_MARK = "Interface\\TargetingFrame\\UI-RaidTargetingIcon_"
 UI.COIN_TEXTURES = {
