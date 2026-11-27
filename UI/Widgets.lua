@@ -172,6 +172,18 @@ function UI.Button(parent, text, width, height, fill, color)
   return button
 end
 
+function UI.ShiftButton(parent, text, width, color, hint, action)
+  local button = UI.Button(parent, text, width, 30, C.surface, color)
+  button:SetScript("OnClick", function()
+    if not IsShiftKeyDown() then
+      ns.Print(hint)
+      return
+    end
+    action()
+  end)
+  return button
+end
+
 function UI.Ghost(parent, size)
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(size, size)
