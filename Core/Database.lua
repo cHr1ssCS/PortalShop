@@ -27,6 +27,7 @@ local DEFAULTS = {
     adYell = false,
     autoAd = true,
     declineInvites = true,
+    retryBusy = true,
     paidSound = true,
     adEvery = 60,
     adText = "",

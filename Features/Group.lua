@@ -14,6 +14,7 @@ local MARK_SETTLE = 3
 local NOTICE_SECONDS = 12
 local EXPIRY = { lead = 180, invited = 90, left = 300 }
 local BUSY_TTL = 120
+local BUSY_WAIT_TTL = 300
 local PORTAL_TTL = 75
 
 local invitedAt = {}
@@ -45,10 +46,10 @@ local function groupState(customer)
 end
 
 local function holdInvite(customer)
-  if customer.status ~= "busy" and customer.status ~= "queued" then
-    ns.Log.Add("invite", customer.name, "", L["held: a portal is open"])
-    Customers:SetStatus(customer, "queued")
-  end
+  local status = customer.status
+  if status == "queued" or (status == "busy" and ns.db.profile.retryBusy) then return end
+  ns.Log.Add("invite", customer.name, "", L["held: a portal is open"])
+  Customers:SetStatus(customer, "queued")
 end
 
 local function noRoom(customer, state)
@@ -111,7 +112,12 @@ end
 function Group:Busy(customer)
   Customers:SetStatus(customer, "busy")
   customer.busySince = customer.busySince or GetTime()
-  reply(customer, "busy", BUSY_TTL)
+  if ns.db.profile.retryBusy then
+    reply(customer, "busy", BUSY_TTL)
+  else
+    invitedAt[customer.key] = nil
+    reply(customer, "busyAsk", BUSY_WAIT_TTL)
+  end
 end
 
 function Group:Engage(customer)
@@ -238,11 +244,12 @@ end
 local function age(customer, now)
   local status, since = customer.status, now - customer.since
   if status == "busy" then
-    if now - (customer.busySince or customer.since) > BUSY_TTL then
+    local retry = ns.db.profile.retryBusy
+    if now - (customer.busySince or customer.since) > (retry and BUSY_TTL or BUSY_WAIT_TTL) then
       Customers:Drop(customer)
       return true
     end
-    Group:Invite(customer)
+    if retry then Group:Invite(customer) end
   elseif EXPIRY[status] and since > EXPIRY[status] then
     Customers:Drop(customer)
     return true

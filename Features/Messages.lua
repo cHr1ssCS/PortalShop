@@ -24,6 +24,7 @@ local WHISPERS = {
   elsewhere = L["I am in {where}, so I can only port from here. I have: {cities}"],
   short = L["Got {paid}, the portal is {price} - {missing} more please."],
   busy = L["You are in a group already. Leave it and I invite you again automatically."],
+  busyAsk = L["You are in a group already. Leave it and whisper me, I invite you right away."],
   thanks = L["Thanks! Your portal to {city} opens in a moment."],
   thanksOpen = L["Thanks! The portal to {city} is open now - click it."],
   open = L["Portal to {city} is open. Safe travels!"],

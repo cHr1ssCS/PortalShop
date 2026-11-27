@@ -28,6 +28,7 @@ L["I keep the group so everyone gets the portal - inviting you instead. It is {p
 L["I am in {where}, so I can only port from here. I have: {cities}"] = true
 L["Got {paid}, the portal is {price} - {missing} more please."] = true
 L["You are in a group already. Leave it and I invite you again automatically."] = true
+L["You are in a group already. Leave it and whisper me, I invite you right away."] = true
 L["Thanks! Your portal to {city} opens in a moment."] = true
 L["Thanks! The portal to {city} is open now - click it."] = true
 L["Portal to {city} is open. Safe travels!"] = true
@@ -141,6 +142,8 @@ L["In Trade they get a whisper first."] = true
 L["Whisper an offer to people asking in chat"] = true
 L["Unasked whispers can get you reported."] = true
 L["Decline group invites and invite them instead"] = true
+L["Keep inviting people who are in a group"] = true
+L["Off: they get one invite and a whisper to message you once they are free."] = true
 L["Whisper thanks and when the portal opens"] = true
 L["Turn the group into a raid when it is full"] = true
 L["Mark yourself once you have a group"] = true

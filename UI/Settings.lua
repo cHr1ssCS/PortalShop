@@ -105,6 +105,10 @@ Settings.CUSTOMERS = {
     hint = L["Unasked whispers can get you reported."],
   },
   { key = "declineInvites", text = L["Decline group invites and invite them instead"] },
+  {
+    key = "retryBusy", text = L["Keep inviting people who are in a group"],
+    hint = L["Off: they get one invite and a whisper to message you once they are free."],
+  },
   { key = "thank", text = L["Whisper thanks and when the portal opens"] },
 }
 
