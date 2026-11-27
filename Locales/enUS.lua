@@ -3,6 +3,8 @@ local ADDON = ...
 local L = LibStub("AceLocale-3.0"):NewLocale(ADDON, "enUS", true)
 if not L then return end
 
+L["development build"] = true
+L["%s loaded. Type /ps to open the window."] = true
 L["Portal: %s"] = true
 L["here"] = true
 L[" or "] = true

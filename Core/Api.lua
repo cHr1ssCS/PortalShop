@@ -178,6 +178,10 @@ function ns.AddonVersion()
   return ok and ns.Text(value) or "?"
 end
 
+function ns.IsDevBuild()
+  return string.find(ns.AddonVersion(), "@", 1, true) ~= nil
+end
+
 local inviteUnit = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 local uninviteUnit = (C_PartyInfo and C_PartyInfo.UninviteUnit) or UninviteUnit
 local convertToRaid = (C_PartyInfo and C_PartyInfo.ConvertToRaid) or ConvertToRaid

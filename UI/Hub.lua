@@ -116,9 +116,8 @@ local function buildBrand()
 end
 
 local function versionText()
-  local version = ns.AddonVersion()
-  if string.find(version, "@", 1, true) then return L["Development build"] end
-  return string.format(L["Version %s"], version)
+  if ns.IsDevBuild() then return L["Development build"] end
+  return string.format(L["Version %s"], ns.AddonVersion())
 end
 
 local function buildSideFoot()
