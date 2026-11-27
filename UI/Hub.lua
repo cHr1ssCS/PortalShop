@@ -19,6 +19,7 @@ local HEIGHT = HEAD + Hub.BODY_HEIGHT + FOOT
 local NAV_TOP = 84
 local NAV_HEIGHT = 30
 local NAV_WIDTH = SIDE - 16
+local NAV_ICON = 16
 local ICON_SIZE = 18
 local ICON_GAP = 4
 local ICONS_MAX = 6
@@ -44,7 +45,9 @@ local function paintNav(nav)
   local on = nav.key == current
   nav.bg:SetColor(C.surface, on and 1 or nav.hover and 0.6 or 0)
   nav.bar:SetShown(on)
-  UI.Color(nav.label, on and C.text or C.soft)
+  local color = on and C.text or nav.hover and C.soft or C.dim
+  UI.Color(nav.label, color)
+  UI.Tint(nav.icon, color)
 end
 
 local function buildNav(key, y, index)
@@ -57,8 +60,10 @@ local function buildNav(key, y, index)
   nav.bar:SetSize(2, 14)
   nav.bar:SetPoint("LEFT", 0, 0)
   UI.Paint(nav.bar, C.accent)
+  nav.icon = UI.Glyph(nav, key, NAV_ICON)
+  nav.icon:SetPoint("LEFT", 12, 0)
   nav.label = UI.Title(nav, 14, C.soft)
-  nav.label:SetPoint("LEFT", 12, 0)
+  nav.label:SetPoint("LEFT", nav.icon, "RIGHT", 9, 0)
   nav.label:SetText(specs[key].name)
   nav.count = UI.Label(nav, 12, C.dim, nil, "RIGHT")
   nav.count:SetPoint("RIGHT", -10, 0)
