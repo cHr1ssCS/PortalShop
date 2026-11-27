@@ -203,7 +203,7 @@ local function preview(col)
   title:SetText(L["They get"])
   editor.preview = UI.Wrapped(UI.Label(box, 14, C.text), EDITOR_WIDTH - 24)
   editor.preview:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-  editor.preview:SetMaxLines(PREVIEW_LINES)
+  if editor.preview.SetMaxLines then editor.preview:SetMaxLines(PREVIEW_LINES) end
 end
 
 local function resetButton(col)
@@ -224,5 +224,6 @@ function Whispers.Build(page)
   preview(col)
   resetButton(col)
   Kit.OnRefresh(showEditor)
+  page:HookScript("OnHide", function() editor.box:ClearFocus() end)
   return math.max(Kit.TOP + LIST_HEIGHT, col.y)
 end
