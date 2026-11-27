@@ -30,6 +30,7 @@ local NOTICE_PAD = 14
 local EMPTY_HEIGHT = 34
 local MORE_HEIGHT = 26
 local FOOTER_HEIGHT = 44
+local CREDIT_ROW = 30
 local TICK = 0.5
 local MINUTE, HOUR = 60, 3600
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 320, 60 }
@@ -349,7 +350,7 @@ function MainWindow:Refresh()
   local y = refreshRows(refreshNotice(CARD_HEAD)) + CARD_BOTTOM
   ns.Secure.Run("height", function()
     list:SetHeight(y)
-    frame:SetHeight(top + y + FOOTER_HEIGHT)
+    frame:SetHeight(top + y + FOOTER_HEIGHT + CREDIT_ROW)
   end)
 end
 
@@ -455,8 +456,10 @@ end
 local function buildFooter()
   footer = CreateFrame("Frame", nil, frame)
   footer:SetHeight(FOOTER_HEIGHT)
-  footer:SetPoint("BOTTOMLEFT")
-  footer:SetPoint("BOTTOMRIGHT")
+  footer:SetPoint("BOTTOMLEFT", 0, CREDIT_ROW)
+  footer:SetPoint("BOTTOMRIGHT", 0, CREDIT_ROW)
+  local credit = UI.Credit(frame, nil, string.format(L["Made by the team behind Streambliss: %s"], UI.WEBSITE))
+  credit:SetPoint("BOTTOM", frame, "BOTTOM", 0, 8)
   footer.today = UI.Title(footer, 13, C.text)
   footer.today:SetPoint("LEFT", PAD + 2, 0)
   local today = CreateFrame("Frame", nil, footer)

@@ -136,6 +136,7 @@ L["What you made each day."] = true
 L["Shop"] = true
 L["Open: whispers and chat requests are answered and invited. Closed: nothing is sent."] = true
 L["Customers"] = true
+L["Made by the team behind Streambliss: %s"] = true
 L["Today"] = true
 L["Portals %s"] = true
 L["Hour %s"] = true
