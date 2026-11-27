@@ -36,6 +36,7 @@ local DEFAULTS = {
     shown = true,
     sync = true,
     adChannels = {},
+    whisperText = {},
     minimap = { hide = false, minimapPos = DEFAULT_MINIMAP_ANGLE },
   },
   global = {

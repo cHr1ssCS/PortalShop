@@ -63,6 +63,28 @@ local function values(customer)
   }
 end
 
+local function custom()
+  return ns.db.profile.whisperText
+end
+
+function Messages:Default(key)
+  return WHISPERS[key]
+end
+
+function Messages:Text(key)
+  return custom()[key] or WHISPERS[key]
+end
+
+function Messages:IsCustom(key)
+  return custom()[key] ~= nil
+end
+
+function Messages:SetText(key, text)
+  if not WHISPERS[key] then return end
+  text = string.match(text or "", "^%s*(.-)%s*$")
+  custom()[key] = (text ~= "" and text ~= WHISPERS[key]) and text or nil
+end
+
 function Messages:Pump()
   if not ns.Session:IsOpen() then outbox = {} end
   local item = table.remove(outbox, 1)
@@ -88,7 +110,7 @@ function Messages:Reply(customer, template, window)
   local now = GetTime()
   if repliedAt[id] and now - repliedAt[id] < (window or DEFAULT_WINDOW) then return end
   repliedAt[id] = now
-  self:Whisper(customer.name, ns.Templates.Fill(WHISPERS[template], values(customer)))
+  self:Whisper(customer.name, ns.Templates.ChatLine(self:Text(template), values(customer)))
 end
 
 function Messages:Ad(index)
