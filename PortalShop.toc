@@ -83,7 +83,10 @@ UI\Secure.lua
 UI\CastButton.lua
 UI\MainWindow.lua
 UI\Settings.lua
-UI\Options.lua
+UI\Options\Kit.lua
+UI\Options\Shop.lua
+UI\Options\Ads.lua
+UI\Options\Window.lua
 UI\BlizzardOptions.lua
 UI\Earnings\Kit.lua
 UI\Earnings\MonthChart.lua
