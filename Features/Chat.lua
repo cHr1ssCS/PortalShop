@@ -140,7 +140,7 @@ function Chat:CHAT_MSG_WHISPER(_, message, sender, ...)
     return
   end
   local fresh = customer == nil
-  customer = customer or Customers:Add(sender, "whisper")
+  customer = customer or Customers:Add(sender, "whisper", ns.ClassOf((select(GUID_ARG, ...))))
   local before = customer.dest
   local outcome
   if parsed.origin and parsed.origin ~= ns.Portals:Here() then
@@ -219,7 +219,7 @@ local function take(request)
     log("chat", sender, message, string.format(L["ignored: %s has them"], claimer))
     return
   end
-  local customer = Customers:Add(sender, "channel")
+  local customer = Customers:Add(sender, "channel", request.class)
   customer.dest = request.dest or customer.dest
   log("chat", sender, message, outcomeText(approach(customer, key, request.nearby), customer))
   ns.Changed()
@@ -248,7 +248,9 @@ local function onPublic(heard, message, sender, ...)
     return
   end
   local nearby = heard or parsed.origin ~= nil or zoneChannel(...) or ns.IsNearby(guid)
-  local request = { message = message, sender = sender, key = key, dest = parsed.dest, nearby = nearby }
+  local request = {
+    message = message, sender = sender, key = key, dest = parsed.dest, nearby = nearby, class = ns.ClassOf(guid),
+  }
   local delay = ns.Sync:Jitter()
   if delay == 0 then
     take(request)

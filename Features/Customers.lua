@@ -14,11 +14,11 @@ function Customers:Find(key)
   return byKey[key]
 end
 
-function Customers:Add(name, source)
+function Customers:Add(name, source, class)
   local key = ns.Key(name)
   local customer = byKey[key]
   if customer then return customer end
-  customer = { name = name, key = key, status = "lead", paid = 0, source = source, since = GetTime() }
+  customer = { name = name, key = key, status = "lead", paid = 0, source = source, since = GetTime(), class = class }
   local only = ns.Portals:Only()
   if only then customer.dest = only.key end
   byKey[key] = customer
