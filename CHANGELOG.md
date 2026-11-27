@@ -2,7 +2,7 @@
 
 ## 3.0.0
 
-- New look. The window is darker and calmer, the portal button shows the city icon of the portal you open next, and a row of your portals at the top shows how many wait for each. Click one to open it next.
+- New look. The window is darker and calmer, the portal button shows the city icon of the portal you open next, and a row of your portals at the top shows how many wait for each. Click one to open that portal.
 - Customers show in their class colour, and the window tells how long the shop has been open. Flip the switch in the top row to open or close it.
 - Options, Earnings and the log are now pages of one window with a list on the left. The buttons in the PortalShop window, `/ps earnings`, `/ps log` and the minimap button open the right page.
 - New page: Blocked players. See everyone you blocked and unblock them one by one.
