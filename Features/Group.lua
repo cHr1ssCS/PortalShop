@@ -103,7 +103,7 @@ function Group:Thank(customer)
   if customer.status == "paid" and ns.Portals:IsOpen(customer.dest) then
     Customers:SetStatus(customer, "ported")
     reply(customer, "thanksOpen", 60)
-  elseif ns.db.profile.thank then
+  else
     reply(customer, "thanks", 60)
   end
   ns.Changed()
@@ -276,7 +276,7 @@ function Group:OnPortalOpened(_, key)
   for _, customer in ipairs(Customers:All()) do
     if customer.status == "paid" and customer.dest == key then
       Customers:SetStatus(customer, "ported")
-      if ns.db.profile.thank then reply(customer, "open", 60) end
+      reply(customer, "open", 60)
     end
   end
 end

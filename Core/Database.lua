@@ -19,7 +19,6 @@ local DEFAULTS = {
     autoRaid = true,
     markSelf = false,
     markIcon = 1,
-    thank = true,
     autoKick = true,
     adTrade = true,
     adServices = true,
@@ -37,6 +36,7 @@ local DEFAULTS = {
     sync = true,
     adChannels = {},
     whisperText = {},
+    whisperOff = {},
     minimap = { hide = false, minimapPos = DEFAULT_MINIMAP_ANGLE },
   },
   global = {
@@ -58,6 +58,7 @@ function Database.Migrate(saved)
     if saved[key] ~= nil then profile[key] = saved[key] end
   end
   profile.position = saved.position
+  profile.thank = saved.thank
   profile.minimap = {
     hide = saved.minimapIcon == false,
     minimapPos = saved.minimapAngle or DEFAULT_MINIMAP_ANGLE,
@@ -76,10 +77,19 @@ local function pruneSales(stats)
   end
 end
 
+function Database.Upgrade(profile)
+  if profile.thank == false then
+    profile.whisperOff.thanks = true
+    profile.whisperOff.open = true
+  end
+  profile.thank = nil
+end
+
 function Database.Open()
   PortalShopDB = Database.Migrate(PortalShopDB)
   local db = LibStub("AceDB-3.0"):New("PortalShopDB", DEFAULTS, true)
   db.global.schema = SCHEMA
+  Database.Upgrade(db.profile)
   pruneSales(db.global.stats)
   return db
 end

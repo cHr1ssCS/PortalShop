@@ -109,7 +109,6 @@ Settings.CUSTOMERS = {
     key = "retryBusy", text = L["Keep inviting people who are in a group"],
     hint = L["Off: they get one invite and a whisper to message you once they are free."],
   },
-  { key = "thank", text = L["Whisper thanks and when the portal opens"] },
 }
 
 Settings.GROUP = {

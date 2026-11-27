@@ -144,7 +144,6 @@ L["Unasked whispers can get you reported."] = true
 L["Decline group invites and invite them instead"] = true
 L["Keep inviting people who are in a group"] = true
 L["Off: they get one invite and a whisper to message you once they are free."] = true
-L["Whisper thanks and when the portal opens"] = true
 L["Turn the group into a raid when it is full"] = true
 L["Mark yourself once you have a group"] = true
 L["Remove done customers on your next key press"] = true

@@ -32,6 +32,10 @@ local WHISPERS = {
   wrongCity = L["You are in {zone} and I am in {where}, so I can't port you from here. Please leave the group."],
 }
 
+local OPTIONAL = {
+  quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
+}
+
 local ADS_ONE = {
   L["WTS Portal from {where} to {city} - {price}. Whisper me \"inv\" for an instant invite."],
   L["WTS Mage portal from {where} to {city} for {price}. /w me \"inv\", the invite is instant."],
@@ -85,6 +89,22 @@ function Messages:SetText(key, text)
   custom()[key] = (text ~= "" and text ~= WHISPERS[key]) and text or nil
 end
 
+local function silenced()
+  return ns.db.profile.whisperOff
+end
+
+function Messages:CanTurnOff(key)
+  return OPTIONAL[key] == true
+end
+
+function Messages:IsOn(key)
+  return not OPTIONAL[key] or not silenced()[key]
+end
+
+function Messages:Turn(key, on)
+  if OPTIONAL[key] then silenced()[key] = not on or nil end
+end
+
 function Messages:Pump()
   if not ns.Session:IsOpen() then outbox = {} end
   local item = table.remove(outbox, 1)
@@ -105,7 +125,7 @@ function Messages:Whisper(to, text)
 end
 
 function Messages:Reply(customer, template, window)
-  if not ns.Session:IsOpen() then return end
+  if not ns.Session:IsOpen() or not self:IsOn(template) then return end
   local id = customer.key .. ":" .. template
   local now = GetTime()
   if repliedAt[id] and now - repliedAt[id] < (window or DEFAULT_WINDOW) then return end
