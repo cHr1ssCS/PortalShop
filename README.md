@@ -18,15 +18,20 @@ If the route starts in a city you're not in, it's ignored.
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
 
-Once someone has paid, the button switches to their portal. Click it or press the key you bound.
+Once someone has paid, the button switches to their portal. Click it or press the key you bound. Your
+portals sit in a row above the customer list with how many people wait for each, and a click on one opens
+that portal.
 
 Finished customers get removed, a full party becomes a raid, and when someone invites you it declines and
 invites them instead. Someone who is already in a group gets invited again for two minutes, or, with
 "Keep inviting people who are in a group" off, once and a whisper to message you when they're free.
 
-Every whisper it sends can be rewritten under Options > Whispers, where you also see what the customer
-gets with your price and city filled in. Write more than one line and a random one goes out each time.
-Whispers that only confirm or thank can be turned off, down to one whisper per sale. So can the one asking for the rest of a short payment.
+Every whisper it sends can be rewritten on the Whispers page, where you also see what the customer gets
+with your price and city filled in. Write more than one line and a random one goes out each time. Whispers
+that only confirm or thank can be turned off, down to one whisper per sale. So can the one asking for the
+rest of a short payment.
+
+![Whispers page](docs/screenshots/whispers.png)
 
 Three ad lines rotate with your city, destinations and price filled in. You can also write your own.
 
@@ -36,6 +41,9 @@ gold per hour, tips, how your gold went up over the day, where everyone went and
 
 It only offers portals your character knows, and never one to the city you're standing in.
 
+Options, Earnings, the log and the block list share one window with a list of pages on the left. Open it
+with the buttons at the top of the PortalShop window.
+
 ![Earnings window next to the PortalShop window](docs/screenshots/window-and-earnings.png)
 
 ## Getting started
@@ -43,7 +51,8 @@ It only offers portals your character knows, and never one to the city you're st
 1. Type `/ps` to open the window.
 2. Flip the switch in the top row to open the shop. While it's closed nothing gets answered, and it starts
    closed after every login.
-3. Click Advertise in chat, or wait for someone to whisper you.
+3. Wait for someone to whisper you. Your ad goes out on your next key press, or click Post now at the
+   bottom of the window if you turned that off.
 4. Accept the trade and click the big button when it lights up.
 
 ## What you still have to do
@@ -67,11 +76,10 @@ ad or the removal of finished customers goes out on your next key press.
 | `/ps log` | the last messages and what was done with each |
 
 Everything else is under Options in the window, and in the game options under AddOns > PortalShop.
-Options, Earnings, the log and the block list share one window: pick a page in the list on the left.
 
 ## Good to know
 
-Whispering strangers is off by default. "Whisper one offer to people asking in chat" sends one whisper to
+Whispering strangers is off by default. "Whisper an offer to people asking in chat" sends one whisper to
 a player who asked for a portal in a public channel, at most once every 30 minutes per player. People
 have been reported for unsolicited whispers and invites, so only turn it on if you're fine with that.
 PortalShop never invites someone who hasn't written to you.
@@ -84,7 +92,7 @@ While your shop is open PortalShop joins a hidden channel, PortalShopSync, to ta
 mages. It sends your PortalShop version, the city you're in, whether your shop is open, and the names of
 the customers you invite or send an offer to. Mages in the same city then leave those customers alone.
 Once after login it also tells your guild which version you run, so you hear about updates. Nothing else
-is sent. Turn it off under Options > Other mages.
+is sent. Turn it off on the Shop page under Other mages.
 
 `/ps log` keeps the last 100 messages it looked at and what it decided, in your saved variables. Nothing
 leaves your computer.
@@ -111,6 +119,7 @@ The code is split into layers. Each layer only uses the ones above it in this li
 
 - `node tools/locale.js` writes `Locales/enUS.lua` from every `L["..."]` in the code. Run it after adding a text.
 - `luacheck .` checks the code against `.luacheckrc`.
+- `node tools/icons.js` draws the icon sheet `media/icons.tga`.
 - `tools/package.ps1 -Version 1.0.0` builds the zip into `dist/`. Pushing a tag like `v1.0.1` releases
   through the CurseForge packager, which reads `.pkgmeta`.
 
