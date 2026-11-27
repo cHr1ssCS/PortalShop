@@ -21,6 +21,8 @@ local HERO_COIN = 24
 local HERO_Y = 46
 local SHOP_OPEN_MIN = 60
 local PER_HOUR_MIN = 600
+local SCROLL_STEP = 40
+local RESET_WIDTH = 130
 
 local frame
 local view = {}
@@ -76,14 +78,8 @@ local function arrow(glyph, step, label)
 end
 
 local function buildHeader()
-  local _, close = UI.Header(frame, L["Earnings"], function() frame:Hide() end,
-    { size = 19, left = PAD, top = -18, closeInset = { -12, -12 } })
-  local rule = frame:CreateTexture(nil, "ARTWORK")
-  rule:SetSize(1, 18)
-  rule:SetPoint("RIGHT", close, "LEFT", -8, 0)
-  UI.Paint(rule, C.edge)
   pieces.next = arrow("\226\128\186", 1, L["Next month"])
-  pieces.next:SetPoint("RIGHT", rule, "LEFT", -8, 0)
+  pieces.next:SetPoint("TOPRIGHT", -PAD + 8, -8)
   pieces.month = UI.Title(frame, 16, C.text, "CENTER")
   pieces.month:SetWidth(132)
   pieces.month:SetPoint("RIGHT", pieces.next, "LEFT", -2, 0)
@@ -199,22 +195,18 @@ local function buildFooter()
   pieces.bestEver:SetPoint("LEFT", pieces.allTime, "RIGHT", 30, 0)
 end
 
-local function build()
-  frame = CreateFrame("Frame", NAME, UIParent)
+local function build(page)
+  local scroll = CreateFrame("ScrollFrame", nil, page)
+  scroll:SetAllPoints()
+  UI.Scroll(scroll, SCROLL_STEP)
+  frame = CreateFrame("Frame", NAME, scroll)
   frame:SetSize(Kit.WIDTH, Kit.HEIGHT)
-  frame:SetPoint("CENTER")
-  frame:SetFrameStrata("HIGH")
-  frame:SetToplevel(true)
-  UI.Movable(frame)
-  UI.Window(frame)
-  UI.Closable(NAME)
+  scroll:SetScrollChild(frame)
   buildHeader()
   buildSummary()
   Kit.MonthChart.Build(frame, pick)
   buildDetail()
   buildFooter()
-  frame:SetScript("OnShow", function() Earnings:Refresh() end)
-  frame:Hide()
 end
 
 local function refreshHeader()
@@ -336,7 +328,7 @@ local function refreshFooter()
 end
 
 function Earnings:Refresh()
-  if not frame or not frame:IsShown() then return end
+  if not frame or ns.Hub:Current() ~= "earnings" then return end
   local list = month()
   local totals = Stats.MonthTotals(list)
   refreshHeader()
@@ -347,15 +339,25 @@ function Earnings:Refresh()
 end
 
 function Earnings:Toggle()
-  if not frame then build() end
-  if frame:IsShown() then
-    frame:Hide()
-    return
-  end
-  setMonth(Stats.DateParts(time()))
-  frame:Show()
-  self:Refresh()
+  ns.Hub:Toggle("earnings")
 end
+
+local function showPage()
+  setMonth(Stats.DateParts(time()))
+  Earnings:Refresh()
+end
+
+local function resetButton(holder)
+  local button = UI.ShiftButton(holder, L["Reset earnings"], RESET_WIDTH, C.bad,
+    L["Shift-click Reset earnings to clear all earnings."], UI.Settings.ResetEarnings)
+  button:SetPoint("LEFT", 14, 0)
+  return 14 + RESET_WIDTH + 12
+end
+
+ns.Hub:AddPage({
+  key = "earnings", name = L["Earnings"], subtitle = L["What your portals brought in, day by day."],
+  note = L["Shift-click to clear all earnings."], build = build, show = showPage, footer = resetButton,
+})
 
 function Earnings:OnEnable()
   self:RegisterMessage(ns.CHANGED, "Refresh")

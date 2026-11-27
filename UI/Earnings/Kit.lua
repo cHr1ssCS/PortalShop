@@ -8,9 +8,9 @@ local Stats = ns.Stats
 local Kit = {}
 UI.EarningsKit = Kit
 
-Kit.WIDTH = 860
+Kit.WIDTH = ns.Hub.BODY_WIDTH
 Kit.HEIGHT = 736
-Kit.PAD = 24
+Kit.PAD = 14
 Kit.CHART_Y = 112
 Kit.CHART_H = 196
 Kit.DETAIL_Y = Kit.CHART_Y + Kit.CHART_H + 10
