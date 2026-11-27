@@ -80,6 +80,36 @@ function Settings.AdPreview()
   return UI.Colored(L["[Trade]"], UI.C.tradeTag) .. " " .. ns.Ads:Text()
 end
 
+function Settings.SetMessage(key, text)
+  ns.Messages:SetText(key, text)
+end
+
+function Settings.ResetMessage(key)
+  ns.Messages:SetText(key, "")
+  Settings.Changed()
+end
+
+function Settings.TurnMessage(key, on)
+  ns.Messages:Turn(key, on)
+  Settings.Changed()
+end
+
+function Settings.MessageState(key)
+  if not ns.Messages:IsOn(key) then return L["Off"], UI.C.faint end
+  if ns.Messages:IsCustom(key) then return L["Edited"], UI.C.accent end
+  return "", UI.C.dim
+end
+
+function Settings.MessageFills(key)
+  local names = ns.Messages:Fills(key)
+  if #names == 0 then return L["Nothing is filled in."] end
+  return string.format(L["Filled in: %s"], table.concat(names, " "))
+end
+
+function Settings.MessagePreview(key)
+  return table.concat(ns.Messages:Preview(key), "\n\n")
+end
+
 function Settings.ResetEarnings()
   ns.Database.ResetStats()
   ns.Print(L["Earnings cleared."])
@@ -134,6 +164,64 @@ Settings.MAGES = {
       profile().sync = on
       ns.Sync:Apply()
     end,
+  },
+}
+
+Settings.MESSAGES = {
+  {
+    title = L["First reply"],
+    { key = "quote", text = L["Price"], hint = L["They asked for a city you have. The invite goes out with it."] },
+    { key = "ask", text = L["Price and where to"], hint = L["They want a portal but named no city."] },
+    {
+      key = "quoteHeld", text = L["Price, portal open"],
+      hint = L["Instead of the price while a portal is open and invites wait."],
+    },
+    {
+      key = "askHeld", text = L["Where to, portal open"],
+      hint = L["Instead of price and where to while a portal is open and invites wait."],
+    },
+    { key = "mine", text = L["They invited you"], hint = L["You decline their group invite and invite them instead."] },
+    {
+      key = "mineHeld", text = L["They invited you, portal open"],
+      hint = L["Instead of the one above while a portal is open and invites wait."],
+    },
+  },
+  {
+    title = L["City"],
+    { key = "which", text = L["Which city"], hint = L["They named more than one city you have."] },
+    { key = "confirm", text = L["City named"], hint = L["They named the city after your first reply."] },
+    { key = "confirmPaid", text = L["City named, paid"], hint = L["They named the city after paying."] },
+    { key = "unknown", text = L["City you can't open"], hint = L["They asked for a city you have no portal to."] },
+    {
+      key = "elsewhere", text = L["Leaving from elsewhere"],
+      hint = L["They want a portal from a city you are not in."],
+    },
+    { key = "askPaid", text = L["Paid, no city yet"], hint = L["They paid before naming a city."] },
+  },
+  {
+    title = L["Payment"],
+    { key = "short", text = L["Not enough"], hint = L["They traded less than the price."] },
+    { key = "thanks", text = L["Thanks"], hint = L["They paid in full. The portal comes next."] },
+    { key = "thanksOpen", text = L["Thanks, portal open"], hint = L["They paid while their portal is already open."] },
+    { key = "open", text = L["Portal open"], hint = L["You opened the portal they paid for."] },
+  },
+  {
+    title = L["Chat offers"],
+    { key = "offer", text = L["Offer"], hint = L["Someone asked in chat for a city you have."] },
+    { key = "offerAny", text = L["Offer, no city"], hint = L["Someone asked in chat without naming a city."] },
+  },
+  {
+    title = L["Problems"],
+    {
+      key = "busy", text = L["In a group"],
+      hint = L["Your invite failed because they are in a group. They are invited again on their own."],
+    },
+    {
+      key = "busyAsk", text = L["In a group, one invite"],
+      hint = L["Your invite failed because they are in a group, and Keep inviting is off."],
+    },
+    { key = "noRunes", text = L["Out of runes"], hint = L["You have no Rune of Portals left."] },
+    { key = "wrongCity", text = L["Wrong city"], hint = L["They joined from another zone and are removed."] },
   },
 }
 

@@ -75,6 +75,7 @@ end
 
 local PAGES = {
   { name = L["Shop"], build = shopPage },
+  { name = L["Whispers"], build = Kit.Whispers.Build },
   { name = L["Ads"], build = adsPage },
 }
 

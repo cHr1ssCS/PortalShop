@@ -103,6 +103,32 @@ function Messages:SetText(key, text)
   custom()[key] = (text ~= "" and text ~= self:Default(key)) and text or nil
 end
 
+function Messages:Fills(key)
+  local names, seen = {}, {}
+  for name in string.gmatch(self:Default(key) or "", "{%w+}") do
+    if not seen[name] then
+      seen[name] = true
+      names[#names + 1] = name
+    end
+  end
+  return names
+end
+
+function Messages:Preview(key)
+  local price = ns.db.profile.price
+  local first = ns.Portals:First()
+  local sample = {
+    dest = first and first.key,
+    paid = key == "short" and math.floor(price / 2) or price,
+    zone = L["another zone"],
+  }
+  local lines = {}
+  for i, line in ipairs(ns.Templates.Lines(self:Text(key))) do
+    lines[i] = ns.Templates.ChatLine(line, values(sample))
+  end
+  return lines
+end
+
 local function silenced()
   return ns.db.profile.whisperOff
 end
