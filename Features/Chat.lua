@@ -296,9 +296,7 @@ local SYSTEM = {
 
 local function inviteFailed(customer, outcome)
   if outcome == "busy" then
-    Customers:SetStatus(customer, "busy")
-    customer.busySince = customer.busySince or GetTime()
-    if ns.Session:IsOpen() then reply(customer, "busy", 120) end
+    ns.Group:Busy(customer)
   elseif customer.paid > 0 then
     Customers:SetStatus(customer, "left")
   else

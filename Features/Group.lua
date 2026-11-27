@@ -108,6 +108,12 @@ function Group:Thank(customer)
   ns.Changed()
 end
 
+function Group:Busy(customer)
+  Customers:SetStatus(customer, "busy")
+  customer.busySince = customer.busySince or GetTime()
+  reply(customer, "busy", BUSY_TTL)
+end
+
 function Group:Engage(customer)
   if customer.unit then return end
   if not ns.Session:IsOpen() then
