@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0
+
+- New look. The window is darker and calmer, the portal button shows the city icon of the portal you open next, and a row of your portals at the top shows how many wait for each. Click one to open it next.
+- Customers show in their class colour, and the window tells how long the shop has been open. Flip the switch in the top row to open or close it.
+- Options, Earnings and the log are now pages of one window with a list on the left. The buttons in the PortalShop window, `/ps earnings`, `/ps log` and the minimap button open the right page.
+- New page: Blocked players. See everyone you blocked and unblock them one by one.
+- Reset earnings is now on the Earnings page and Clear block list on the Blocked players page. Both still need a shift-click.
+- The Streambliss logo is now in the side list of the new window as well.
+
 ## 2.2.0
 
 - Every whisper PortalShop sends can now be rewritten: Options > Whispers. Pick one to see when it goes out and what the customer gets with your price and city filled in. Write more than one line and a random one goes out each time.
