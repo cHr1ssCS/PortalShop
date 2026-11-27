@@ -9,6 +9,7 @@ ns.LogWindow = LogWindow
 
 local INSET = 14
 local SCROLL_STEP = 40
+local SELECT_WIDTH = 100
 
 local box, empty
 local content = ""
@@ -37,7 +38,6 @@ local function build(page)
   scroll:SetScrollChild(box)
   UI.FollowCursor(box, scroll)
   UI.ReadOnly(box, function() return content end)
-  box:SetScript("OnMouseUp", function(self) self:HighlightText() end)
   box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
   empty = UI.Label(well, 14, C.dim)
   empty:SetPoint("TOPLEFT", 14, -14)
@@ -50,14 +50,24 @@ local function show()
   content = any and ns.Log.Text(header()) or ""
   box:SetText(content)
   empty:SetShown(not any)
-  if not any then return end
+end
+
+local function selectAll()
+  if content == "" then return end
   box:SetFocus()
   box:HighlightText()
 end
 
+local function buildFooter(holder)
+  local button = UI.Button(holder, L["Select all"], SELECT_WIDTH, 30, C.surface, C.text)
+  button:SetPoint("LEFT", INSET, 0)
+  button:SetScript("OnClick", selectAll)
+  return INSET + SELECT_WIDTH + 12
+end
+
 ns.Hub:AddPage({
   key = "log", name = L["Log"], subtitle = L["Every request PortalShop saw and what it did with it."],
-  note = L["All selected. Press Ctrl+C to copy."], build = build, show = show,
+  note = L["Press Ctrl+C to copy what is selected."], build = build, show = show, footer = buildFooter,
 })
 
 function LogWindow:Show()
