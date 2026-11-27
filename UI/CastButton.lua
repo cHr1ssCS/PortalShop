@@ -8,10 +8,14 @@ local Customers, Templates = ns.Customers, ns.Templates
 local CastButton = ns.addon:NewModule("CastButton", "AceEvent-3.0")
 ns.CastButton = CastButton
 
-local ICON_SIZE = 54
-local ICON_LEFT = 13
-local TEXT_GAP = 14
-local KEY_ROOM = 62
+local ICON_SIZE = 44
+local ICON_LEFT = 11
+local TEXT_GAP = 12
+local KEY_ROOM = 56
+local GLOW_WIDTH = 130
+local GLOW_CROP = 0.33
+local GLOW_ALPHA = 0.3
+local EDGE_ALPHA = 0.5
 local NO_KEY_ROOM = 14
 local CAST_NAME = "PortalShopCastButton"
 local MARK_NAME = "PortalShopMarkButton"
@@ -129,20 +133,24 @@ function CastButton:Build(parent, width, height)
     ns.Group:MarkSent()
     ns.Changed()
   end)
-  button.bg = UI.Round(button, 10)
+  button.card = UI.Card(button, 8)
+  button.glow = UI.Glow(button, GLOW_WIDTH, height - 2)
+  button.glow:SetPoint("LEFT", 1, 0)
+  button.glow:SetTexCoord(GLOW_CROP, 1, 0, 1)
   button.icon = UI.Icon(button, ICON_SIZE)
   button.icon:SetPoint("LEFT", ICON_LEFT, 0)
-  button.title = UI.Title(button, 24, C.text)
-  button.title:SetPoint("TOPLEFT", button.icon, "TOPRIGHT", TEXT_GAP, -5)
-  button.sub = UI.Label(button, 15, C.soft)
-  button.sub:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", TEXT_GAP, 6)
+  button.title = UI.Title(button, 20, C.text)
+  button.title:SetPoint("TOPLEFT", button.icon, "TOPRIGHT", TEXT_GAP, -3)
+  button.sub = UI.Label(button, 13, C.soft)
+  button.sub:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", TEXT_GAP, 4)
   local key = CreateFrame("Frame", nil, button)
-  key:SetSize(38, 32)
-  key:SetPoint("RIGHT", -13, 0)
-  button.keyBg = UI.Round(key, 8, "ARTWORK")
-  button.keyText = UI.Title(key, 16, C.text, "CENTER")
+  key:SetSize(34, 28)
+  key:SetPoint("RIGHT", -11, 0)
+  button.key = UI.Card(key, 6, C.raised, C.rim)
+  button.keyText = UI.Title(key, 14, C.text, "CENTER")
   button.keyText:SetPoint("CENTER", 0, 0)
-  UI.Round(button, 10, "HIGHLIGHT"):SetColor(C.white, 0.05)
+  button.keyFrame = key
+  UI.Round(button, 8, "HIGHLIGHT"):SetColor(C.white, 0.04)
   button.textRoom = width - ICON_SIZE - ICON_LEFT - TEXT_GAP
   markButton = buildMarkButton()
   return button
@@ -173,49 +181,39 @@ local function idleLine()
   return L["No portal due"], L["Lights up once someone pays"]
 end
 
-local function look(icon, title, sub, colors)
+local function look(icon, title, sub, tint)
+  local faded = tint == nil
   button.icon:SetTexture(icon or UI.UNKNOWN_ICON)
-  button.icon:SetDesaturated(colors.faded == true)
-  button.icon:SetAlpha(colors.faded and 0.35 or 1)
+  button.icon:SetDesaturated(faded)
+  button.icon:SetAlpha(faded and 0.45 or 1)
   button.title:SetText(title)
   button.sub:SetText(sub)
-  button.bg:SetColor(colors.bg)
-  button.keyBg:SetColor(colors.keyBg)
-  UI.Color(button.title, colors.title)
-  UI.Color(button.sub, colors.sub)
-  UI.Color(button.keyText, colors.key)
+  if faded then button.card.SetColors(C.card, C.line) else button.card.SetColors(C.card, tint, EDGE_ALPHA) end
+  button.glow:SetShown(not faded)
+  if not faded then UI.Tint(button.glow, tint, GLOW_ALPHA) end
+  UI.Color(button.title, faded and C.soft or C.text)
+  UI.Color(button.sub, faded and C.dim or C.soft)
+  UI.Color(button.keyText, faded and C.dim or C.text)
 end
 
 local function showPortal(portal)
-  local tint = UI.TINTS[portal.key] or C.accent
-  look(ns.SpellIcon(portal.spell), portal.name, paidLine(portal), {
-    bg = UI.Shade(tint, 0.24),
-    keyBg = UI.Shade(tint, 0.12),
-    title = UI.Lighten(tint, 0.9),
-    sub = UI.Lighten(tint, 0.6),
-    key = UI.Lighten(tint, 0.75),
-  })
+  look(ns.SpellIcon(portal.spell), portal.name, paidLine(portal), UI.TINTS[portal.key] or C.accent)
 end
 
 local function showMark()
-  look(UI.RAID_MARK .. ns.db.profile.markIcon, L["Mark yourself"], L["Your next key press marks you"], {
-    bg = C.surface, keyBg = C.raised, title = C.text, sub = C.soft, key = C.text,
-  })
+  look(UI.RAID_MARK .. ns.db.profile.markIcon, L["Mark yourself"], L["Your next key press marks you"], C.gold)
 end
 
 local function showIdle()
   local first = ns.Portals:First()
   local title, sub = idleLine()
-  look(first and ns.SpellIcon(first.spell), title, sub, {
-    faded = true, bg = C.sunk, keyBg = C.surface, title = C.soft, sub = C.dim, key = C.dim,
-  })
+  look(first and ns.SpellIcon(first.spell), title, sub)
 end
 
 function CastButton:Refresh()
   if not button then return end
   local key = ns.db.profile.castKey
-  button.keyBg:SetShown(key ~= "")
-  button.keyText:SetShown(key ~= "")
+  button.keyFrame:SetShown(key ~= "")
   button.keyText:SetText(key)
   local room = button.textRoom - (key ~= "" and KEY_ROOM or NO_KEY_ROOM)
   button.title:SetWidth(room)
