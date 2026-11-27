@@ -31,7 +31,7 @@ Whispers that only confirm or thank can be turned off, down to one whisper per s
 Three ad lines rotate with your city, destinations and price filled in. You can also write your own.
 
 It keeps count of gold today, gold per hour, ports sold, tips, sales per city and runes left. The Earnings
-window has a bar for every day of the month. Click a day and you get its total, how long you were open,
+page has a bar for every day of the month. Click a day and you get its total, how long you were open,
 gold per hour, tips, how your gold went up over the day, where everyone went and every single portal.
 
 It only offers portals your character knows, and never one to the city you're standing in.
@@ -41,7 +41,7 @@ It only offers portals your character knows, and never one to the city you're st
 ## Getting started
 
 1. Type `/ps` to open the window.
-2. Click Closed in the top row so it says Open. While it's closed nothing gets answered, and it starts
+2. Flip the switch in the top row to open the shop. While it's closed nothing gets answered, and it starts
    closed after every login.
 3. Click Advertise in chat, or wait for someone to whisper you.
 4. Accept the trade and click the big button when it lights up.
@@ -61,12 +61,13 @@ ad or the removal of finished customers goes out on your next key press.
 | `/ps price 40` | price in silver, also `1g 20s` |
 | `/ps key F5`, `/ps key none` | key for the portal button |
 | `/ps block Name`, `/ps unblock Name` | block list |
-| `/ps earnings` | earnings window, day by day |
+| `/ps earnings` | earnings page, day by day |
 | `/ps stats` | earnings in chat |
 | `/ps minimap` | show or hide the minimap button |
 | `/ps log` | the last messages and what was done with each |
 
 Everything else is under Options in the window, and in the game options under AddOns > PortalShop.
+Options, Earnings, the log and the block list share one window: pick a page in the list on the left.
 
 ## Good to know
 
