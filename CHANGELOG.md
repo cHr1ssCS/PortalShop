@@ -3,7 +3,7 @@
 ## 2.2.0
 
 - Every whisper PortalShop sends can now be rewritten: Options > Whispers. Pick one to see when it goes out and what the customer gets with your price and city filled in. Write more than one line and a random one goes out each time.
-- Whispers that only confirm or thank can be turned off one by one, so a sale can be a single whisper. This replaces "Whisper thanks and when the portal opens". If you had that off, thanks and the portal open whisper start off.
+- Whispers that only confirm or thank can be turned off one by one, so a sale can be a single whisper. The whisper asking for the rest of a short payment can be turned off too; the notice in the window still shows. This replaces "Whisper thanks and when the portal opens". If you had that off, thanks and the portal open whisper start off.
 - The built-in whispers are shorter and plainer, and the most common ones come in two wordings.
 - New option: Keep inviting people who are in a group. Turn it off and someone already in a group gets one invite and a whisper to message you once they're free. Their whisper then brings the invite at once.
 - Options are on tabs now: Shop, Whispers and Ads. The window is shorter. The game options have the same tabs.

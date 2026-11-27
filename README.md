@@ -26,7 +26,7 @@ invites them instead. Someone who is already in a group gets invited again for t
 
 Every whisper it sends can be rewritten under Options > Whispers, where you also see what the customer
 gets with your price and city filled in. Write more than one line and a random one goes out each time.
-Whispers that only confirm or thank can be turned off, down to one whisper per sale.
+Whispers that only confirm or thank can be turned off, down to one whisper per sale. So can the one asking for the rest of a short payment.
 
 Three ad lines rotate with your city, destinations and price filled in. You can also write your own.
 
