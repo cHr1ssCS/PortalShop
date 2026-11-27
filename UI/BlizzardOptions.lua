@@ -11,6 +11,7 @@ local AceConfigDialog = LibStub("AceConfigDialog-3.0")
 local AceConfigRegistry = LibStub("AceConfigRegistry-3.0")
 
 local AD_EVERY_STEP = 30
+local WHISPER_LINES = 4
 
 local applying = false
 
@@ -54,26 +55,25 @@ local function validPrice(_, text)
   return L["Write the price like 40 or 1g 20s."]
 end
 
-local function shop()
-  return section(L["Shop"], 10, {
-    price = {
-      type = "input", order = 1, name = L["Price"], desc = L["In silver, like 40, or 1g 20s."],
-      get = function() return ns.Money.Text(profile().price) end,
-      set = function(_, text) Settings.SetPrice(text) changed() end,
-      validate = validPrice,
-    },
-    castKey = {
-      type = "keybinding", order = 2, name = L["Portal key"],
-      get = function() return profile().castKey end,
-      set = function(_, key) Settings.SetKey(key) changed() end,
-    },
-    runeWarn = {
-      type = "range", order = 3, name = L["Warn at runes"], min = 0, max = Settings.RUNE_WARN_MAX,
-      softMax = Settings.RUNE_WARN_SOFT_MAX, step = 1,
-      get = function() return profile().runeWarn end,
-      set = function(_, value) Settings.SetRuneWarn(value) changed() end,
-    },
-  })
+local function basics(args)
+  args.price = {
+    type = "input", order = 1, name = L["Price"], desc = L["In silver, like 40, or 1g 20s."],
+    get = function() return ns.Money.Text(profile().price) end,
+    set = function(_, text) Settings.SetPrice(text) changed() end,
+    validate = validPrice,
+  }
+  args.castKey = {
+    type = "keybinding", order = 2, name = L["Portal key"],
+    get = function() return profile().castKey end,
+    set = function(_, key) Settings.SetKey(key) changed() end,
+  }
+  args.runeWarn = {
+    type = "range", order = 3, name = L["Warn at runes"], min = 0, max = Settings.RUNE_WARN_MAX,
+    softMax = Settings.RUNE_WARN_SOFT_MAX, step = 1,
+    get = function() return profile().runeWarn end,
+    set = function(_, value) Settings.SetRuneWarn(value) changed() end,
+  }
+  return args
 end
 
 local function group()
@@ -89,7 +89,7 @@ local function group()
     set = function(_, index) Settings.SetMark(index) changed() end,
     disabled = function() return not profile().markSelf end,
   }
-  return section(L["Group"], 30, args)
+  return section(L["Group"], 20, args)
 end
 
 local function channelNames()
@@ -127,11 +127,11 @@ local function ads()
     type = "description", order = after + 2, fontSize = "medium",
     name = function() return L["Next ad"] .. ": " .. Settings.AdPreview() end,
   }
-  return section(L["Ads"], 50, args)
+  return { type = "group", name = L["Ads"], order = 30, args = args }
 end
 
 local function data()
-  return section(L["Data"], 60, {
+  return section(L["Data"], 50, {
     reset = {
       type = "execute", order = 1, name = L["Reset earnings"],
       confirm = true, confirmText = L["Clear all earnings? This cannot be undone."],
@@ -145,19 +145,69 @@ local function data()
   })
 end
 
+local function whisperArgs(key, hint)
+  local function optional() return ns.Messages:CanTurnOff(key) end
+  return {
+    hint = { type = "description", order = 1, fontSize = "medium", name = hint },
+    on = {
+      type = "toggle", order = 2, width = "full", name = L["Send this whisper"],
+      hidden = function() return not optional() end,
+      get = function() return ns.Messages:IsOn(key) end,
+      set = function(_, on) fromHere(Settings.TurnMessage, key, on) end,
+    },
+    always = {
+      type = "description", order = 3, hidden = optional,
+      name = L["Always sent. Customers need it to get their portal."],
+    },
+    text = {
+      type = "input", order = 4, width = "full", multiline = WHISPER_LINES,
+      name = L["Text"], desc = L["One wording per line. A random one is sent."],
+      get = function() return ns.Messages:Text(key) end,
+      set = function(_, text) Settings.SetMessage(key, text) changed() end,
+    },
+    fills = { type = "description", order = 5, name = function() return Settings.MessageFills(key) end },
+    preview = {
+      type = "description", order = 6, fontSize = "medium",
+      name = function() return L["They get"] .. "\n" .. Settings.MessagePreview(key) end,
+    },
+    reset = {
+      type = "execute", order = 7, name = L["Use the built-in text"],
+      disabled = function() return not ns.Messages:IsCustom(key) end,
+      func = function() fromHere(Settings.ResetMessage, key) end,
+    },
+  }
+end
+
+local function whispers()
+  local args, order = {}, 0
+  for _, kind in ipairs(Settings.MESSAGES) do
+    for _, entry in ipairs(kind) do
+      order = order + 1
+      args[entry.key] = { type = "group", order = order, name = entry.text, args = whisperArgs(entry.key, entry.hint) }
+    end
+  end
+  return { type = "group", name = L["Whispers"], order = 20, childGroups = "tree", args = args }
+end
+
+local function shop()
+  return {
+    type = "group", name = L["Shop"], order = 10,
+    args = basics({
+      customers = section(L["Customers"], 10, switches(Settings.CUSTOMERS, {}, 0)),
+      group = group(),
+      mages = section(L["Other mages"], 30, switches(Settings.MAGES, {}, 0)),
+      window = section(L["Window"], 40, switches(Settings.WINDOW, {}, 0)),
+      data = data(),
+    }),
+  }
+end
+
 local function options()
   return {
     type = "group",
     name = ns.NAME,
-    args = {
-      shop = shop(),
-      customers = section(L["Customers"], 20, switches(Settings.CUSTOMERS, {}, 0)),
-      group = group(),
-      mages = section(L["Other mages"], 40, switches(Settings.MAGES, {}, 0)),
-      window = section(L["Window"], 45, switches(Settings.WINDOW, {}, 0)),
-      ads = ads(),
-      data = data(),
-    },
+    childGroups = "tab",
+    args = { shop = shop(), whispers = whispers(), ads = ads() },
   }
 end
 
