@@ -9,10 +9,11 @@ local Kit = UI.OptionsKit
 local Ads = {}
 Kit.Ads = Ads
 
-local PAD = Kit.PAD
+local PAD = 14
 local COLUMN = Kit.COLUMN
 local SWITCH_HEIGHT = Kit.SWITCH_HEIGHT
 local PICKER_WIDTH = COLUMN + 28
+local PICKER_NOTE_TOP = 44
 local PICKER_LIST_TOP = 84
 local PREVIEW_HEIGHT = 74
 
@@ -62,7 +63,7 @@ local function buildPicker(anchor, parent)
   picker:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -8, -4)
   UI.Header(picker, L["Ad channels"], function() picker:Hide() end, { size = 16 })
   local note = UI.Label(picker, 13, C.dim)
-  note:SetPoint("TOPLEFT", PAD, -Kit.TOP)
+  note:SetPoint("TOPLEFT", PAD, -PICKER_NOTE_TOP)
   UI.Wrapped(note, PICKER_WIDTH - PAD * 2)
   note:SetText(L["Your channels right now. Your pick is kept by name, so it holds in every city."])
   picker.empty = UI.Label(picker, 13, C.soft)
