@@ -8,8 +8,9 @@ local Kit = {}
 UI.OptionsKit = Kit
 
 Kit.WIDTH = 740
-Kit.PAD = 14
-Kit.GAP = 16
+Kit.PAD = 24
+Kit.GAP = 32
+Kit.EDGE = 14
 Kit.COLUMN = (Kit.WIDTH - Kit.PAD * 2 - Kit.GAP) / 2
 Kit.LEFT = Kit.PAD
 Kit.RIGHT = Kit.PAD + Kit.COLUMN + Kit.GAP
@@ -20,6 +21,9 @@ Kit.SECTION_GAP = 12
 Kit.EXTRAS = {}
 
 local HEADING_HEIGHT = 24
+local CARD_INSET = Kit.PAD - Kit.EDGE
+local CARD_TOP = 8
+local CARD_BOTTOM = 6
 
 local refreshers = {}
 
@@ -97,10 +101,24 @@ function Column:Switch(entry)
   if extra then extra(button) end
 end
 
+function Column:Card(title, fill)
+  local card = CreateFrame("Frame", nil, self.parent)
+  card:SetPoint("TOPLEFT", self.x - CARD_INSET, -self.y)
+  card:SetWidth(Kit.COLUMN + CARD_INSET * 2)
+  UI.Card(card, 8)
+  local inner = Kit.Column(card, CARD_INSET, CARD_TOP)
+  inner:Heading(title)
+  fill(inner)
+  local height = inner.y + CARD_BOTTOM
+  card:SetHeight(height)
+  self:Take(height + Kit.SECTION_GAP)
+  return card
+end
+
 function Column:Section(title, entries)
-  self:Heading(title)
-  for _, entry in ipairs(entries) do
-    if entry.build then entry.build(self) else self:Switch(entry) end
-  end
-  self:Take(Kit.SECTION_GAP)
+  return self:Card(title, function(inner)
+    for _, entry in ipairs(entries) do
+      if entry.build then entry.build(inner) else inner:Switch(entry) end
+    end
+  end)
 end

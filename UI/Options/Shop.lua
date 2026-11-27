@@ -49,5 +49,5 @@ function Shop.Fields(col)
     caption:SetText(spec[1])
     Kit.Field(col.parent, x, col.y + 18, third, spec[2], spec[3], spec[4])
   end
-  col:Take(18 + Kit.FIELD_HEIGHT + 20)
+  col:Take(18 + Kit.FIELD_HEIGHT + 10)
 end

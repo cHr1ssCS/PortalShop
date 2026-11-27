@@ -17,8 +17,9 @@ local ROW_HEIGHT = 26
 local GROUP_HEIGHT = 26
 local THUMB_WIDTH = 3
 local THUMB_MIN = 24
-local EDITOR_X = Kit.LEFT + LIST_WIDTH + Kit.GAP
-local EDITOR_WIDTH = Kit.WIDTH - Kit.PAD - EDITOR_X
+local EDITOR_GAP = 16
+local EDITOR_X = Kit.EDGE + LIST_WIDTH + EDITOR_GAP
+local EDITOR_WIDTH = Kit.WIDTH - Kit.EDGE - EDITOR_X
 local TEXT_HEIGHT = 120
 local PREVIEW_HEIGHT = 120
 local PREVIEW_LINES = 5
@@ -108,7 +109,7 @@ end
 local function buildList(page)
   local well = CreateFrame("Frame", nil, page)
   well:SetSize(LIST_WIDTH, LIST_HEIGHT)
-  well:SetPoint("TOPLEFT", Kit.LEFT, -Kit.TOP)
+  well:SetPoint("TOPLEFT", Kit.EDGE, -Kit.TOP)
   UI.Round(well, 8):SetColor(C.surface)
   local scroll = CreateFrame("ScrollFrame", nil, well)
   scroll:SetPoint("TOPLEFT", LIST_INSET, -LIST_INSET)
@@ -164,7 +165,7 @@ end
 local function textBox(col)
   col:Caption(L["Text"], C.text)
   local note = UI.Label(col.parent, 13, C.dim, nil, "RIGHT")
-  note:SetPoint("TOPRIGHT", -Kit.PAD, -col:Take(20))
+  note:SetPoint("TOPRIGHT", -Kit.EDGE, -col:Take(20))
   note:SetText(L["One wording per line. A random one is sent."])
   local well = CreateFrame("Button", nil, col.parent)
   well:SetSize(EDITOR_WIDTH, TEXT_HEIGHT)

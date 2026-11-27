@@ -11,7 +11,7 @@ local SAVED = L["Changes save right away."]
 
 local function shopPage(page)
   local left = Kit.Column(page, Kit.LEFT, Kit.TOP)
-  Kit.Shop.Fields(left)
+  left:Card(L["Price and key"], Kit.Shop.Fields)
   left:Section(L["Customers"], Settings.CUSTOMERS)
   local right = Kit.Column(page, Kit.RIGHT, Kit.TOP)
   right:Section(L["Group"], Settings.GROUP)
@@ -22,8 +22,6 @@ end
 local function adsPage(page)
   local left = Kit.Column(page, Kit.LEFT, Kit.TOP)
   Kit.Ads.Section(left)
-  left:Take(-Kit.SECTION_GAP)
-  Kit.Ads.Gap(left)
   local right = Kit.Column(page, Kit.RIGHT, Kit.TOP)
   Kit.Ads.Text(right)
 end
