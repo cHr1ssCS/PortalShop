@@ -34,6 +34,11 @@ function Session:IsOpen()
   return open
 end
 
+function Session:OpenFor()
+  if not open or not session.openedAt then return nil end
+  return GetTime() - session.openedAt
+end
+
 function Session:SetOpen(wanted)
   if wanted and not ns.Portals:Any() then
     ns.Notify(L["You know no portal spell on this character."], "bad")
