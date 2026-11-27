@@ -21,7 +21,12 @@ missing, and anything over your price is counted as a tip.
 Once someone has paid, the button switches to their portal. Click it or press the key you bound.
 
 Finished customers get removed, a full party becomes a raid, and when someone invites you it declines and
-invites them instead.
+invites them instead. Someone who is already in a group gets invited again for two minutes, or, with
+"Keep inviting people who are in a group" off, once and a whisper to message you when they're free.
+
+Every whisper it sends can be rewritten under Options > Whispers, where you also see what the customer
+gets with your price and city filled in. Write more than one line and a random one goes out each time.
+Whispers that only confirm or thank can be turned off, down to one whisper per sale.
 
 Three ad lines rotate with your city, destinations and price filled in. You can also write your own.
 
