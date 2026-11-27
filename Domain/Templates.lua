@@ -4,13 +4,26 @@ local Templates = {}
 ns.Templates = Templates
 
 local CHAT_LIMIT = 255
+local CONTINUATION_MIN, CONTINUATION_MAX = 128, 191
 
 function Templates.Fill(template, values)
   return (string.gsub(template, "{(%w+)}", function(name) return values[name] end))
 end
 
+local function continues(text, at)
+  local byte = string.byte(text, at)
+  return byte ~= nil and byte >= CONTINUATION_MIN and byte <= CONTINUATION_MAX
+end
+
+function Templates.Cut(text, limit)
+  if #text <= limit then return text end
+  local stop = limit
+  while stop > 0 and continues(text, stop + 1) do stop = stop - 1 end
+  return string.sub(text, 1, stop)
+end
+
 function Templates.ChatLine(template, values)
-  return string.sub(Templates.Fill(template, values), 1, CHAT_LIMIT)
+  return Templates.Cut(Templates.Fill(template, values), CHAT_LIMIT)
 end
 
 function Templates.FirstName(name)
