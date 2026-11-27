@@ -8,28 +8,42 @@ local DEFAULT_WINDOW = 15
 local WHISPER_GAP = 1.2
 
 local WHISPERS = {
-  quote = L["Portal to {city} is {price}. Inviting you now - trade me the {price} and I open it."],
-  ask = L["Portals are {price}. Inviting you now - where to? {cities}"],
-  quoteHeld = L["Portal to {city} is {price}. A portal is open right now - I invite you as soon as it closes."],
-  askHeld = L["Portals are {price}. A portal is open right now - I invite you as soon as it closes. Where to? {cities}"],
-  mineHeld = L["I keep the group so everyone gets the portal. A portal is open right now - I invite you when it closes. It is {price}."],
-  askPaid = L["Got your {paid}, thanks! Where to? {cities}"],
-  unknown = L["I can't open that one. I have: {cities}"],
-  offer = L["Hi! I can open a portal from {where} to {city} for {price}. Whisper me 'inv' and I invite you."],
-  offerAny = L["Hi! Mage in {where} - portals to {cities} for {price}. Whisper me the city and I invite you."],
-  which = L["Which one - {options}?"],
-  confirm = L["{city} it is - {price}, trade me and I open it."],
-  confirmPaid = L["{city} it is."],
-  mine = L["I keep the group so everyone gets the portal - inviting you instead. It is {price}."],
-  elsewhere = L["I am in {where}, so I can only port from here. I have: {cities}"],
-  short = L["Got {paid}, the portal is {price} - {missing} more please."],
-  busy = L["You are in a group already. Leave it and I invite you again automatically."],
-  busyAsk = L["You are in a group already. Leave it and whisper me, I invite you right away."],
-  thanks = L["Thanks! Your portal to {city} opens in a moment."],
-  thanksOpen = L["Thanks! The portal to {city} is open now - click it."],
-  open = L["Portal to {city} is open. Safe travels!"],
-  noRunes = L["Sorry, I am out of runes right now."],
-  wrongCity = L["You are in {zone} and I am in {where}, so I can't port you from here. Please leave the group."],
+  quote = {
+    L["Sure! {city} is {price}. Inviting you - trade me and I open it."],
+    L["{city} for {price}, invite is on the way. Trade me and it opens."],
+  },
+  ask = {
+    L["Sure! Portals are {price}. Inviting you - where to? {cities}"],
+    L["Portals are {price}, invite is on the way. Where to? {cities}"],
+  },
+  quoteHeld = { L["{city} is {price}. A portal is open right now, I invite you once it closes."] },
+  askHeld = { L["Portals are {price}. A portal is open right now, I invite you once it closes. Where to? {cities}"] },
+  mineHeld = {
+    L["I invite you instead, so I can port everyone. A portal is open right now, you're next once it closes. It's {price}."],
+  },
+  askPaid = { L["Got your {paid}, thanks! Where to? {cities}"] },
+  unknown = { L["Sorry, I can't do that one. I have: {cities}"] },
+  offer = { L["Hi! I can open a portal from {where} to {city} for {price}. Whisper me 'inv' and I invite you."] },
+  offerAny = { L["Hi! Mage in {where} - portals to {cities} for {price}. Whisper me the city and I invite you."] },
+  which = { L["Which one - {options}?"] },
+  confirm = { L["{city} it is! Trade me {price} and I open it."] },
+  confirmPaid = { L["{city} it is."] },
+  mine = { L["I invite you instead, so I can port everyone. It's {price}."] },
+  elsewhere = { L["I'm in {where} and can only port from here: {cities}"] },
+  short = { L["Got {paid}, the portal is {price} - {missing} more please."] },
+  busy = { L["You're in a group. Leave it and I invite you again."] },
+  busyAsk = { L["You're in a group. Leave it and whisper me, I invite you right away."] },
+  thanks = {
+    L["Thanks! Your portal to {city} opens in a moment."],
+    L["Thanks! {city} is coming right up."],
+  },
+  thanksOpen = { L["Thanks! {city} is open, just click it."] },
+  open = {
+    L["Portal to {city} is open. Safe travels!"],
+    L["{city} is open - have a good trip!"],
+  },
+  noRunes = { L["Sorry, I'm out of runes right now."] },
+  wrongCity = { L["You're in {zone} and I'm in {where}, so I can't port you from here. Please leave the group."] },
 }
 
 local OPTIONAL = {
@@ -72,11 +86,11 @@ local function custom()
 end
 
 function Messages:Default(key)
-  return WHISPERS[key]
+  return WHISPERS[key] and table.concat(WHISPERS[key], "\n")
 end
 
 function Messages:Text(key)
-  return custom()[key] or WHISPERS[key]
+  return custom()[key] or self:Default(key)
 end
 
 function Messages:IsCustom(key)
@@ -86,7 +100,7 @@ end
 function Messages:SetText(key, text)
   if not WHISPERS[key] then return end
   text = table.concat(ns.Templates.Lines(text), "\n")
-  custom()[key] = (text ~= "" and text ~= WHISPERS[key]) and text or nil
+  custom()[key] = (text ~= "" and text ~= self:Default(key)) and text or nil
 end
 
 local function silenced()
