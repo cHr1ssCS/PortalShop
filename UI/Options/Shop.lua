@@ -10,8 +10,6 @@ local Shop = {}
 Kit.Shop = Shop
 
 local COLUMN = Kit.COLUMN
-local CREDIT_LINK_WIDTH = 130
-local BUTTON_HEIGHT = 30
 
 local profile = Kit.Profile
 
@@ -37,22 +35,6 @@ end
 
 Kit.EXTRAS.markSelf = markPicker
 
-function Shop.Credit(col)
-  local parent = col.parent
-  local link = UI.EditBox(parent, CREDIT_LINK_WIDTH, UI.CREDIT_HEIGHT, 13, C.dim)
-  link:SetPoint("TOPLEFT", col.x + COLUMN - CREDIT_LINK_WIDTH, -col.y)
-  link:SetJustifyH("RIGHT")
-  link:SetText(UI.WEBSITE)
-  UI.ReadOnly(link, UI.WEBSITE)
-  link:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
-  link:SetScript("OnEditFocusLost", function(self) self:HighlightText(0, 0) end)
-  link:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
-  link:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-  UI.Tooltip(link, UI.WEBSITE, L["Click, then Ctrl+C to copy the link."])
-  local logo = UI.Credit(parent, function() link:SetFocus() end, string.format(L["Click to copy %s."], UI.WEBSITE))
-  logo:SetPoint("TOPLEFT", col.x, -col:Take(UI.CREDIT_HEIGHT))
-end
-
 function Shop.Fields(col)
   local third = math.floor((COLUMN - 16) / 3)
   local fields = {
@@ -68,29 +50,4 @@ function Shop.Fields(col)
     Kit.Field(col.parent, x, col.y + 18, third, spec[2], spec[3], spec[4])
   end
   col:Take(18 + Kit.FIELD_HEIGHT + 20)
-end
-
-local function guarded(parent, label, hint, color, action)
-  local half = (COLUMN - 8) / 2
-  local button = UI.Button(parent, label, half, BUTTON_HEIGHT, C.surface, color)
-  button:SetScript("OnClick", function()
-    if not IsShiftKeyDown() then
-      ns.Print(hint)
-      return
-    end
-    action()
-  end)
-  return button
-end
-
-function Shop.Danger(col)
-  local y = col:Take(BUTTON_HEIGHT + Kit.PAD)
-  local resetHint = L["Shift-click Reset earnings to clear all earnings."]
-  local reset = guarded(col.parent, L["Reset earnings"], resetHint, C.bad, Settings.ResetEarnings)
-  reset:SetPoint("TOPLEFT", col.x, -y)
-  UI.Tooltip(reset, L["Reset earnings"], L["Shift-click to clear all earnings."])
-  local unblockHint = L["Shift-click Clear block list to unblock everyone."]
-  local unblock = guarded(col.parent, L["Clear block list"], unblockHint, C.soft, Settings.ClearBlocked)
-  unblock:SetPoint("TOPLEFT", col.x + (COLUMN + 8) / 2, -y)
-  UI.Tooltip(unblock, L["Clear block list"], L["Shift-click to unblock everyone."])
 end

@@ -82,6 +82,7 @@ UI\Widgets.lua
 UI\Secure.lua
 UI\CastButton.lua
 UI\MainWindow.lua
+UI\Hub.lua
 UI\Settings.lua
 UI\Options\Kit.lua
 UI\Options\Shop.lua

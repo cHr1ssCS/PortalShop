@@ -10,7 +10,7 @@ local Whispers = {}
 Kit.Whispers = Whispers
 
 local LIST_WIDTH = 236
-local LIST_HEIGHT = 456
+local LIST_HEIGHT = ns.Hub.BODY_HEIGHT - Kit.TOP - 16
 local LIST_INSET = 6
 local ROW_WIDTH = LIST_WIDTH - LIST_INSET * 2 - 6
 local ROW_HEIGHT = 26
