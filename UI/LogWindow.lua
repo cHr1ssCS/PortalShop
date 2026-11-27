@@ -7,39 +7,25 @@ local C = UI.C
 local LogWindow = {}
 ns.LogWindow = LogWindow
 
-local WIDTH = 620
-local HEIGHT = 420
+local INSET = 14
 local SCROLL_STEP = 40
 
-local frame, box
+local box, empty
 local content = ""
 
 local function header()
   return string.format(L["PortalShop %s, %s, in %s"], ns.AddonVersion(), date("%Y-%m-%d"), ns.Portals:Where())
 end
 
-local function build()
-  frame = CreateFrame("Frame", "PortalShopLog", UIParent)
-  frame:SetSize(WIDTH, HEIGHT)
-  frame:SetPoint("CENTER")
-  frame:SetFrameStrata("DIALOG")
-  UI.Movable(frame)
-  UI.Window(frame)
-  local title = UI.Header(frame, L["Log"], function() frame:Hide() end)
-  local hint = UI.Label(frame, 13, C.dim)
-  hint:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 10, 1)
-  hint:SetText(L["All selected. Press Ctrl+C to copy."])
-
-  local well = CreateFrame("Frame", nil, frame)
-  well:SetPoint("TOPLEFT", 14, -46)
-  well:SetPoint("BOTTOMRIGHT", -14, 14)
-  UI.Round(well, 8):SetColor(C.surface)
-
+local function build(page)
+  local well = CreateFrame("Frame", "PortalShopLog", page)
+  well:SetPoint("TOPLEFT", INSET, -8)
+  well:SetPoint("BOTTOMRIGHT", -INSET, 8)
+  UI.Card(well, 8, C.field, C.line)
   local scroll = CreateFrame("ScrollFrame", nil, well)
   scroll:SetPoint("TOPLEFT", 12, -10)
   scroll:SetPoint("BOTTOMRIGHT", -12, 10)
   UI.Scroll(scroll, SCROLL_STEP)
-
   box = CreateFrame("EditBox", "PortalShopLogText", scroll)
   box:SetMultiLine(true)
   box:SetAutoFocus(false)
@@ -47,24 +33,33 @@ local function build()
   box:SetFontObject("ChatFontNormal")
   box:SetFont(UI.BODY_FONT, 13, "")
   UI.Color(box, C.soft)
-  box:SetWidth(WIDTH - 52)
+  box:SetWidth(ns.Hub.BODY_WIDTH - INSET * 2 - 24)
   scroll:SetScrollChild(box)
   UI.FollowCursor(box, scroll)
   UI.ReadOnly(box, function() return content end)
   box:SetScript("OnMouseUp", function(self) self:HighlightText() end)
-  box:SetScript("OnEscapePressed", function() frame:Hide() end)
-  frame:Hide()
+  box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  empty = UI.Label(well, 14, C.dim)
+  empty:SetPoint("TOPLEFT", 14, -14)
+  empty:SetText(L["Nothing logged yet."])
+  page:HookScript("OnHide", function() box:ClearFocus() end)
 end
 
-function LogWindow:Show()
-  if #ns.Log.Entries() == 0 then
-    ns.Print(L["Nothing logged yet."])
-    return
-  end
-  if not frame then build() end
-  content = ns.Log.Text(header())
+local function show()
+  local any = #ns.Log.Entries() > 0
+  content = any and ns.Log.Text(header()) or ""
   box:SetText(content)
-  frame:Show()
+  empty:SetShown(not any)
+  if not any then return end
   box:SetFocus()
   box:HighlightText()
+end
+
+ns.Hub:AddPage({
+  key = "log", name = L["Log"], subtitle = L["Every request PortalShop saw and what it did with it."],
+  note = L["All selected. Press Ctrl+C to copy."], build = build, show = show,
+})
+
+function LogWindow:Show()
+  ns.Hub:Show("log")
 end
