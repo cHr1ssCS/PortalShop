@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.2.0
+
+- Every whisper PortalShop sends can now be rewritten: Options > Whispers. Pick one to see when it goes out and what the customer gets with your price and city filled in. Write more than one line and a random one goes out each time.
+- Whispers that only confirm or thank can be turned off one by one, so a sale can be a single whisper. This replaces "Whisper thanks and when the portal opens". If you had that off, thanks and the portal open whisper start off.
+- The built-in whispers are shorter and plainer, and the most common ones come in two wordings.
+- New option: Keep inviting people who are in a group. Turn it off and someone already in a group gets one invite and a whisper to message you once they're free. Their whisper then brings the invite at once.
+- Options are on tabs now: Shop, Whispers and Ads. The window is shorter. The game options have the same tabs.
+- Fixed: invites still waiting for an answer now count toward a full party, so the group becomes a raid before the next one goes out.
+- Fixed: a long own ad line or whisper could be cut in the middle of a letter.
+
 ## 2.1.0
 
 - PortalShop is now in the game options too: Esc > Options > AddOns > PortalShop. Everything from the Options panel is there, and a change in one shows up in the other.
