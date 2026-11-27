@@ -12,12 +12,12 @@ local DayChart = {}
 Kit.DayChart = DayChart
 
 local HOUR = Stats.HOUR
-local DAY_W = 488
-local DAY_H = 150
+local DAY_W = Kit.DAY_W
+local DAY_H = Kit.DAY_H
 local DAY_LEFT = 44
 local DAY_RIGHT = DAY_W - 10
 local DAY_TOP = 10
-local DAY_BASE = 112
+local DAY_BASE = DAY_H - 38
 
 local pieces = {}
 

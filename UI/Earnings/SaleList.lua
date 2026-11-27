@@ -11,7 +11,7 @@ local Place = UI.Place
 local SaleList = {}
 Kit.SaleList = SaleList
 
-local SIDE_W = 300
+local SIDE_W = Kit.SIDE_W
 local SIDE_X = Kit.WIDTH - Kit.PAD - SIDE_W
 local LEGEND_ROW = 22
 local ROW_H = 38

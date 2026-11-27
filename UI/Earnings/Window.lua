@@ -12,16 +12,15 @@ ns.Earnings = Earnings
 
 local NAME = "PortalShopEarnings"
 local PAD = Kit.PAD
-local SUMMARY_Y = 54
-local SUMMARY_GAP = 180
-local STAT_GAP = 120
+local SUMMARY_Y = 4
+local SUMMARY_X = { 0, 180, 290, 420 }
+local STAT_GAP = 104
 local HOUR = Stats.HOUR
-local HERO_SIZE = 50
-local HERO_COIN = 24
-local HERO_Y = 46
+local HERO_SIZE = 44
+local HERO_COIN = 22
+local HERO_Y = 38
 local SHOP_OPEN_MIN = 60
 local PER_HOUR_MIN = 600
-local SCROLL_STEP = 40
 local RESET_WIDTH = 130
 
 local frame
@@ -106,7 +105,7 @@ end
 local function buildSummary()
   pieces.summary = {}
   for i = 1, 4 do
-    pieces.summary[i] = figure(frame, PAD + (i - 1) * SUMMARY_GAP, SUMMARY_Y, 14, 22)
+    pieces.summary[i] = figure(frame, PAD + SUMMARY_X[i], SUMMARY_Y, 13, 20)
   end
 end
 
@@ -172,41 +171,29 @@ local function buildDetail()
   UI.Paint(rule, C.edge)
   pieces.detail = detail
   pieces.date = UI.Title(detail, 17, C.text)
-  Place(pieces.date, detail, PAD, 22)
+  Place(pieces.date, detail, PAD, 14)
   pieces.live = chip(detail)
   pieces.live:SetPoint("LEFT", pieces.date, "RIGHT", 12, 0)
   pieces.hero = buildMoney(detail)
   pieces.delta = UI.Label(detail, 15, C.dim)
-  Place(pieces.delta, detail, PAD, 108)
+  Place(pieces.delta, detail, PAD, 88)
   pieces.stats = {}
-  for i = 1, 4 do pieces.stats[i] = figure(detail, PAD + (i - 1) * STAT_GAP, 134, 13, 19) end
+  for i = 1, 4 do pieces.stats[i] = figure(detail, PAD + (i - 1) * STAT_GAP, 110, 13, 19) end
   pieces.dayTitle = UI.Title(detail, 14, C.soft)
-  Place(pieces.dayTitle, detail, PAD, 192)
+  Place(pieces.dayTitle, detail, PAD, Kit.DAY_Y - 20)
   pieces.dayTitle:SetText(L["Through the day"])
-  pieces.note = UI.Wrapped(UI.Label(detail, 15, C.dim), 488)
+  pieces.note = UI.Wrapped(UI.Label(detail, 15, C.dim), Kit.DAY_W)
   Kit.DayChart.Build(detail, toggleSale)
   Kit.SaleList.Build(detail, toggleSale)
 end
 
-local function buildFooter()
-  pieces.allTime = UI.Label(frame, 14, C.dim)
-  pieces.allTime:SetPoint("BOTTOMLEFT", PAD, 13)
-  pieces.bestEver = UI.Label(frame, 14, C.dim)
-  pieces.bestEver:SetPoint("LEFT", pieces.allTime, "RIGHT", 30, 0)
-end
-
 local function build(page)
-  local scroll = CreateFrame("ScrollFrame", nil, page)
-  scroll:SetAllPoints()
-  UI.Scroll(scroll, SCROLL_STEP)
-  frame = CreateFrame("Frame", NAME, scroll)
-  frame:SetSize(Kit.WIDTH, Kit.HEIGHT)
-  scroll:SetScrollChild(frame)
+  frame = CreateFrame("Frame", NAME, page)
+  frame:SetAllPoints()
   buildHeader()
   buildSummary()
   Kit.MonthChart.Build(frame, pick)
   buildDetail()
-  buildFooter()
 end
 
 local function refreshHeader()
@@ -277,7 +264,7 @@ end
 
 local function noteFor(entry, sold, detailed)
   if not sold then
-    return entry.today and L["Nothing sold yet today."] or L["Shop closed. No portals sold that day."], 56
+    return entry.today and L["Nothing sold yet today."] or L["Shop closed. No portals sold that day."], 48
   end
   if not detailed then
     return L["This day only has its total. Each portal is kept from PortalShop 1.2 on."], Kit.DAY_Y - 14
@@ -347,16 +334,20 @@ local function showPage()
   Earnings:Refresh()
 end
 
-local function resetButton(holder)
+local function buildFooter(holder)
   local button = UI.ShiftButton(holder, L["Reset earnings"], RESET_WIDTH, C.bad,
     L["Shift-click Reset earnings to clear all earnings."], UI.Settings.ResetEarnings)
-  button:SetPoint("LEFT", 14, 0)
-  return 14 + RESET_WIDTH + 12
+  button:SetPoint("LEFT", PAD, 0)
+  UI.Tooltip(button, L["Reset earnings"], L["Shift-click to clear all earnings."])
+  pieces.allTime = UI.Label(holder, 13, C.dim)
+  pieces.allTime:SetPoint("LEFT", button, "RIGHT", 14, 0)
+  pieces.bestEver = UI.Label(holder, 13, C.dim)
+  pieces.bestEver:SetPoint("LEFT", pieces.allTime, "RIGHT", 24, 0)
 end
 
 ns.Hub:AddPage({
   key = "earnings", name = L["Earnings"], subtitle = L["What your portals brought in, day by day."],
-  note = L["Shift-click to clear all earnings."], build = build, show = showPage, footer = resetButton,
+  build = build, show = showPage, footer = buildFooter,
 })
 
 function Earnings:OnEnable()

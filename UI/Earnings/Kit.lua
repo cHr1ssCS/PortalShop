@@ -9,13 +9,16 @@ local Kit = {}
 UI.EarningsKit = Kit
 
 Kit.WIDTH = ns.Hub.BODY_WIDTH
-Kit.HEIGHT = 736
+Kit.HEIGHT = ns.Hub.BODY_HEIGHT
 Kit.PAD = 14
-Kit.CHART_Y = 112
-Kit.CHART_H = 196
-Kit.DETAIL_Y = Kit.CHART_Y + Kit.CHART_H + 10
-Kit.DETAIL_H = Kit.HEIGHT - Kit.DETAIL_Y - 40
-Kit.DAY_Y = 210
+Kit.CHART_Y = 50
+Kit.CHART_H = 156
+Kit.DETAIL_Y = Kit.CHART_Y + Kit.CHART_H + 6
+Kit.DETAIL_H = Kit.HEIGHT - Kit.DETAIL_Y
+Kit.DAY_Y = 176
+Kit.DAY_H = 128
+Kit.SIDE_W = 270
+Kit.DAY_W = Kit.WIDTH - Kit.PAD * 2 - Kit.SIDE_W - 24
 
 Kit.INK = {
   bar = { 0.48, 0.4, 0.16 },
