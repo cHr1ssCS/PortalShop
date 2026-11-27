@@ -202,6 +202,43 @@ function UI.Close(parent, onClick, size, glyphSize)
   return button
 end
 
+function UI.Card(frame, radius, fill, edge)
+  local card = {
+    edge = UI.Round(frame, radius, "BACKGROUND", -2, -1),
+    fill = UI.Round(frame, radius, "BACKGROUND", -1),
+  }
+  function card.SetColors(fillColor, edgeColor, edgeAlpha)
+    card.fill:SetColor(fillColor)
+    card.edge:SetColor(edgeColor, edgeAlpha)
+  end
+  card.SetColors(fill or C.card, edge or C.line)
+  return card
+end
+
+function UI.Glow(parent, width, height, layer)
+  local glow = parent:CreateTexture(nil, layer or "BACKGROUND", nil, 1)
+  glow:SetTexture(UI.GLOW)
+  glow:SetSize(width, height)
+  glow:SetBlendMode("ADD")
+  return glow
+end
+
+function UI.Toggle(parent, onClick)
+  local button = CreateFrame("Button", nil, parent)
+  button:SetSize(32, 18)
+  local track = UI.Round(button, 9, "ARTWORK")
+  local knob = UI.Dot(button, 12, "OVERLAY")
+  function button.Set(on)
+    knob:ClearAllPoints()
+    track:SetColor(on and C.accent or C.raised)
+    UI.Tint(knob, on and C.ground or C.dim)
+    knob:SetPoint(on and "RIGHT" or "LEFT", button, on and "RIGHT" or "LEFT", on and -3 or 3, 0)
+  end
+  button:SetScript("OnClick", onClick)
+  button.Set(false)
+  return button
+end
+
 function UI.Window(frame)
   UI.Round(frame, 12, "BACKGROUND", -8, -1):SetColor(C.edge)
   UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)
