@@ -18,18 +18,6 @@ local function header()
   return string.format(L["PortalShop %s, %s, in %s"], ns.AddonVersion(), date("%Y-%m-%d"), ns.Portals:Where())
 end
 
-local function followCursor(scroll)
-  box:SetScript("OnCursorChanged", function(_, _, y, _, height)
-    local top, view = scroll:GetVerticalScroll(), scroll:GetHeight()
-    y = -y
-    if y < top then
-      scroll:SetVerticalScroll(y)
-    elseif y + height > top + view then
-      scroll:SetVerticalScroll(y + height - view)
-    end
-  end)
-end
-
 local function build()
   frame = CreateFrame("Frame", "PortalShopLog", UIParent)
   frame:SetSize(WIDTH, HEIGHT)
@@ -61,7 +49,7 @@ local function build()
   UI.Color(box, C.soft)
   box:SetWidth(WIDTH - 52)
   scroll:SetScrollChild(box)
-  followCursor(scroll)
+  UI.FollowCursor(box, scroll)
   UI.ReadOnly(box, function() return content end)
   box:SetScript("OnMouseUp", function(self) self:HighlightText() end)
   box:SetScript("OnEscapePressed", function() frame:Hide() end)

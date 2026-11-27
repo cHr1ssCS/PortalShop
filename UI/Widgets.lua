@@ -274,6 +274,18 @@ function UI.Scroll(frame, step)
   end)
 end
 
+function UI.FollowCursor(box, scroll)
+  box:SetScript("OnCursorChanged", function(_, _, y, _, height)
+    local top, view = scroll:GetVerticalScroll(), scroll:GetHeight()
+    y = -y
+    if y < top then
+      scroll:SetVerticalScroll(y)
+    elseif y + height > top + view then
+      scroll:SetVerticalScroll(y + height - view)
+    end
+  end)
+end
+
 function UI.Pool(make)
   local items, used = {}, 0
   local pool = {}
