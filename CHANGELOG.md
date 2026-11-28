@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The zone around your city now counts as your city, so customers in Tirisfal Glades are no longer turned away while you're in Undercity. The same goes for Durotar and Orgrimmar, Elwynn Forest and Stormwind, and the others.
+
 ## 3.0.1
 
 - Customers in Undercity are no longer turned away as being in Tirisfal Glades. Someone you can see, or who stands inside your city, always counts as being in your city.
