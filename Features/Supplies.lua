@@ -35,6 +35,20 @@ local function fill(order, supply)
     if supply[kind] then order[kind] = math.min(ns.TRADE_SLOTS, supply[kind]) end
   end
   if supply.level then order.level = supply.level end
+  for kind, level in pairs(supply.levels or {}) do
+    order.levels = order.levels or {}
+    order.levels[kind] = level
+  end
+end
+
+function Supplies.Level(order, kind)
+  return order.levels and order.levels[kind] or order.level
+end
+
+function Supplies.Floor(order, kind, level)
+  if not Supplies.Level(order, kind) then return 0 end
+  local offer = ns.Stock.Offer(kind, level)
+  return offer and offer.level or 0
 end
 
 function Supplies:Add(name, source, class, supply)

@@ -246,7 +246,8 @@ end
 local function orderIcon(order)
   for _, kind in ipairs(ns.Conjured.KINDS) do
     if order[kind] then
-      local entry = ns.Stock.Best(kind, order.level) or ns.Stock.Wanted(kind, order.level)
+      local level = ns.Supplies.Level(order, kind)
+      local entry = ns.Stock.Best(kind, level) or ns.Stock.Wanted(kind, level)
       return entry and ns.Stock.Icon(entry)
     end
   end

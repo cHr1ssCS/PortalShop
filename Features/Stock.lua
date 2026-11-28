@@ -27,6 +27,10 @@ function Stock.Best(kind, level)
   return ns.Conjured.Best(kind, level, held)
 end
 
+function Stock.Offer(kind, level)
+  return ns.Conjured.Best(kind, level, function(entry) return known(entry) or held(entry) end)
+end
+
 function Stock.Wanted(kind, level)
   return ns.Conjured.Best(kind, level, known) or ns.Conjured.Best(kind, level)
 end

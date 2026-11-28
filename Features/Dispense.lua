@@ -34,17 +34,18 @@ local function stackFor(entry)
   return best
 end
 
-local function pick(kind, level)
+local function pick(kind, level, floor)
   local found
   local entry = ns.Conjured.Best(kind, level, function(candidate)
-    found = stackFor(candidate)
+    found = candidate.level >= floor and stackFor(candidate) or nil
     return found ~= nil
   end)
   return entry, found
 end
 
-local function levelOf(trade, order)
-  return math.min(trade.level or ns.Conjured.MAX_LEVEL, order.level or ns.Conjured.MAX_LEVEL)
+local function levelOf(trade, order, kind)
+  local cap = ns.Conjured.MAX_LEVEL
+  return math.min(trade.level or cap, ns.Supplies.Level(order, kind) or cap)
 end
 
 local function place(entry, stack, slot)
@@ -56,11 +57,12 @@ end
 
 local function putOne(trade, order)
   local given, free = readSlots()
-  local level, missing = levelOf(trade, order), nil
+  local missing
   for _, kind in ipairs(ns.Conjured.KINDS) do
     if given[kind] < ns.Conjured.Items(order[kind]) then
       if not free then return "full" end
-      local entry, stack = pick(kind, level)
+      local level = levelOf(trade, order, kind)
+      local entry, stack = pick(kind, level, ns.Supplies.Floor(order, kind, level))
       if entry then return place(entry, stack, free) end
       missing = missing or kind
     end
@@ -69,7 +71,7 @@ local function putOne(trade, order)
 end
 
 local function warnMissing(trade, order, kind)
-  local entry = ns.Stock.Wanted(kind, levelOf(trade, order))
+  local entry = ns.Stock.Wanted(kind, levelOf(trade, order, kind))
   if not entry or run.warned then return end
   run.warned = true
   local who = trade.level and string.format(L["%s (%d)"], trade.name, trade.level) or trade.name

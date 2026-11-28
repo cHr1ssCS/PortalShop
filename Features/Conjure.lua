@@ -14,16 +14,16 @@ local function groupLevel(key)
   return customer and customer.unit and ns.UnitLevel(customer.unit) or nil
 end
 
-function Conjure.LevelOf(order)
+function Conjure.LevelOf(order, kind)
   local cap = ns.Conjured.MAX_LEVEL
   local level = partnerLevel(order.key) or groupLevel(order.key) or cap
-  return math.min(level, order.level or cap)
+  return math.min(level, ns.Supplies.Level(order, kind) or cap)
 end
 
-local function usable(kind, level)
+local function usable(kind, level, floor)
   local total = 0
   for _, entry in ipairs(ns.Conjured.RANKS[kind]) do
-    if entry.level <= level then total = total + ns.Stock.Count(entry) end
+    if entry.level <= level and entry.level >= floor then total = total + ns.Stock.Count(entry) end
   end
   return total
 end
@@ -48,11 +48,12 @@ function Conjure.Needs()
   if not ns.Supplies:On() then return needs end
   for _, order in ipairs(ns.Supplies:All()) do
     if not order.demo then
-      local level = Conjure.LevelOf(order)
       for _, kind in ipairs(ns.Conjured.KINDS) do
-        local missing = ns.Conjured.Items(order[kind]) - usable(kind, level)
+        local level = Conjure.LevelOf(order, kind)
+        local floor = ns.Supplies.Floor(order, kind, level)
+        local missing = ns.Conjured.Items(order[kind]) - usable(kind, level, floor)
         local entry = missing > 0 and ns.Conjured.Best(kind, level, known)
-        if entry then add(needs, bySpell, entry, missing, order.name) end
+        if entry and entry.level >= floor then add(needs, bySpell, entry, missing, order.name) end
       end
     end
   end
