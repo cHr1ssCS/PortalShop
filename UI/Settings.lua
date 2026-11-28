@@ -223,6 +223,19 @@ Settings.MESSAGES = {
     { key = "noRunes", text = L["Out of runes"], hint = L["You have no Rune of Portals left."] },
     { key = "wrongCity", text = L["Wrong city"], hint = L["They joined from another zone and are removed."] },
   },
+  {
+    title = L["Food & water"],
+    {
+      key = "supplyQuote", text = L["Food and water price"],
+      hint = L["They asked only for food or water. Nobody is invited, they just trade you."],
+    },
+    {
+      key = "supplyAdded", text = L["Food and water added"],
+      hint = L["They asked for a portal and food or water. Both go into one trade."],
+    },
+    { key = "supplyOffer", text = L["Food and water offer"], hint = L["Someone asked in chat for food or water."] },
+    { key = "supplyThanks", text = L["Food and water thanks"], hint = L["They paid for their food or water."] },
+  },
 }
 
 Settings.ADS = {

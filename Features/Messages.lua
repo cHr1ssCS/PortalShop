@@ -44,11 +44,18 @@ local WHISPERS = {
   },
   noRunes = { L["Sorry, I'm out of runes right now."] },
   wrongCity = { L["You're in {zone} and I'm in {where}, so I can't port you from here. Please leave the group."] },
+  supplyQuote = {
+    L["Sure! {goods} is {supplyTotal}. Trade me and it goes right in."],
+    L["{goods} for {supplyTotal}, just trade me and I put it in."],
+  },
+  supplyAdded = { L["I add {goods} for {supplyTotal} too. It goes into the same trade."] },
+  supplyOffer = { L["Hi! Mage with water and food here, {supplyPrice} a stack. Trade me and I put it in."] },
+  supplyThanks = { L["Thanks! Enjoy your {goods}."] },
 }
 
 local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
-  short = true,
+  short = true, supplyAdded = true, supplyThanks = true,
 }
 
 local ADS_ONE = {
@@ -63,14 +70,39 @@ local ADS_MANY = {
   L["WTS Portals out of {where}: {cities}, {price} each. Whisper me the city and I invite you right away."],
 }
 
+local GOODS = {
+  water = { L["a stack of water"], L["%d stacks of water"] },
+  food = { L["a stack of food"], L["%d stacks of food"] },
+}
+
 local repliedAt = {}
 local outbox = {}
 local pumping = false
 
+local function goodsText(order)
+  local parts = {}
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    local stacks = order[kind]
+    if stacks and stacks > 0 then
+      parts[#parts + 1] = stacks == 1 and GOODS[kind][1] or string.format(GOODS[kind][2], stacks)
+    end
+  end
+  return table.concat(parts, L[" and "])
+end
+
+local function addSupply(out, customer)
+  local order = ns.Supplies:Find(customer.key) or customer
+  local each = ns.db.profile.supplyPrice
+  out.goods = goodsText(order)
+  out.supplyPrice = ns.Money.Text(each)
+  out.supplyTotal = ns.Money.Text(ns.Supplies:Stacks(order) * each)
+  return out
+end
+
 local function values(customer)
   local price = ns.db.profile.price
   local portal = ns.Portals:Get(customer.dest)
-  return {
+  return addSupply({
     price = ns.Money.Text(price),
     city = portal and portal.name or "",
     cities = ns.Portals:Cities(),
@@ -79,7 +111,7 @@ local function values(customer)
     zone = customer.zone or "",
     paid = ns.Money.Text(customer.paid),
     missing = ns.Money.Text(price - customer.paid),
-  }
+  }, customer)
 end
 
 local function custom()
@@ -122,6 +154,7 @@ function Messages:Preview(key)
     dest = first and first.key,
     paid = key == "short" and math.floor(price / 2) or price,
     zone = L["another zone"],
+    water = 2,
   }
   local lines = {}
   for i, line in ipairs(ns.Templates.Lines(self:Text(key))) do
