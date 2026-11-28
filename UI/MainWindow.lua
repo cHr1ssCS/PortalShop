@@ -341,6 +341,7 @@ local function showOrder(row, order, y)
 end
 
 local function runesText()
+  if not ns.Portals:Any() then return nil end
   local runes = ns.RuneCount()
   if runes <= 0 and ns.Portals:RunesFree() then return nil end
   local color = runes < ns.db.profile.runeWarn and C.bad or C.dim

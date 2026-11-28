@@ -77,6 +77,11 @@ local GOODS = {
 
 local AD_SUPPLIES = L["Water and food too, {supplyPrice} a stack."]
 
+local ADS_SUPPLIES_ONLY = {
+  L["WTS Mage water and food, {supplyPrice} a stack. Whisper me and trade, you get the best for your level."],
+  L["WTS Conjured water and food, {supplyPrice} per stack of 20. /w me your level and trade me."],
+}
+
 local repliedAt = {}
 local outbox = {}
 local pumping = false
@@ -221,9 +226,10 @@ function Messages:Ad(index)
   local profile = ns.db.profile
   local template = profile.adText
   if ns.Templates.IsBlank(template) then
-    local lines = ns.Portals:Count() == 1 and ADS_ONE or ADS_MANY
+    local count = ns.Portals:Count()
+    local lines = count == 0 and ADS_SUPPLIES_ONLY or count == 1 and ADS_ONE or ADS_MANY
     template = lines[index % #lines + 1]
-    if profile.supplies and profile.adSupplies then template = template .. " " .. AD_SUPPLIES end
+    if count > 0 and profile.supplies and profile.adSupplies then template = template .. " " .. AD_SUPPLIES end
   end
   local first = ns.Portals:First()
   return ns.Templates.ChatLine(template, {

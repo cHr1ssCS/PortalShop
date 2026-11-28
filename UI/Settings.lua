@@ -180,7 +180,9 @@ Settings.SUPPLIES = {
     hint = L["Whispers and chat asking for conjured food or water become orders. Nobody is invited for them."],
     set = function(on)
       profile().supplies = on
-      if not on then ns.Supplies:Clear() end
+      if on then return end
+      ns.Supplies:Clear()
+      if ns.Session:IsOpen() and not ns.Session:CanOpen() then ns.Session:SetOpen(false) end
     end,
   },
   {

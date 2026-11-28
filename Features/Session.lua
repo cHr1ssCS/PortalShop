@@ -39,9 +39,18 @@ function Session:OpenFor()
   return GetTime() - session.openedAt
 end
 
+function Session:CanOpen()
+  if ns.Portals:Any() then return true end
+  local conjures = #ns.Stock.Known() > 0
+  if conjures and ns.Supplies:On() then return true end
+  if conjures then return false, L["You know no portal spell yet. Turn on Food & water to sell water and food."] end
+  return false, L["You know no portal spell on this character."]
+end
+
 function Session:SetOpen(wanted)
-  if wanted and not ns.Portals:Any() then
-    ns.Notify(L["You know no portal spell on this character."], "bad")
+  local can, why = self:CanOpen()
+  if wanted and not can then
+    ns.Notify(why, "bad")
     return
   end
   trackOpen()

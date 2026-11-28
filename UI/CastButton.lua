@@ -178,6 +178,7 @@ local function idleLine()
   if not ns.Session:IsOpen() and not ns.Demo:Active() then
     return L["Shop is closed"], L["Open it to answer requests"]
   end
+  if not ns.Portals:Any() then return L["Food and water only"], L["You know no portal spell yet"] end
   return L["No portal due"], L["Lights up once someone pays"]
 end
 
