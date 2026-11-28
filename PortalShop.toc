@@ -92,6 +92,7 @@ UI\Options\Kit.lua
 UI\Options\Shop.lua
 UI\Options\Ads.lua
 UI\Options\Whispers.lua
+UI\Options\Supplies.lua
 UI\Options\Window.lua
 UI\BlizzardOptions.lua
 UI\Earnings\Kit.lua

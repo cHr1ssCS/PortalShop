@@ -275,6 +275,13 @@ function ns.AddonVersion()
   return ok and ns.Text(value) or "?"
 end
 
+function ns.AddonLoaded(name)
+  local loaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or IsAddOnLoaded
+  if not loaded then return false end
+  local ok, on = pcall(loaded, name)
+  return ok and not ns.IsSecret(on) and on == true
+end
+
 function ns.IsDevBuild()
   return string.find(ns.AddonVersion(), "@", 1, true) ~= nil
 end

@@ -49,6 +49,12 @@ ns.Hub:AddPage({
   note = SAVED, build = adsPage, show = Kit.RefreshAll,
 })
 
+ns.Hub:AddPage({
+  key = "supplies", name = L["Food & water"],
+  subtitle = L["Sell conjured food and water by the stack, right in the trade."],
+  note = SAVED, build = Kit.Supplies.Build, show = Kit.RefreshAll,
+})
+
 function Options:Toggle()
   ns.Hub:Toggle("shop")
 end

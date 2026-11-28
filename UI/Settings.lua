@@ -38,6 +38,13 @@ function Settings.SetPrice(text)
   return true
 end
 
+function Settings.SetSupplyPrice(text)
+  local copper = ns.Money.Parse(text)
+  if not copper or copper <= 0 then return false end
+  profile().supplyPrice = copper
+  return true
+end
+
 function Settings.SetKey(text)
   text = string.upper(string.gsub(text or "", "%s+", ""))
   profile().castKey = text == "NONE" and "" or text
@@ -164,6 +171,21 @@ Settings.MAGES = {
       profile().sync = on
       ns.Sync:Apply()
     end,
+  },
+}
+
+Settings.SUPPLIES = {
+  {
+    key = "supplies", text = L["Sell food and water"],
+    hint = L["Whispers and chat asking for conjured food or water become orders. Nobody is invited for them."],
+    set = function(on)
+      profile().supplies = on
+      if not on then ns.Supplies:Clear() end
+    end,
+  },
+  {
+    key = "supplyFill", text = L["Put orders into the trade"],
+    hint = L["The best rank for their level goes in when they trade you. You still click Accept."],
   },
 }
 
