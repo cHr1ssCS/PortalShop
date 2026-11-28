@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Customers in Undercity are no longer turned away as being in Tirisfal Glades. Someone you can see, or who stands inside your city, always counts as being in your city.
+
 ## 3.0.0
 
 - New look. The window is darker and calmer, the portal button shows the city icon of the portal you open next, and a row of your portals at the top shows how many wait for each. Click one to open that portal.
