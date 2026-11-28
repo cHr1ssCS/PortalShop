@@ -42,15 +42,16 @@ local MINUTE, HOUR = 60, 3600
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 320, 60 }
 
 local frame, strip, list, notice, emptyText, footer, header
-local rows, cells = {}, {}
+local rows, cells, conjureCells = {}, {}, {}
+local needs, needsKey = {}, ""
 local stripHeight = SEG_HEIGHT + SEG_INSET * 2
 
 local function paintCell(cell)
   cell.bg:SetColor(C.raised, cell.selected and 1 or cell.hover and 0.5 or 0)
 end
 
-local function buildCell(index)
-  local cell = CreateFrame("Button", "PortalShopPortal" .. index, frame, "SecureActionButtonTemplate")
+local function newCell(name, body)
+  local cell = CreateFrame("Button", name, frame, "SecureActionButtonTemplate")
   cell:SetHeight(SEG_HEIGHT)
   cell:RegisterForClicks("AnyUp", "AnyDown")
   cell.bg = UI.Round(cell, 6)
@@ -66,10 +67,20 @@ local function buildCell(index)
     cell.hover = false
     paintCell(cell)
   end)
-  UI.Tooltip(cell, function(self) return self.title or "" end, L["Opens this portal now, paid or not."])
-  cells[index] = cell
+  UI.Tooltip(cell, function(self) return self.title or "" end, body)
   paintCell(cell)
   return cell
+end
+
+local function buildCell(index)
+  cells[index] = newCell("PortalShopPortal" .. index, L["Opens this portal now, paid or not."])
+  return cells[index]
+end
+
+local function buildConjureCell(index)
+  conjureCells[index] = newCell("PortalShopConjure" .. index,
+    L["Click conjures it. New stacks go right into an open trade."])
+  return conjureCells[index]
 end
 
 local function layoutCell(cell, index, count)
@@ -83,9 +94,22 @@ local function layoutCell(cell, index, count)
     -(STRIP_TOP + SEG_INSET + line * (SEG_HEIGHT + SEG_GAP)))
 end
 
+local function conjureCellsFor(shown)
+  for i, need in ipairs(needs) do
+    local cell = conjureCells[i] or buildConjureCell(i)
+    cell.icon:SetTexture(ns.Stock.Icon(need.entry) or UI.UNKNOWN_ICON)
+    cell:SetAttribute("type", "spell")
+    cell:SetAttribute("spell", need.entry.spell)
+    cell:Show()
+    shown[#shown + 1] = cell
+  end
+  for i = #needs + 1, #conjureCells do conjureCells[i]:Hide() end
+  needsKey = ns.Conjure.Key(needs)
+end
+
 local function rebuildCells()
   local offered = ns.Portals:Offered()
-  local count = #offered
+  local shown = {}
   for i, portal in ipairs(offered) do
     local cell = cells[i] or buildCell(i)
     cell.key = portal.key
@@ -93,13 +117,37 @@ local function rebuildCells()
     cell.icon:SetTexture(ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON)
     cell:SetAttribute("type", "spell")
     cell:SetAttribute("spell", portal.spellName)
-    layoutCell(cell, i, count)
     cell:Show()
+    shown[#shown + 1] = cell
   end
-  for i = count + 1, #cells do cells[i]:Hide() end
+  for i = #offered + 1, #cells do cells[i]:Hide() end
+  conjureCellsFor(shown)
+  local count = #shown
+  for i, cell in ipairs(shown) do layoutCell(cell, i, count) end
   local lines = math.max(1, math.ceil(count / SEGS_PER_LINE))
   stripHeight = lines * SEG_HEIGHT + (lines - 1) * SEG_GAP + SEG_INSET * 2
   strip:SetHeight(stripHeight)
+end
+
+local function showCount(cell, count, color)
+  cell.count:SetText(count > 0 and count or "")
+  UI.Color(cell.count, color)
+  cell.icon:ClearAllPoints()
+  local shift = count > 0 and -((cell.count:GetStringWidth() or 8) + 6) / 2 or 0
+  cell.icon:SetPoint("CENTER", shift, 0)
+end
+
+local function refreshConjure()
+  needs = ns.Conjure.Needs()
+  if ns.Conjure.Key(needs) ~= needsKey then ns.Secure.Run("portals", rebuildCells) end
+  for i, cell in ipairs(conjureCells) do
+    local need = needs[i]
+    if need and cell:IsShown() then
+      local name = ns.Stock.Name(need.entry)
+      cell.title = string.format(L["%s for %s"], name, table.concat(need.names, ", "))
+      showCount(cell, math.ceil(need.missing / ns.Conjured.STACK), C.gold)
+    end
+  end
 end
 
 local function refreshStrip()
@@ -107,12 +155,7 @@ local function refreshStrip()
   local due = Customers:Next()
   for _, cell in ipairs(cells) do
     if cell:IsShown() then
-      local count = waiting[cell.key] or 0
-      cell.count:SetText(count > 0 and count or "")
-      UI.Color(cell.count, paid[cell.key] and C.gold or C.soft)
-      cell.icon:ClearAllPoints()
-      local shift = count > 0 and -((cell.count:GetStringWidth() or 8) + 6) / 2 or 0
-      cell.icon:SetPoint("CENTER", shift, 0)
+      showCount(cell, waiting[cell.key] or 0, paid[cell.key] and C.gold or C.soft)
       cell.selected = due ~= nil and due.key == cell.key
       paintCell(cell)
     end
@@ -420,6 +463,7 @@ function MainWindow:Refresh()
   refreshHeader()
   ns.CastButton:Refresh()
   refreshFooter()
+  refreshConjure()
   refreshStrip()
   local top = STRIP_TOP + stripHeight + CARD_GAP
   local y = refreshRows(refreshNotice(CARD_HEAD)) + CARD_BOTTOM

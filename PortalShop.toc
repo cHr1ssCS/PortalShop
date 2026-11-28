@@ -78,6 +78,7 @@ Features\Sync.lua
 Features\Chat.lua
 Features\Trade.lua
 Features\Dispense.lua
+Features\Conjure.lua
 Features\Ads.lua
 Features\Demo.lua
 

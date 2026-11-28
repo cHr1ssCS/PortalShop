@@ -73,10 +73,8 @@ local function warnMissing(trade, order, kind)
   if not entry or run.warned then return end
   run.warned = true
   local who = trade.level and string.format(L["%s (%d)"], trade.name, trade.level) or trade.name
-  local spell, name = ns.SpellName(entry.spell), ns.Stock.Name(entry)
-  local text = spell and string.format(L["%s needs %s (%s rank %d). Conjure it and it goes in."], who, name, spell,
-    entry.rank) or string.format(L["%s needs %s. Conjure it and it goes in."], who, name)
-  ns.Notify(text, "warn", NOTICE_SECONDS)
+  local text = L["%s needs %s. Click it at the top of the window to conjure it."]
+  ns.Notify(string.format(text, who, ns.Stock.Name(entry)), "warn", NOTICE_SECONDS)
   ns.PlayAlert()
 end
 
