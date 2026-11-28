@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.1
 
 - Customers in Undercity are no longer turned away as being in Tirisfal Glades. Someone you can see, or who stands inside your city, always counts as being in your city.
 
