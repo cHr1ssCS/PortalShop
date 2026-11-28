@@ -189,8 +189,10 @@ local function complete(customer, kick)
   Customers:Drop(customer)
 end
 
-local function sameCity(unit, mine, theirs)
-  return mine == theirs or ns.CanSee(unit) or ns.OnMap(mine, unit)
+local function sameCity(unit, mine, theirs, zone)
+  if mine == theirs or ns.CanSee(unit) then return true end
+  local here = ns.PortalByKey(ns.Portals:Here())
+  return here ~= nil and here.around ~= nil and here.around == zone
 end
 
 local function wrongCity(customer)
@@ -199,7 +201,7 @@ local function wrongCity(customer)
   local theirs, name = ns.CityOf(customer.unit)
   if not mine or not theirs then return false end
   customer.zoneChecked = true
-  if sameCity(customer.unit, mine, theirs) then return false end
+  if sameCity(customer.unit, mine, theirs, name) then return false end
   customer.zone = name or L["another zone"]
   reply(customer, "wrongCity", 60)
   if ns.db.profile.autoKick then queueKick(customer) end
