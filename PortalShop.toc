@@ -77,6 +77,7 @@ Features\Group.lua
 Features\Sync.lua
 Features\Chat.lua
 Features\Trade.lua
+Features\Dispense.lua
 Features\Ads.lua
 Features\Demo.lua
 

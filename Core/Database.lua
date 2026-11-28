@@ -13,6 +13,7 @@ local DEFAULTS = {
     price = 4000,
     supplies = false,
     supplyPrice = 3000,
+    supplyFill = true,
     autoInvite = true,
     readChannels = true,
     inviteChat = true,
