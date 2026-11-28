@@ -59,6 +59,7 @@ Core\Database.lua
 Core\State.lua
 
 Domain\Portals.lua
+Domain\Conjured.lua
 Domain\Money.lua
 Domain\Templates.lua
 Domain\Parser.lua
