@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.2.0
 
 - Portals that cost no rune, with legacy points or a talent, are noticed after the first one. Then there are no rune warnings, no "out of runes" whisper and no rune count in the window. Shop > Runes has a switch for it too.
 - New option, Shop > Group: Pick up people from other cities. For teleport scrolls or summons. Nobody is removed for joining from another zone, the window tells you where they are, and routes that start in another city are taken.
