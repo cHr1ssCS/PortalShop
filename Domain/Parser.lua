@@ -26,6 +26,18 @@ local NEGATE = set({ "not", "dont", "except", "without" })
 local BRIDGE = set({ "to", "2", "want", "need", "going", "the", "for" })
 local CORRECT = set({ "instead", "actually", "sorry", "nvm", "rather", "change", "changed", "wait", "meant" })
 local NO_GUESS = set({ "under", "storm", "silver", "thunder" })
+local WATER = set({ "water", "waters", "watter", "wather", "watr", "wtr", "drink", "drinks" })
+local FOOD = set({ "food", "foods", "bread", "breads", "muffin", "muffins", "cinnamon", "sourdough", "pumpernickel" })
+local NOT_SUPPLY = set({ "breathing", "breath", "walking", "walk", "elemental", "elementals", "ele", "elixir", "potion",
+  "pot", "totem", "shield", "flask", "essence", "globe" })
+local THANKS = set({ "ty", "thx", "thanks", "thank" })
+local LFG = set({ "tank", "heal", "heals", "healer", "healers", "dps", "lfm", "lfg", "group", "grp", "raid", "guild" })
+local LEVEL_WORD = set({ "lvl", "lv", "level", "l" })
+local TOP = set({ "top", "best", "highest", "max" })
+local STACK_WORD = set({ "stack", "stacks", "stax" })
+local RANK_LEVEL = { [15] = true, [25] = true, [35] = true, [45] = true, [55] = true }
+local SUPPLY_WORDS = 10
+local SHORT_SUPPLY = 5
 local JOINED = {
   { " thunder bluff ", " thunderbluff " },
   { " thunder to bluff ", " thunderbluff " },
@@ -94,9 +106,81 @@ local function tokens(message)
   return words, text
 end
 
+local function kindOf(word)
+  if WATER[word] then return "water" end
+  if FOOD[word] then return "food" end
+  return nil
+end
+
+local function stacksOf(count)
+  if count <= ns.TRADE_SLOTS then return count end
+  return math.min(ns.TRADE_SLOTS, math.ceil(count / ns.Conjured.STACK))
+end
+
+local function levelWord(word, after)
+  local level = tonumber(string.match(word, "^(%d+)lv?l?$") or string.match(word, "^lv?l?(%d+)$"))
+  if level then return level, 0 end
+  if LEVEL_WORD[word] and tonumber(after) then return tonumber(after), 1 end
+  if TOP[word] then return ns.Conjured.MAX_LEVEL, 0 end
+  return nil
+end
+
+local function classify(words, i)
+  local word, after = words[i], words[i + 1]
+  local kind = kindOf(word)
+  if kind then return "kind", kind, 0 end
+  local level, skip = levelWord(word, after)
+  if level then return "level", level, skip end
+  local count = tonumber(string.match(word, "^x(%d+)$") or string.match(word, "^(%d+)x$")
+    or string.match(word, "^(%d+)stacks?$"))
+  if count then return "amount", math.min(count, ns.TRADE_SLOTS), 0 end
+  count = tonumber(word)
+  if count and RANK_LEVEL[count] and kindOf(after) then return "level", count, 0 end
+  if count and STACK_WORD[after] then return "amount", math.min(count, ns.TRADE_SLOTS), 1 end
+  if count then return "amount", stacksOf(count), 0 end
+  if STACK_WORD[word] then return "amount", 1, 0 end
+  return nil
+end
+
+local function wanted(words, supply, counted)
+  local thanks, buying = false, counted
+  for _, word in ipairs(words) do
+    if NOT_SUPPLY[word] then return false end
+    if THANKS[word] then thanks = true end
+    if BUY_STRONG[word] or BUY_WEAK[word] then buying = true end
+    if LFG[word] then supply.lfg = true end
+  end
+  return not thanks or buying
+end
+
+local function readSupply(words)
+  local supply, pending, lastKind, counted = {}, nil, nil, false
+  local i = 1
+  while i <= #words do
+    local what, value, skip = classify(words, i)
+    if what == "kind" then
+      supply[value] = pending or supply[value] or 1
+      supply.found, pending, lastKind = true, nil, i
+    elseif what == "level" then
+      supply.level = value
+    elseif what == "amount" then
+      counted = true
+      if lastKind == i - 1 and not kindOf(words[i + 1 + skip]) then
+        supply[kindOf(words[lastKind])] = value
+      else
+        pending = value
+      end
+    end
+    i = i + 1 + (skip or 0)
+  end
+  if not supply.found or not wanted(words, supply, counted) then return nil end
+  supply.found = nil
+  return supply
+end
+
 function Parser.Parse(message)
   local words, text = tokens(message)
-  local result = { words = #words, dests = 0, list = {} }
+  local result = { words = #words, dests = 0, list = {}, supply = readSupply(words) }
   local seen, cities = {}, {}
   for i, word in ipairs(words) do
     if PORTAL[word] then result.portal = true end
@@ -159,6 +243,14 @@ function Parser.IsChannelRequest(parsed)
   if parsed.sellSoft or parsed.dests > 1 then return false end
   if parsed.buyWeak then return true end
   return parsed.dest ~= nil and parsed.words <= 4
+end
+
+function Parser.IsSupplyChannelRequest(parsed)
+  local supply = parsed.supply
+  if not supply or supply.lfg or parsed.sellHard or parsed.words > SUPPLY_WORDS then return false end
+  if parsed.buyStrong then return true end
+  if parsed.sellSoft then return false end
+  return parsed.buyWeak == true and (parsed.mage == true or parsed.words <= SHORT_SUPPLY)
 end
 
 function Parser.IsWhisperRequest(parsed, known, advertised, offered)
