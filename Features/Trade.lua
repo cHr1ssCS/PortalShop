@@ -9,6 +9,8 @@ local Customers = ns.Customers
 local KEEP_AFTER_CLOSE = 2
 local MONEY_SETTLE = 0.5
 
+local COUNT = { water = L["%d water"], food = L["%d food"] }
+
 local current
 
 local function settlePayment(customer, wasPaid)
@@ -41,18 +43,52 @@ local function credit(name, amount)
   if not wasPaid and customer.dest and paid then ns.Group:Thank(customer) end
 end
 
+local function readGoods()
+  local goods = { water = 0, food = 0, items = {} }
+  for slot = 1, ns.TRADE_SLOTS do
+    local item, count = ns.TradeItem(slot)
+    local kind = ns.Conjured.KindOf(item)
+    if kind then
+      goods[kind] = goods[kind] + count
+      goods.items[kind] = item
+    end
+  end
+  return goods
+end
+
 function Trade:Read()
   if not current or current.closed then return end
   local offered, given = ns.TradeMoney()
   current.offered = offered or current.offered
   current.given = given or current.given
+  if not current.frozen then current.goods = readGoods() end
   ns.Changed()
+end
+
+function Trade:TRADE_ACCEPT_UPDATE(_, mine)
+  if not current or current.closed then return end
+  current.frozen = false
+  self:Read()
+  current.frozen = ns.Number(mine) == 1
+end
+
+function Trade:Current()
+  if not current or current.closed then return nil end
+  return current
+end
+
+function Trade.Items(goods)
+  return goods and (goods.water + goods.food) or 0
+end
+
+function Trade.Value(goods)
+  return ns.Conjured.Value(Trade.Items(goods), ns.db.profile.supplyPrice)
 end
 
 function Trade:TRADE_SHOW()
   local name = ns.UnitFullName("NPC")
   if not name and TradeFrameRecipientNameText then name = ns.Text(TradeFrameRecipientNameText:GetText()) end
-  current = { name = name, offered = 0, given = 0, before = GetMoney() }
+  current = { name = name, offered = 0, given = 0, before = GetMoney(), level = ns.UnitLevel("NPC") }
   self:Read()
   ns.Changed()
 end
@@ -91,12 +127,31 @@ function Trade:UI_INFO_MESSAGE(_, ...)
   end, MONEY_SETTLE)
 end
 
+local function goodsLine(trade, customer)
+  local parts = {}
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if trade.goods[kind] > 0 then parts[#parts + 1] = string.format(COUNT[kind], trade.goods[kind]) end
+  end
+  local portal = customer and ns.Portals:Get(customer.dest)
+  if portal then parts[#parts + 1] = portal.name end
+  local who = trade.level and string.format(L["%s (%d)"], trade.name, trade.level) or trade.name
+  return string.format(L["%s gets %s and offers %s"], who, table.concat(parts, " + "), ns.Money.Text(trade.offered))
+end
+
+local function owedFor(trade, customer)
+  local value = Trade.Value(trade.goods)
+  if customer then return ns.db.profile.price - customer.paid + value end
+  if value > 0 then return value end
+  return ns.db.profile.price
+end
+
 function Trade:Line()
   local trade = current
   if not trade or trade.closed or not trade.name then return nil end
   local customer = Customers:Find(ns.Key(trade.name))
-  local owed = ns.db.profile.price - (customer and customer.paid or 0)
+  local owed = owedFor(trade, customer)
   local offer = string.format(L["%s offers %s"], trade.name, ns.Money.Text(trade.offered))
+  if Trade.Items(trade.goods) > 0 then offer = goodsLine(trade, customer) end
   if trade.offered >= owed then return string.format(L["%s - enough, accept."], offer), "good" end
   return string.format(L["%s - %s short."], offer, ns.Money.Text(owed - trade.offered)), "bad"
 end
@@ -104,7 +159,8 @@ end
 function Trade:OnEnable()
   self:RegisterEvent("TRADE_SHOW")
   self:RegisterEvent("TRADE_MONEY_CHANGED", "Read")
-  self:RegisterEvent("TRADE_ACCEPT_UPDATE", "Read")
+  self:RegisterEvent("TRADE_ACCEPT_UPDATE")
+  self:RegisterEvent("TRADE_PLAYER_ITEM_CHANGED", "Read")
   self:RegisterEvent("TRADE_TARGET_ITEM_CHANGED", "Read")
   self:RegisterEvent("TRADE_CLOSED", "Close")
   self:RegisterEvent("TRADE_REQUEST_CANCEL", "Close")
