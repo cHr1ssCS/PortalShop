@@ -74,6 +74,26 @@ function Supplies:Deliver(order, given)
   if self:Stacks(order) == 0 then self:Drop(order) end
 end
 
+local function delivered(order, goods)
+  local got = { key = order.key, name = order.name, paid = 0 }
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    local stacks = math.ceil((goods[kind] or 0) / ns.Conjured.STACK)
+    got[kind] = stacks > 0 and stacks or nil
+  end
+  return got
+end
+
+function Supplies:Sold(name, goods, gold, value, withPortal)
+  if gold > 0 then ns.Session:RecordSupply(gold, value, goods) end
+  local order = byKey[ns.Key(name)]
+  if order then
+    self:Deliver(order, goods)
+    if not withPortal and gold >= value then ns.Messages:Reply(delivered(order, goods), "supplyThanks", 30) end
+  end
+  if not withPortal and gold >= value and ns.db.profile.paidSound then ns.PlayCoins() end
+  ns.Changed()
+end
+
 function Supplies:Touch(order)
   order.since = GetTime()
 end

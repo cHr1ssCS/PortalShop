@@ -91,7 +91,8 @@ local function goodsText(order)
 end
 
 local function addSupply(out, customer)
-  local order = ns.Supplies:Find(customer.key) or customer
+  local own = customer.water or customer.food
+  local order = (not own and ns.Supplies:Find(customer.key)) or customer
   local each = ns.db.profile.supplyPrice
   out.goods = goodsText(order)
   out.supplyPrice = ns.Money.Text(each)

@@ -114,16 +114,29 @@ local function saysTradeComplete(...)
   return false
 end
 
+local function settle(trade, amount)
+  local goods = trade.goods
+  if trade.name and ns.Supplies:On() and Trade.Items(goods) > 0 then
+    local value = Trade.Value(goods)
+    local customer = Customers:Find(ns.Key(trade.name))
+    local forGoods = customer and math.max(0, math.min(amount, value)) or math.max(0, amount)
+    ns.Supplies:Sold(trade.name, goods, forGoods, value, customer ~= nil)
+    amount = amount - forGoods
+    if customer and amount <= 0 and not Customers:HasPaid(customer) then ns.Messages:Reply(customer, "short", 5) end
+  end
+  credit(trade.name, amount)
+end
+
 function Trade:UI_INFO_MESSAGE(_, ...)
   local trade = current
   if not trade or trade.done or not saysTradeComplete(...) then return end
   trade.done = true
   if trade.offered > 0 then
-    credit(trade.name, trade.offered)
+    settle(trade, trade.offered)
     return
   end
   self:ScheduleTimer(function()
-    credit(trade.name, GetMoney() - trade.before + trade.given)
+    settle(trade, GetMoney() - trade.before + trade.given)
   end, MONEY_SETTLE)
 end
 

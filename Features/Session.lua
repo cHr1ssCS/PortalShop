@@ -78,6 +78,19 @@ function Session:RecordSale(customer)
   if customer.dest then stats.cities[customer.dest] = (stats.cities[customer.dest] or 0) + 1 end
 end
 
+function Session:RecordSupply(gold, value, goods)
+  local stats, day = ns.db.global.stats, ns.Database.Today(true)
+  local tip = math.max(0, gold - value)
+  stats.tips = stats.tips + tip
+  day.tips = (day.tips or 0) + tip
+  day.sales = day.sales or {}
+  day.sales[#day.sales + 1] = {
+    at = time(), kind = "supply", gold = gold, tip = tip, water = goods.water, food = goods.food,
+    item = goods.items.water or goods.items.food,
+  }
+  self:Earn(gold)
+end
+
 function Session:PerHour()
   local seconds = session.seconds + (session.openedAt and (GetTime() - session.openedAt) or 0)
   if seconds < RATE_AFTER then return nil end
