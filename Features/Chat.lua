@@ -123,24 +123,35 @@ local function followUp(customer, outcome, before)
   if customer.dest and customer.dest ~= before then confirm(customer, before) end
 end
 
-function Chat:CHAT_MSG_WHISPER(_, message, sender, ...)
-  if not ns.Session:IsOpen() or not ns.Portals:Any() then return end
-  local key
-  message, sender, key = readable(message, sender)
-  if not message then return end
-  local parsed = Parser.Parse(message)
-  local customer = Customers:Find(key)
-  if not customer and isMage((select(GUID_ARG, ...))) then
-    log("whisper", sender, message, L["ignored: sender is a mage"])
+local function supplyOnly(parsed)
+  return parsed.supply ~= nil and not parsed.portal and not parsed.invite and parsed.dest == nil
+end
+
+local function addOrder(sender, parsed, guid, template)
+  if not ns.Supplies:On() then return nil end
+  local order = ns.Supplies:Add(sender, "whisper", ns.ClassOf(guid), parsed.supply)
+  if order then reply(order, template, 10) end
+  return order
+end
+
+local function supplyWhisper(customer, parsed, sender, message, guid)
+  if not ns.Supplies:On() then
+    log("whisper", sender, message, L["ignored: food and water are off"])
     return
   end
+  local order = addOrder(sender, parsed, guid, customer and "supplyAdded" or "supplyQuote")
+  log("whisper", sender, message, order and L["food and water order"] or L["ignored: too many food and water orders"])
+  ns.Changed()
+end
+
+local function portalWhisper(customer, parsed, sender, message, guid)
   local wanted = offeredCities(parsed)
   if not wantsPortal(parsed, customer, wanted) then
     log("whisper", sender, message, L["ignored: no request"])
     return
   end
   local fresh = customer == nil
-  customer = customer or Customers:Add(sender, "whisper", ns.ClassOf((select(GUID_ARG, ...))))
+  customer = customer or Customers:Add(sender, "whisper", ns.ClassOf(guid))
   local before = customer.dest
   local outcome
   if parsed.origin and parsed.origin ~= ns.Portals:Here() then
@@ -156,7 +167,29 @@ function Chat:CHAT_MSG_WHISPER(_, message, sender, ...)
   else
     followUp(customer, outcome, before)
   end
+  if parsed.supply then addOrder(sender, parsed, guid, outcome == "refused" and "supplyQuote" or "supplyAdded") end
   ns.Changed()
+end
+
+function Chat:CHAT_MSG_WHISPER(_, message, sender, ...)
+  if not ns.Session:IsOpen() then return end
+  local key
+  message, sender, key = readable(message, sender)
+  if not message then return end
+  local parsed = Parser.Parse(message)
+  local portals = ns.Portals:Any()
+  if not portals and not parsed.supply then return end
+  local customer = Customers:Find(key)
+  local guid = select(GUID_ARG, ...)
+  if not customer and isMage(guid) then
+    log("whisper", sender, message, L["ignored: sender is a mage"])
+    return
+  end
+  if parsed.supply and (supplyOnly(parsed) or not portals) then
+    supplyWhisper(customer, parsed, sender, message, guid)
+  else
+    portalWhisper(customer, parsed, sender, message, guid)
+  end
 end
 
 local function onCustomerChat(customer, message, sender, where)
