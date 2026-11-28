@@ -5,8 +5,8 @@ ns.Supplies = Supplies
 
 local MAX_ORDERS = 10
 local TICK_EVERY = 5
-local EXPIRY = { whisper = 300, channel = 180 }
-local DEFAULT_EXPIRY = 300
+local EXPIRY = { whisper = 600, channel = 180 }
+local DEFAULT_EXPIRY = 600
 
 local orders, byKey = {}, {}
 
@@ -120,15 +120,21 @@ function Supplies:Touch(order)
   order.since = GetTime()
 end
 
-local function expired(order, on, now)
+local function expired(order, on, now, trading)
   if order.demo then return false end
-  return not on or now - order.since > (EXPIRY[order.source] or DEFAULT_EXPIRY)
+  if not on then return true end
+  return order.key ~= trading and now - order.since > (EXPIRY[order.source] or DEFAULT_EXPIRY)
+end
+
+local function tradingKey()
+  local trade = ns.Trade:Current()
+  return trade and trade.name and ns.Key(trade.name) or nil
 end
 
 function Supplies:Tick()
-  local on, now = self:On(), GetTime()
+  local on, now, trading = self:On(), GetTime(), tradingKey()
   for i = #orders, 1, -1 do
-    if expired(orders[i], on, now) then
+    if expired(orders[i], on, now, trading) then
       self:Drop(orders[i])
       ns.Changed()
     end
