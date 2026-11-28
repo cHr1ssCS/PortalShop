@@ -75,6 +75,8 @@ local GOODS = {
   food = { L["a stack of food"], L["%d stacks of food"] },
 }
 
+local AD_SUPPLIES = L["Water and food too, {supplyPrice} a stack."]
+
 local repliedAt = {}
 local outbox = {}
 local pumping = false
@@ -210,16 +212,19 @@ function Messages:Reply(customer, template, window)
 end
 
 function Messages:Ad(index)
-  local template = ns.db.profile.adText
+  local profile = ns.db.profile
+  local template = profile.adText
   if ns.Templates.IsBlank(template) then
     local lines = ns.Portals:Count() == 1 and ADS_ONE or ADS_MANY
     template = lines[index % #lines + 1]
+    if profile.supplies and profile.adSupplies then template = template .. " " .. AD_SUPPLIES end
   end
   local first = ns.Portals:First()
   return ns.Templates.ChatLine(template, {
-    price = ns.Money.Text(ns.db.profile.price),
+    price = ns.Money.Text(profile.price),
     city = first and first.name or "",
     cities = ns.Portals:Cities(),
     where = ns.Portals:Where(),
+    supplyPrice = ns.Money.Text(profile.supplyPrice),
   })
 end

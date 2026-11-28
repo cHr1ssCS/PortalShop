@@ -187,6 +187,7 @@ Settings.SUPPLIES = {
     key = "supplyFill", text = L["Put orders into the trade"],
     hint = L["The best rank for their level goes in when they trade you. You still click Accept."],
   },
+  { key = "adSupplies", text = L["Mention food and water in your ads"] },
 }
 
 Settings.MESSAGES = {
