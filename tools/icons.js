@@ -16,6 +16,15 @@ function arc(cx, cy, r, from, to, steps = 48) {
   return points;
 }
 
+function droplet() {
+  const cx = 12;
+  const cy = 14.6;
+  const r = 5.8;
+  const tip = [12, 3.4];
+  const side = 90 - Math.asin(r / (cy - tip[1])) * 180 / Math.PI;
+  return [[tip, ...arc(cx, cy, r, -90 + side, 270 - side), tip]];
+}
+
 function gear() {
   const points = [];
   const outer = 9.4;
@@ -37,7 +46,7 @@ const ICONS = [
   [[[4, 10], [4, 14], [7, 14], [14, 19], [14, 5], [7, 10], [4, 10]], arc(15.354, 12, 4, -48.6, 48.6, 16)],
   [[[5, 6], [19, 6]], [[5, 12], [19, 12]], [[5, 18], [14, 18]]],
   [arc(12, 12, 8, 0, 360), [[6.5, 17.5], [17.5, 6.5]]],
-  [],
+  droplet(),
 ];
 
 function segmentDistance(px, py, ax, ay, bx, by) {
