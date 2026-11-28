@@ -1,6 +1,7 @@
 local _, ns = ...
 
 local CITY_MAP_TYPE = 3
+local LAST_BAG = 4
 local CHAT_PREFIX = "|cff73b8ffPortalShop|r "
 local COIN_SOUND = ns.MEDIA .. "media\\coin.ogg"
 local ALERT_SOUND = 3081
@@ -114,6 +115,79 @@ end
 
 function ns.RuneCount()
   return ns.ItemCount(ns.RUNE_ITEM)
+end
+
+local function flag(value)
+  return not ns.IsSecret(value) and value == true
+end
+
+local function bagItem(bag, slot)
+  local ok, info = pcall(C_Container.GetContainerItemInfo, bag, slot)
+  if not ok or type(info) ~= "table" then return nil end
+  return ns.Number(info.itemID), ns.Number(info.stackCount), flag(info.isLocked)
+end
+
+local function bagSize(bag)
+  local ok, size = pcall(C_Container.GetContainerNumSlots, bag)
+  return ok and ns.Number(size) or 0
+end
+
+function ns.BagStacks(item)
+  local list = {}
+  if not C_Container or not item then return list end
+  for bag = 0, LAST_BAG do
+    for slot = 1, bagSize(bag) do
+      local id, count, locked = bagItem(bag, slot)
+      if id == item and count then list[#list + 1] = { bag = bag, slot = slot, count = count, locked = locked } end
+    end
+  end
+  return list
+end
+
+local function linkedItem(index)
+  if not GetTradePlayerItemLink then return nil end
+  local ok, link = pcall(GetTradePlayerItemLink, index)
+  link = ok and ns.Text(link)
+  return link and tonumber(string.match(link, "item:(%d+)")) or nil
+end
+
+function ns.TradeItem(index)
+  if not GetTradePlayerItemInfo then return nil end
+  local ok, _, _, count, _, _, _, _, item = pcall(GetTradePlayerItemInfo, index)
+  if not ok then return nil end
+  count = ns.Number(count)
+  if not count or count <= 0 then return nil end
+  return ns.Number(item) or linkedItem(index), count
+end
+
+function ns.CursorEmpty()
+  if not GetCursorInfo then return false end
+  local ok, kind = pcall(GetCursorInfo)
+  return ok and not ns.IsSecret(kind) and kind == nil
+end
+
+local function holding(item)
+  local ok, kind, id = pcall(GetCursorInfo)
+  return ok and not ns.IsSecret(kind) and kind == "item" and ns.Number(id) == item
+end
+
+function ns.PutInTrade(bag, slot, tradeSlot, item)
+  if not C_Container or not ClickTradeButton or not ns.CursorEmpty() then return false end
+  if not pcall(C_Container.PickupContainerItem, bag, slot) or not holding(item) then
+    pcall(ClearCursor)
+    return false
+  end
+  pcall(ClickTradeButton, tradeSlot)
+  if ns.CursorEmpty() then return true end
+  pcall(ClearCursor)
+  return false
+end
+
+function ns.UnitLevel(unit)
+  if not UnitLevel then return nil end
+  local ok, level = pcall(UnitLevel, unit)
+  level = ok and ns.Number(level) or nil
+  return level and level > 0 and level or nil
 end
 
 function ns.Zone()
