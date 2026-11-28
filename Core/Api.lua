@@ -105,11 +105,15 @@ function ns.IsNearby(guid)
   return ok and ns.Text(unit) ~= nil
 end
 
-function ns.RuneCount()
+function ns.ItemCount(item)
   local count = (C_Item and C_Item.GetItemCount) or GetItemCount
-  if not count then return 0 end
-  local ok, amount = pcall(count, ns.RUNE_ITEM)
+  if not count or not item then return 0 end
+  local ok, amount = pcall(count, item)
   return ok and ns.Number(amount) or 0
+end
+
+function ns.RuneCount()
+  return ns.ItemCount(ns.RUNE_ITEM)
 end
 
 function ns.Zone()
