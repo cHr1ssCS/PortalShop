@@ -38,7 +38,8 @@ Three ad lines rotate with your city, destinations and price filled in. You can 
 It sells conjured food and water too, once you turn that on. "got lvl 55 water?" or "WTB mage water"
 becomes an order without an invite. When they trade you, the best water and food their level can use goes
 in from your bags, at one price per stack of 20. A portal and water in one trade are split, the water
-first. If you're out of the right rank, the window tells you what to conjure.
+first. If you're out of the rank a buyer can use, a button with that water or food shows up next to
+your portals. Click it to conjure that rank, and the new stacks go straight into the trade.
 
 It keeps count of gold today, gold per hour, ports sold, tips, sales per city and runes left. The Earnings
 page has a bar for every day of the month. Click a day and you get its total, how long you were open,
@@ -66,7 +67,7 @@ The game won't let any addon cast the portal, accept a trade, post in Trade or G
 from the group without a real click or key press. So the portal is on one button and one key, and a due
 ad or the removal of finished customers goes out on your next key press.
 
-Conjuring food and water is up to you as well. PortalShop only sells what's in your bags.
+Conjuring needs a click too, so a missing rank gets its own button in the window, like a portal.
 
 ## Commands
 

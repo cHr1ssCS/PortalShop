@@ -6,7 +6,7 @@
 - When a buyer trades you, the best water and food their level can use goes into the trade from your bags. You still click Accept. Turn that off on the same page if you'd rather put it in yourself.
 - One price per stack of 20, 30s to start. The trade line shows what's in the trade and whether the gold covers it. Anything over is a tip.
 - A portal and water in one trade are split: the water is paid first, the rest goes to the portal. If it's not enough for the portal, they get the usual whisper for the rest.
-- No water of the right rank in your bags? The window tells you what to conjure, and it goes in as soon as you have it.
+- No water of the right rank in your bags? A button with that water shows up next to your portals at the top of the window. Click it to conjure exactly the rank the buyer can use, and new stacks go right into the open trade. The number on it is how many stacks are still missing.
 - Orders get their own row in the window with what they want. The top of the window counts the best water and food you carry.
 - Food and water sales show on the Earnings page with their own share. Portal counts stay portals only.
 - Four new whispers for food and water on the Whispers page. Your ads mention food and water too, which you can switch off, and your own ad line can use {supplyPrice}.
