@@ -27,7 +27,12 @@ local BRIDGE = set({ "to", "2", "want", "need", "going", "the", "for" })
 local CORRECT = set({ "instead", "actually", "sorry", "nvm", "rather", "change", "changed", "wait", "meant" })
 local NO_GUESS = set({ "under", "storm", "silver", "thunder" })
 local WATER = set({ "water", "waters", "watter", "wather", "watr", "wtr", "drink", "drinks" })
-local FOOD = set({ "food", "foods", "bread", "breads", "muffin", "muffins", "cinnamon", "sourdough", "pumpernickel" })
+local FOOD = set({ "food", "foods", "bread", "breads", "muffin", "muffins", "cinnamon", "sourdough", "pumpernickel",
+  "rye" })
+local WATER_NAME = { crystal = 55, sparkling = 45, mineral = 35, spring = 25, purified = 15 }
+local FOOD_NAME = { cinnamon = 55, sourdough = 35, pumpernickel = 25, rye = 15 }
+local ROLL = set({ "roll", "rolls" })
+local SWEET_ROLL = 45
 local NOT_SUPPLY = set({ "breathing", "breath", "walking", "walk", "elemental", "elementals", "ele", "elixir", "potion",
   "pot", "totem", "shield", "flask", "essence", "globe" })
 local THANKS = set({ "ty", "thx", "thanks", "thank" })
@@ -125,8 +130,21 @@ local function levelWord(word, after)
   return nil
 end
 
+local function named(word, after)
+  if WATER_NAME[word] and WATER[after] then return "water", WATER_NAME[word], 1 end
+  if word == "sweet" and ROLL[after] then return "food", SWEET_ROLL, 1 end
+  if FOOD_NAME[word] then return "food", FOOD_NAME[word], 0 end
+  return nil
+end
+
+local function startsKind(words, at)
+  return kindOf(words[at]) ~= nil or named(words[at], words[at + 1]) ~= nil
+end
+
 local function classify(words, i)
   local word, after = words[i], words[i + 1]
+  local namedKind, namedLevel, namedSkip = named(word, after)
+  if namedKind then return "kind", namedKind, namedSkip, namedLevel end
   local kind = kindOf(word)
   if kind then return "kind", kind, 0 end
   local level, skip = levelWord(word, after)
@@ -153,27 +171,36 @@ local function wanted(words, supply, counted)
   return not thanks or buying
 end
 
+local function noteKind(supply, state, kind, at, level)
+  supply[kind] = state.pending or supply[kind] or 1
+  supply.found, state.pending, state.lastAt, state.lastKind = true, nil, at, kind
+  if level then
+    supply.levels = supply.levels or {}
+    supply.levels[kind] = level
+  end
+end
+
 local function readSupply(words)
-  local supply, pending, lastKind, counted = {}, nil, nil, false
+  local supply, state = {}, { counted = false }
   local i = 1
   while i <= #words do
-    local what, value, skip = classify(words, i)
+    local what, value, skip, level = classify(words, i)
+    skip = skip or 0
     if what == "kind" then
-      supply[value] = pending or supply[value] or 1
-      supply.found, pending, lastKind = true, nil, i
+      noteKind(supply, state, value, i + skip, level)
     elseif what == "level" then
       supply.level = value
     elseif what == "amount" then
-      counted = true
-      if lastKind == i - 1 and not kindOf(words[i + 1 + skip]) then
-        supply[kindOf(words[lastKind])] = value
+      state.counted = true
+      if state.lastAt == i - 1 and not startsKind(words, i + 1 + skip) then
+        supply[state.lastKind] = value
       else
-        pending = value
+        state.pending = value
       end
     end
-    i = i + 1 + (skip or 0)
+    i = i + 1 + skip
   end
-  if not supply.found or not wanted(words, supply, counted) then return nil end
+  if not supply.found or not wanted(words, supply, state.counted) then return nil end
   supply.found = nil
   return supply
 end
