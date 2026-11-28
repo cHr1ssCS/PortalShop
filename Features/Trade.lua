@@ -9,8 +9,6 @@ local Customers = ns.Customers
 local KEEP_AFTER_CLOSE = 2
 local MONEY_SETTLE = 0.5
 
-local COUNT = { water = L["%d water"], food = L["%d food"] }
-
 local current
 
 local function settlePayment(customer, wasPaid)
@@ -143,7 +141,8 @@ end
 local function goodsLine(trade, customer)
   local parts = {}
   for _, kind in ipairs(ns.Conjured.KINDS) do
-    if trade.goods[kind] > 0 then parts[#parts + 1] = string.format(COUNT[kind], trade.goods[kind]) end
+    local entry = ns.Conjured.ByItem(trade.goods.items[kind])
+    if entry then parts[#parts + 1] = string.format(L["%d %s"], trade.goods[kind], ns.Stock.Short(entry)) end
   end
   local portal = customer and ns.Portals:Get(customer.dest)
   if portal then parts[#parts + 1] = portal.name end

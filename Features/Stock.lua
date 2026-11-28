@@ -1,5 +1,6 @@
 local _, ns = ...
 
+local L = ns.L
 local Stock = {}
 ns.Stock = Stock
 
@@ -17,6 +18,12 @@ end
 
 function Stock.Name(entry)
   return ns.ItemName(entry.item) or entry.name
+end
+
+function Stock.Short(entry)
+  local name, prefix = Stock.Name(entry), L["Conjured "]
+  if string.sub(name, 1, #prefix) == prefix then return string.sub(name, #prefix + 1) end
+  return name
 end
 
 function Stock.Icon(entry)

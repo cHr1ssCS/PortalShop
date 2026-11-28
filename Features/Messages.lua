@@ -81,13 +81,19 @@ local repliedAt = {}
 local outbox = {}
 local pumping = false
 
+local function goodsPart(order, kind, stacks)
+  local entry, best = ns.Conjure.Promise(order, kind)
+  if not entry then return stacks == 1 and GOODS[kind][1] or string.format(GOODS[kind][2], stacks) end
+  local name = ns.Stock.Short(entry)
+  local text = stacks == 1 and string.format(L["a stack of %s"], name) or string.format(L["%d stacks of %s"], stacks, name)
+  return best and text .. L[" (best I can make)"] or text
+end
+
 local function goodsText(order)
   local parts = {}
   for _, kind in ipairs(ns.Conjured.KINDS) do
     local stacks = order[kind]
-    if stacks and stacks > 0 then
-      parts[#parts + 1] = stacks == 1 and GOODS[kind][1] or string.format(GOODS[kind][2], stacks)
-    end
+    if stacks and stacks > 0 then parts[#parts + 1] = goodsPart(order, kind, stacks) end
   end
   return table.concat(parts, L[" and "])
 end

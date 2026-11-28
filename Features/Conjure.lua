@@ -60,6 +60,13 @@ function Conjure.Needs()
   return needs
 end
 
+function Conjure.Promise(order, kind)
+  if not ns.Supplies.Level(order, kind) then return nil end
+  local level = Conjure.LevelOf(order, kind)
+  local entry, asked = ns.Stock.Offer(kind, level), ns.Conjured.Best(kind, level)
+  return entry, entry ~= nil and asked ~= nil and entry.rank < asked.rank
+end
+
 function Conjure.Key(needs)
   local parts = {}
   for i, need in ipairs(needs) do parts[i] = need.entry.spell end

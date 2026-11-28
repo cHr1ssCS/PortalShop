@@ -238,7 +238,12 @@ end
 local function orderText(order)
   local parts = {}
   for _, kind in ipairs(ns.Conjured.KINDS) do
-    if order[kind] then parts[#parts + 1] = string.format(STACKS[kind], order[kind]) end
+    local entry = order[kind] and ns.Conjure.Promise(order, kind)
+    if entry then
+      parts[#parts + 1] = string.format(L["%dx %s"], order[kind], ns.Stock.Short(entry))
+    elseif order[kind] then
+      parts[#parts + 1] = string.format(STACKS[kind], order[kind])
+    end
   end
   return table.concat(parts, ", ")
 end
