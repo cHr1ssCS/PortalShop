@@ -16,23 +16,23 @@ local WHISPERS = {
     L["Sure! Portals are {price}. Inviting you - where to? {cities}"],
     L["Portals are {price}, invite is on the way. Where to? {cities}"],
   },
-  quoteHeld = { L["{city} is {price}. A portal is open right now, I invite you once it closes."] },
-  askHeld = { L["Portals are {price}. A portal is open right now, I invite you once it closes. Where to? {cities}"] },
+  quoteHeld = { L["{city} is {price}. A portal is open right now, I'll invite you once it closes."] },
+  askHeld = { L["Portals are {price}. A portal is open right now, I'll invite you once it closes. Where to? {cities}"] },
   mineHeld = {
-    L["I invite you instead, so I can port everyone. A portal is open right now, you're next once it closes. It's {price}."],
+    L["I'll invite you instead, so I can port everyone. A portal is open right now, you're next once it closes. It's {price}."],
   },
   askPaid = { L["Got your {paid}, thanks! Where to? {cities}"] },
   unknown = { L["Sorry, I can't do that one. I have: {cities}"] },
-  offer = { L["Hi! I can open a portal from {where} to {city} for {price}. Whisper me 'inv' and I invite you."] },
-  offerAny = { L["Hi! Mage in {where} - portals to {cities} for {price}. Whisper me the city and I invite you."] },
+  offer = { L["Hi! I can open a portal from {where} to {city} for {price}. Whisper me 'inv' and I'll invite you."] },
+  offerAny = { L["Hi! Mage in {where} - portals to {cities} for {price}. Whisper me the city and I'll invite you."] },
   which = { L["Which one - {options}?"] },
   confirm = { L["{city} it is! Trade me {price} and I open it."] },
   confirmPaid = { L["{city} it is."] },
-  mine = { L["I invite you instead, so I can port everyone. It's {price}."] },
+  mine = { L["I'll invite you instead, so I can port everyone. It's {price}."] },
   elsewhere = { L["I'm in {where} and can only port from here: {cities}"] },
   short = { L["Got {paid}, the portal is {price} - {missing} more please."] },
-  busy = { L["You're in a group. Leave it and I invite you again."] },
-  busyAsk = { L["You're in a group. Leave it and whisper me, I invite you right away."] },
+  busy = { L["You're in a group. Leave it and I'll invite you again."] },
+  busyAsk = { L["You're in a group. Leave it and whisper me, I'll invite you right away."] },
   thanks = {
     L["Thanks! Your portal to {city} opens in a moment."],
     L["Thanks! {city} is coming right up."],
@@ -61,13 +61,13 @@ local OPTIONAL = {
 local ADS_ONE = {
   L["WTS Portal from {where} to {city} - {price}. Whisper me \"inv\" for an instant invite."],
   L["WTS Mage portal from {where} to {city} for {price}. /w me \"inv\", the invite is instant."],
-  L["WTS Portal {where} > {city}, {price}. Whisper me \"inv\" and I invite you right away."],
+  L["WTS Portal {where} > {city}, {price}. Whisper me \"inv\" and I'll invite you right away."],
 }
 
 local ADS_MANY = {
   L["WTS Portals from {where} to {cities} - {price} each. Whisper me the city for an instant invite."],
   L["WTS Mage portals from {where} to {cities}, {price} each. /w me the city, the invite is instant."],
-  L["WTS Portals out of {where}: {cities}, {price} each. Whisper me the city and I invite you right away."],
+  L["WTS Portals out of {where}: {cities}, {price} each. Whisper me the city and I'll invite you right away."],
 }
 
 local GOODS = {
