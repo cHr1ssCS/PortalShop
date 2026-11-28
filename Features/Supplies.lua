@@ -106,19 +106,16 @@ function Supplies:Touch(order)
   order.since = GetTime()
 end
 
+local function expired(order, on, now)
+  if order.demo then return false end
+  return not on or now - order.since > (EXPIRY[order.source] or DEFAULT_EXPIRY)
+end
+
 function Supplies:Tick()
-  if not self:On() then
-    if #orders > 0 then
-      self:Clear()
-      ns.Changed()
-    end
-    return
-  end
-  local now = GetTime()
+  local on, now = self:On(), GetTime()
   for i = #orders, 1, -1 do
-    local order = orders[i]
-    if not order.demo and now - order.since > (EXPIRY[order.source] or DEFAULT_EXPIRY) then
-      self:Drop(order)
+    if expired(orders[i], on, now) then
+      self:Drop(orders[i])
       ns.Changed()
     end
   end

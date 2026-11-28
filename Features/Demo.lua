@@ -27,6 +27,10 @@ local CAST = {
   { name = "Lun Faroe", status = "lead", share = 0, offered = true, other = true },
 }
 
+local SUPPLY_EVERY = 6
+local DEMO_WATER = 8079
+local ORDER = { name = "Wren Sipwell", class = "DRUID", supply = { water = 2, food = 1 } }
+
 local figures
 
 local function random(seed)
@@ -64,6 +68,15 @@ local function openHours(ago, stamp, roll, now)
   return start, length, count
 end
 
+local function demoSale(index, cities, roll)
+  if index % SUPPLY_EVERY ~= 0 then return { city = pickCity(cities, roll()), gold = ns.db.profile.price } end
+  local stacks = index % (SUPPLY_EVERY * 2) == 0 and 2 or 1
+  return {
+    kind = ns.Stats.SUPPLY, water = ns.Conjured.Items(stacks), item = DEMO_WATER,
+    gold = stacks * ns.db.profile.supplyPrice,
+  }
+end
+
 local function demoDay(ago, cities, now)
   local stamp = now - ago * DAY_SECONDS
   local roll = random(ago * 7919 + 17)
@@ -71,12 +84,14 @@ local function demoDay(ago, cities, now)
   local times = {}
   for i = 1, count do times[i] = start + 120 + math.floor(roll() * (length - 240)) end
   table.sort(times)
-  local day = { gold = 0, count = count, tips = 0, open = length, first = start, last = start + length, sales = {} }
+  local day = { gold = 0, count = 0, tips = 0, open = length, first = start, last = start + length, sales = {} }
   for i, at in ipairs(times) do
     local tip = pickTip(roll())
-    local gold = ns.db.profile.price + tip
-    day.sales[i] = { at = at, city = pickCity(cities, roll()), gold = gold, tip = tip }
-    day.gold = day.gold + gold
+    local sale = demoSale(i, cities, roll)
+    sale.at, sale.tip, sale.gold = at, tip, sale.gold + tip
+    day.sales[i] = sale
+    day.count = day.count + (sale.kind and 0 or 1)
+    day.gold = day.gold + sale.gold
     day.tips = day.tips + tip
   end
   return ns.Database.DayKey(stamp), day
@@ -99,6 +114,8 @@ local function clear()
   for i = #queue, 1, -1 do
     if queue[i].demo then Customers:Drop(queue[i]) end
   end
+  local order = ns.Supplies:Find(ns.Key(ORDER.name))
+  if order and order.demo then ns.Supplies:Drop(order) end
   figures = nil
   ns.Notify(nil)
 end
@@ -118,6 +135,8 @@ local function stage()
     customer.offered = role.offered
     Customers:SetStatus(customer, role.status)
   end
+  local order = ns.Supplies:Add(ORDER.name, "demo", ORDER.class, ORDER.supply)
+  if order then order.demo = true end
   local half = ns.Money.Text(price / 2)
   local offer = string.format(L["%s offers %s"], "Bexa Quill", half)
   ns.Notify(string.format(L["%s - %s short."], offer, half), "bad", NOTICE_SECONDS)
