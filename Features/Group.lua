@@ -189,13 +189,17 @@ local function complete(customer, kick)
   Customers:Drop(customer)
 end
 
+local function sameCity(unit, mine, theirs)
+  return mine == theirs or ns.CanSee(unit) or ns.OnMap(mine, unit)
+end
+
 local function wrongCity(customer)
   if customer.zoneChecked or not customer.unit or customer.paid > 0 then return false end
   local mine = ns.CityOf("player")
   local theirs, name = ns.CityOf(customer.unit)
   if not mine or not theirs then return false end
   customer.zoneChecked = true
-  if mine == theirs then return false end
+  if sameCity(customer.unit, mine, theirs) then return false end
   customer.zone = name or L["another zone"]
   reply(customer, "wrongCity", 60)
   if ns.db.profile.autoKick then queueKick(customer) end

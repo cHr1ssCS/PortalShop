@@ -130,6 +130,25 @@ function ns.CityOf(unit)
   return id, ns.Text(info.name)
 end
 
+local function mapPoint(map, unit)
+  local position = C_Map.GetPlayerMapPosition(map, unit)
+  if not position then return nil end
+  return position:GetXY()
+end
+
+function ns.OnMap(map, unit)
+  if not map or not C_Map or not C_Map.GetPlayerMapPosition then return false end
+  local ok, x, y = pcall(mapPoint, map, unit)
+  if not ok then return false end
+  x, y = ns.Number(x), ns.Number(y)
+  return x ~= nil and y ~= nil and x >= 0 and x <= 1 and y >= 0 and y <= 1
+end
+
+function ns.CanSee(unit)
+  local ok, visible = pcall(UnitIsVisible, unit)
+  return ok and not ns.IsSecret(visible) and visible == true
+end
+
 function ns.GroupUnits()
   local units = {}
   if not IsInGroup() then return units end
