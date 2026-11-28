@@ -254,26 +254,67 @@ local function take(request)
   end
   local customer = Customers:Add(sender, "channel", request.class)
   customer.dest = request.dest or customer.dest
+  if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
   log("chat", sender, message, outcomeText(approach(customer, key, request.nearby), customer))
   ns.Changed()
 end
 
-local function onPublic(heard, message, sender, ...)
-  if not ns.Portals:Any() then return end
-  local key
-  message, sender, key = readable(message, sender)
-  if not message then return end
-  local known = Customers:Find(key)
-  if known then
-    if known.status ~= "lead" then onCustomerChat(known, message, sender, "chat") end
+local function later(fn, request)
+  local delay = ns.Sync:Jitter()
+  if delay == 0 then
+    fn(request)
+  else
+    C_Timer.After(delay, function() fn(request) end)
+  end
+end
+
+local function inStock(supply)
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if supply[kind] and ns.Stock.Best(kind, supply.level) then return true end
+  end
+  return false
+end
+
+local function offerSupply(order, key)
+  local profile = ns.db.profile
+  if not inStock(order) then return L["listed, none in your bags"] end
+  local id, now = ns.Sync.SupplyKey(key), GetTime()
+  if not (profile.autoOffer or profile.inviteChat) or (offeredAt[id] and now - offeredAt[id] <= OFFER_GAP) then
+    return L["listed"]
+  end
+  offeredAt[id] = now
+  order.offered = true
+  reply(order, "supplyOffer", OFFER_GAP)
+  ns.Sync:Claim(id)
+  return L["offer sent"]
+end
+
+local function takeSupply(request)
+  local key, sender, message = request.key, request.sender, request.message
+  if not ns.Session:IsOpen() or not ns.Supplies:On() or ns.Supplies:Find(key) then return end
+  local claimer = ns.Sync:ClaimedBy(ns.Sync.SupplyKey(key))
+  if claimer then
+    log("chat", sender, message, string.format(L["ignored: %s has them"], claimer))
     return
   end
-  if not ns.Session:IsOpen() or not ns.db.profile.readChannels then return end
-  local parsed = Parser.Parse(message)
-  if not Parser.IsChannelRequest(parsed) then
-    if parsed.portal then log("chat", sender, message, L["ignored: not a request"]) end
-    return
+  local order = ns.Supplies:Add(sender, "channel", request.class, request.supply)
+  if not order then return end
+  log("chat", sender, message, offerSupply(order, key))
+  ns.Changed()
+end
+
+local function supplyRequest(parsed, message, sender, key, guid)
+  if isMage(guid) then
+    log("chat", sender, message, L["ignored: sender is a mage"])
+  elseif not ns.Supplies:On() then
+    log("chat", sender, message, L["ignored: food and water are off"])
+  elseif not ns.Supplies:Find(key) then
+    local class = ns.ClassOf(guid)
+    later(takeSupply, { message = message, sender = sender, key = key, supply = parsed.supply, class = class })
   end
+end
+
+local function portalRequest(heard, parsed, message, sender, key, ...)
   local guid = select(GUID_ARG, ...)
   local skip = skipReason(parsed, guid)
   if skip then
@@ -281,14 +322,30 @@ local function onPublic(heard, message, sender, ...)
     return
   end
   local nearby = heard or parsed.origin ~= nil or zoneChannel(...) or ns.IsNearby(guid)
-  local request = {
+  later(take, {
     message = message, sender = sender, key = key, dest = parsed.dest, nearby = nearby, class = ns.ClassOf(guid),
-  }
-  local delay = ns.Sync:Jitter()
-  if delay == 0 then
-    take(request)
-  else
-    C_Timer.After(delay, function() take(request) end)
+    supply = parsed.supply,
+  })
+end
+
+local function onPublic(heard, message, sender, ...)
+  local key
+  message, sender, key = readable(message, sender)
+  if not message then return end
+  local portals = ns.Portals:Any()
+  local known = portals and Customers:Find(key)
+  if known then
+    if known.status ~= "lead" then onCustomerChat(known, message, sender, "chat") end
+    return
+  end
+  if not ns.Session:IsOpen() or not ns.db.profile.readChannels then return end
+  local parsed = Parser.Parse(message)
+  if portals and Parser.IsChannelRequest(parsed) then
+    portalRequest(heard, parsed, message, sender, key, ...)
+  elseif Parser.IsSupplyChannelRequest(parsed) then
+    supplyRequest(parsed, message, sender, key, (select(GUID_ARG, ...)))
+  elseif portals and parsed.portal then
+    log("chat", sender, message, L["ignored: not a request"])
   end
 end
 

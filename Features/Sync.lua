@@ -20,6 +20,7 @@ local HELLO_GAP = 10
 local JOIN_DELAY = 2
 local SETTLE_DELAY = 15
 local JITTER = 1.5
+local SUPPLY_PREFIX = "supply:"
 local CHANNEL_NAME_ARG = 4
 local CHANNEL_BASE_ARG = 9
 local JOIN_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true }
@@ -174,6 +175,12 @@ local function dropTakenLead(customerKey)
   end
 end
 
+local function dropTakenOrder(customerKey)
+  local key = string.match(customerKey, "^" .. SUPPLY_PREFIX .. "(.+)$")
+  local order = key and ns.Supplies:Find(key)
+  if order and order.source == "channel" and not order.offered then ns.Supplies:Remove(order) end
+end
+
 local function onClaim(sender, key, customerKey, where)
   if type(customerKey) ~= "string" or #customerKey > KEY_MAX then return end
   local peer = peers[key]
@@ -181,6 +188,7 @@ local function onClaim(sender, key, customerKey, where)
   peer.at = GetTime()
   claims[customerKey] = { name = sender, at = GetTime() }
   dropTakenLead(customerKey)
+  dropTakenOrder(customerKey)
 end
 
 function Sync:OnCommReceived(_, text, distribution, sender)
@@ -196,6 +204,10 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   elseif kind == "claim" and protocol == PROTOCOL then
     onClaim(sender, key, a, b)
   end
+end
+
+function Sync.SupplyKey(customerKey)
+  return SUPPLY_PREFIX .. customerKey
 end
 
 function Sync:ClaimedBy(customerKey)
