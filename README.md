@@ -39,7 +39,8 @@ It sells conjured food and water too, once you turn that on. "got lvl 55 water?"
 becomes an order without an invite. When they trade you, the best water and food their level can use goes
 in from your bags, at one price per stack of 20. A portal and water in one trade are split, the water
 first. If you're out of the rank a buyer can use, a button with that water or food shows up next to
-your portals. Click it to conjure that rank, and the new stacks go straight into the trade.
+your portals. Click it to conjure that rank, and the new stacks go straight into the trade. A mage
+without portals yet can open the shop for food and water alone.
 
 It keeps count of gold today, gold per hour, ports sold, tips, sales per city and runes left. The Earnings
 page has a bar for every day of the month. Click a day and you get its total, how long you were open,
