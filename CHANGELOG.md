@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.1.0
+
+- New: sell conjured food and water. Turn it on on the new Food & water page. Whispers like "got lvl 55 water?" and requests like "WTB mage water" in Trade become orders. Nobody gets invited for them.
+- When a buyer trades you, the best water and food their level can use goes into the trade from your bags. You still click Accept. Turn that off on the same page if you'd rather put it in yourself.
+- One price per stack of 20, 30s to start. The trade line shows what's in the trade and whether the gold covers it. Anything over is a tip.
+- A portal and water in one trade are split: the water is paid first, the rest goes to the portal. If it's not enough for the portal, they get the usual whisper for the rest.
+- No water of the right rank in your bags? The window tells you what to conjure, and it goes in as soon as you have it.
+- Orders get their own row in the window with what they want. The top of the window counts the best water and food you carry.
+- Food and water sales show on the Earnings page with their own share. Portal counts stay portals only.
+- Four new whispers for food and water on the Whispers page. Your ads mention food and water too, which you can switch off, and your own ad line can use {supplyPrice}.
+- The Food & water page warns you if another addon that fills trades is loaded, so nothing goes in twice.
+
 ## 3.0.2
 
 - The zone around your city now counts as your city, so customers in Tirisfal Glades are no longer turned away while you're in Undercity. The same goes for Durotar and Orgrimmar, Elwynn Forest and Stormwind, and the others.
