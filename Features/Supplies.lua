@@ -1,0 +1,101 @@
+local _, ns = ...
+
+local Supplies = ns.addon:NewModule("Supplies", "AceTimer-3.0")
+ns.Supplies = Supplies
+
+local MAX_ORDERS = 10
+local TICK_EVERY = 5
+local EXPIRY = { whisper = 300, channel = 180 }
+local DEFAULT_EXPIRY = 300
+
+local orders, byKey = {}, {}
+
+function Supplies:On()
+  return ns.db.profile.supplies == true
+end
+
+function Supplies:All()
+  return orders
+end
+
+function Supplies:Find(key)
+  return key and byKey[key] or nil
+end
+
+local function fill(order, supply)
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if supply[kind] then order[kind] = math.min(ns.TRADE_SLOTS, supply[kind]) end
+  end
+  if supply.level then order.level = supply.level end
+end
+
+function Supplies:Add(name, source, class, supply)
+  local key = ns.Key(name)
+  local order = byKey[key]
+  if not order then
+    if #orders >= MAX_ORDERS then return nil end
+    order = { name = name, key = key, source = source, class = class, paid = 0 }
+    byKey[key] = order
+    orders[#orders + 1] = order
+  end
+  if source == "whisper" then order.source = source end
+  fill(order, supply)
+  order.since = GetTime()
+  return order
+end
+
+function Supplies:Drop(order)
+  byKey[order.key] = nil
+  for i = #orders, 1, -1 do
+    if orders[i] == order then table.remove(orders, i) end
+  end
+end
+
+function Supplies:Remove(order)
+  self:Drop(order)
+  ns.Changed()
+end
+
+function Supplies:Clear()
+  orders, byKey = {}, {}
+end
+
+function Supplies:Stacks(order)
+  local total = 0
+  for _, kind in ipairs(ns.Conjured.KINDS) do total = total + (order[kind] or 0) end
+  return total
+end
+
+function Supplies:Deliver(order, given)
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    local left = (order[kind] or 0) - math.ceil((given[kind] or 0) / ns.Conjured.STACK)
+    order[kind] = left > 0 and left or nil
+  end
+  if self:Stacks(order) == 0 then self:Drop(order) end
+end
+
+function Supplies:Touch(order)
+  order.since = GetTime()
+end
+
+function Supplies:Tick()
+  if not self:On() then
+    if #orders > 0 then
+      self:Clear()
+      ns.Changed()
+    end
+    return
+  end
+  local now = GetTime()
+  for i = #orders, 1, -1 do
+    local order = orders[i]
+    if not order.demo and now - order.since > (EXPIRY[order.source] or DEFAULT_EXPIRY) then
+      self:Drop(order)
+      ns.Changed()
+    end
+  end
+end
+
+function Supplies:OnEnable()
+  self:ScheduleRepeatingTimer("Tick", TICK_EVERY)
+end
