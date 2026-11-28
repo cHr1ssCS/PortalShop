@@ -48,6 +48,8 @@ read_globals = {
   "GetCursorPosition",
   "geterrorhandler",
   "GetItemCount",
+  "GetItemIcon",
+  "GetItemInfo",
   "GetMoney",
   "GetNormalizedRealmName",
   "GetNumBindings",

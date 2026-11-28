@@ -71,6 +71,7 @@ Features\Portals.lua
 Features\Session.lua
 Features\Customers.lua
 Features\Supplies.lua
+Features\Stock.lua
 Features\Messages.lua
 Features\Group.lua
 Features\Sync.lua

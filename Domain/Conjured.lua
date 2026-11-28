@@ -9,22 +9,22 @@ Conjured.KINDS = { "water", "food" }
 
 Conjured.RANKS = {
   water = {
-    { spell = 5504, item = 5350, level = 1 },
-    { spell = 5505, item = 2288, level = 5 },
-    { spell = 5506, item = 2136, level = 15 },
-    { spell = 6127, item = 3772, level = 25 },
-    { spell = 10138, item = 8077, level = 35 },
-    { spell = 10139, item = 8078, level = 45 },
-    { spell = 10140, item = 8079, level = 55 },
+    { spell = 5504, item = 5350, level = 1, name = "Conjured Water" },
+    { spell = 5505, item = 2288, level = 5, name = "Conjured Fresh Water" },
+    { spell = 5506, item = 2136, level = 15, name = "Conjured Purified Water" },
+    { spell = 6127, item = 3772, level = 25, name = "Conjured Spring Water" },
+    { spell = 10138, item = 8077, level = 35, name = "Conjured Mineral Water" },
+    { spell = 10139, item = 8078, level = 45, name = "Conjured Sparkling Water" },
+    { spell = 10140, item = 8079, level = 55, name = "Conjured Crystal Water" },
   },
   food = {
-    { spell = 587, item = 5349, level = 1 },
-    { spell = 597, item = 1113, level = 5 },
-    { spell = 990, item = 1114, level = 15 },
-    { spell = 6129, item = 1487, level = 25 },
-    { spell = 10144, item = 8075, level = 35 },
-    { spell = 10145, item = 8076, level = 45 },
-    { spell = 28612, item = 22895, level = 55 },
+    { spell = 587, item = 5349, level = 1, name = "Conjured Muffin" },
+    { spell = 597, item = 1113, level = 5, name = "Conjured Bread" },
+    { spell = 990, item = 1114, level = 15, name = "Conjured Rye" },
+    { spell = 6129, item = 1487, level = 25, name = "Conjured Pumpernickel" },
+    { spell = 10144, item = 8075, level = 35, name = "Conjured Sourdough" },
+    { spell = 10145, item = 8076, level = 45, name = "Conjured Sweet Roll" },
+    { spell = 28612, item = 22895, level = 55, name = "Conjured Cinnamon Roll" },
   },
 }
 

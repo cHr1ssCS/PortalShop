@@ -117,6 +117,20 @@ function ns.RuneCount()
   return ns.ItemCount(ns.RUNE_ITEM)
 end
 
+function ns.ItemName(item)
+  local read = (C_Item and C_Item.GetItemNameByID) or GetItemInfo
+  if not read or not item then return nil end
+  local ok, name = pcall(read, item)
+  return ok and ns.Text(name) or nil
+end
+
+function ns.ItemIcon(item)
+  local read = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+  if not read or not item then return nil end
+  local ok, icon = pcall(read, item)
+  return ok and not ns.IsSecret(icon) and icon or nil
+end
+
 local function flag(value)
   return not ns.IsSecret(value) and value == true
 end
