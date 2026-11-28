@@ -152,6 +152,10 @@ Settings.GROUP = {
   { key = "autoRaid", text = L["Turn the group into a raid when it is full"] },
   { key = "markSelf", text = L["Mark yourself once you have a group"] },
   { key = "autoKick", text = L["Remove done customers on your next key press"] },
+  {
+    key = "pickUp", text = L["Pick up people from other cities"],
+    hint = L["For teleport scrolls or summons. Nobody is removed for being elsewhere, and routes from there count."],
+  },
   { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
 }
 

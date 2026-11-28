@@ -78,6 +78,10 @@ local function confirm(customer, before)
   end
 end
 
+local function fromElsewhere(parsed)
+  return parsed.origin ~= nil and parsed.origin ~= ns.Portals:Here() and not ns.db.profile.pickUp
+end
+
 local function readable(message, sender)
   message, sender = ns.Text(message), ns.Text(sender)
   if not message or not sender then return nil end
@@ -154,7 +158,7 @@ local function portalWhisper(customer, parsed, sender, message, guid)
   customer = customer or Customers:Add(sender, "whisper", ns.ClassOf(guid))
   local before = customer.dest
   local outcome
-  if parsed.origin and parsed.origin ~= ns.Portals:Here() then
+  if fromElsewhere(parsed) then
     reply(customer, "elsewhere", 30)
     outcome = "refused"
     log("whisper", sender, message, L["refused: starts in another city"])
@@ -220,7 +224,7 @@ end
 
 local function skipReason(parsed, guid)
   if isMage(guid) then return L["ignored: sender is a mage"] end
-  if parsed.origin and parsed.origin ~= ns.Portals:Here() then return L["ignored: starts in another city"] end
+  if fromElsewhere(parsed) then return L["ignored: starts in another city"] end
   if parsed.dest and not ns.Portals:Get(parsed.dest) then return L["ignored: city not offered"] end
   return nil
 end

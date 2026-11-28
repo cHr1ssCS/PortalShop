@@ -205,6 +205,11 @@ local function wrongCity(customer)
   customer.zoneChecked = true
   if sameCity(customer.unit, mine, theirs, name) then return false end
   customer.zone = name or L["another zone"]
+  if ns.db.profile.pickUp then
+    local text = string.format(L["%s is in %s. Pick them up first."], customer.name, customer.zone)
+    ns.Notify(text, "info", NOTICE_SECONDS)
+    return false
+  end
   reply(customer, "wrongCity", 60)
   if ns.db.profile.autoKick then queueKick(customer) end
   ns.Notify(string.format(L["%s is in %s, not in your city."], customer.name, customer.zone), "warn", NOTICE_SECONDS)
