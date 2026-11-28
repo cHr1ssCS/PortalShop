@@ -312,6 +312,7 @@ L["Reset earnings"] = true
 L["Clear all earnings? This cannot be undone."] = true
 L["Clear block list"] = true
 L["Unblock everyone?"] = true
+L["In silver, like 30, or 1g."] = true
 L["%s %d %s"] = true
 L["No city"] = true
 L["Average %s"] = true

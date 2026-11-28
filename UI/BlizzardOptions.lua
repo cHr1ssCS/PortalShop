@@ -202,12 +202,25 @@ local function shop()
   }
 end
 
+local function supplies()
+  local args = {
+    supplyPrice = {
+      type = "input", order = 1, name = L["Price per stack of 20"], desc = L["In silver, like 30, or 1g."],
+      get = function() return ns.Money.Text(profile().supplyPrice) end,
+      set = function(_, text) Settings.SetSupplyPrice(text) changed() end,
+      validate = validPrice,
+    },
+  }
+  switches(Settings.SUPPLIES, args, 1)
+  return { type = "group", name = L["Food & water"], order = 40, args = args }
+end
+
 local function options()
   return {
     type = "group",
     name = ns.NAME,
     childGroups = "tab",
-    args = { shop = shop(), whispers = whispers(), ads = ads() },
+    args = { shop = shop(), whispers = whispers(), ads = ads(), supplies = supplies() },
   }
 end
 
