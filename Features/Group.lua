@@ -144,6 +144,8 @@ function Group:Block(name)
     Customers:Drop(customer)
     self:FlushKicks(true)
   end
+  local order = ns.Supplies:Find(key)
+  if order then ns.Supplies:Drop(order) end
   ns.Changed()
 end
 

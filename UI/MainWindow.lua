@@ -25,6 +25,11 @@ local CARD_BOTTOM = 4
 local ROWS = 8
 local ROW_HEIGHT = 34
 local ROW_ICON = 18
+local BADGE = 14
+local NAME_WIDTH = 150
+local ORDER_RESEND = 10
+local STACKS = { water = L["%dx water"], food = L["%dx food"] }
+local ITEMS = { water = L["%d water"], food = L["%d food"] }
 local PAY_ALPHA = 0.8
 local NOTICE_PAD = 14
 local EMPTY_HEIGHT = 34
@@ -168,9 +173,41 @@ local function paidShare(customer)
 end
 
 local function removeClicked(row)
-  local customer = row.customer
+  local customer = row.customer or row.order
   if not customer then return end
-  if IsShiftKeyDown() then ns.Group:Block(customer.name) else Customers:Remove(customer) end
+  if IsShiftKeyDown() then
+    ns.Group:Block(customer.name)
+  elseif row.order then
+    ns.Supplies:Remove(row.order)
+  else
+    Customers:Remove(customer)
+  end
+end
+
+local function rowClicked(row)
+  if row.customer then
+    ns.Group:Engage(row.customer)
+  elseif row.order then
+    ns.Messages:Reply(row.order, row.order.source == "channel" and "supplyOffer" or "supplyQuote", ORDER_RESEND)
+  end
+end
+
+local function orderText(order)
+  local parts = {}
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if order[kind] then parts[#parts + 1] = string.format(STACKS[kind], order[kind]) end
+  end
+  return table.concat(parts, ", ")
+end
+
+local function orderIcon(order)
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if order[kind] then
+      local entry = ns.Stock.Best(kind, order.level) or ns.Stock.Wanted(kind, order.level)
+      return entry and ns.Stock.Icon(entry)
+    end
+  end
+  return nil
 end
 
 local function buildRow(index)
@@ -194,7 +231,7 @@ local function buildRow(index)
   UI.Tooltip(row.dest, L["City"], L["Click to change the city for this customer."])
   row.name = UI.Title(row, 14, C.text)
   row.name:SetPoint("LEFT", row.dest, "RIGHT", 7, 0)
-  row.name:SetWidth(150)
+  row.name:SetWidth(NAME_WIDTH)
   row.status = UI.Title(row, 13, C.soft, "RIGHT")
   row.status:SetPoint("RIGHT", -32, 0)
   row.status:SetWidth(120)
@@ -204,7 +241,8 @@ local function buildRow(index)
   row.pay = row:CreateTexture(nil, "ARTWORK")
   row.pay:SetPoint("BOTTOMLEFT", 0, 0)
   row.pay:SetHeight(2)
-  row:SetScript("OnClick", function() if row.customer then ns.Group:Engage(row.customer) end end)
+  row.badge = UI.Icon(row, BADGE)
+  row:SetScript("OnClick", function() rowClicked(row) end)
   UI.Tooltip(row, L["Customer"], L["Click whispers the price and invites, if they are not in your group yet."])
   rows[index] = row
   return row
@@ -229,6 +267,26 @@ local function showRow(row, customer, y)
   row.status:SetText(text)
   UI.Color(row.status, color)
   showPay(row, customer, class)
+  local order = ns.Supplies:Find(customer.key)
+  row.badge:SetShown(order ~= nil)
+  if order then
+    row.badge:SetTexture(orderIcon(order) or UI.UNKNOWN_ICON)
+    row.badge:ClearAllPoints()
+    row.badge:SetPoint("LEFT", row.name, "LEFT", math.min(row.name:GetStringWidth() or 0, NAME_WIDTH) + 5, 0)
+  end
+  row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
+  row:Show()
+end
+
+local function showOrder(row, order, y)
+  row.dest.icon:SetTexture(orderIcon(order) or UI.UNKNOWN_ICON)
+  row.name:SetText(order.name)
+  UI.Color(row.name, classColor(order) or C.text)
+  row.name:SetAlpha(order.source == "channel" and not order.offered and 0.7 or 1)
+  row.status:SetText(orderText(order))
+  UI.Color(row.status, C.soft)
+  row.pay:Hide()
+  row.badge:Hide()
   row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
   row:Show()
 end
@@ -240,10 +298,19 @@ local function runesText()
   return UI.Colored(string.format(L["%d runes"], runes), color)
 end
 
+local function stockText(parts)
+  if not ns.Supplies:On() then return end
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    local _, count = ns.Stock.Top(kind)
+    parts[#parts + 1] = UI.Colored(string.format(ITEMS[kind], count), count > 0 and C.dim or C.bad)
+  end
+end
+
 local function refreshCaption(waiting)
   local parts = { string.format(L["%d waiting"], waiting) }
   local runes = runesText()
   if runes then parts[#parts + 1] = runes end
+  stockText(parts)
   list.caption:SetText(table.concat(parts, UI.Colored(", ", C.dim)))
 end
 
@@ -275,23 +342,30 @@ local function placeEmpty(text, y)
 end
 
 local function refreshRows(y)
-  local queue = Customers:Visible()
+  local queue, orders = Customers:Visible(), ns.Supplies:Visible()
+  local total = #queue + #orders
   for i = 1, ROWS do
     local row = rows[i] or buildRow(i)
-    local customer = queue[i]
-    row.customer = customer
-    if customer then showRow(row, customer, y + (i - 1) * ROW_HEIGHT) else row:Hide() end
+    local customer, order = queue[i], orders[i - #queue]
+    row.customer, row.order = customer, not customer and order or nil
+    if customer then
+      showRow(row, customer, y + (i - 1) * ROW_HEIGHT)
+    elseif row.order then
+      showOrder(row, row.order, y + (i - 1) * ROW_HEIGHT)
+    else
+      row:Hide()
+    end
   end
   refreshCaption(#queue)
-  local shown = math.min(#queue, ROWS)
+  local shown = math.min(total, ROWS)
   if shown == 0 then
     placeEmpty(ns.Session:IsOpen() and L["Nobody is waiting."] or L["Shop is closed. Turn it on to start."], y)
     return y + EMPTY_HEIGHT
   end
   emptyText:Hide()
   y = y + shown * ROW_HEIGHT
-  if #queue <= ROWS then return y end
-  placeEmpty(string.format(L["+%d more waiting"], #queue - ROWS), y - 4)
+  if total <= ROWS then return y end
+  placeEmpty(string.format(L["+%d more waiting"], total - ROWS), y - 4)
   return y + MORE_HEIGHT
 end
 

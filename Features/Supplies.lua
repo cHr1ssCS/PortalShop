@@ -18,6 +18,14 @@ function Supplies:All()
   return orders
 end
 
+function Supplies:Visible()
+  local list, demo = {}, ns.Demo:Active()
+  for _, order in ipairs(orders) do
+    if (order.demo == true) == demo and not ns.Customers:Find(order.key) then list[#list + 1] = order end
+  end
+  return list
+end
+
 function Supplies:Find(key)
   return key and byKey[key] or nil
 end
