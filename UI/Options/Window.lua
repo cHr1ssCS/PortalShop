@@ -15,6 +15,7 @@ local function shopPage(page)
   left:Section(L["Customers"], Settings.CUSTOMERS)
   local right = Kit.Column(page, Kit.RIGHT, Kit.TOP)
   right:Section(L["Group"], Settings.GROUP)
+  right:Section(L["Runes"], Settings.RUNES)
   right:Section(L["Window"], Settings.WINDOW)
   right:Section(L["Other mages"], Settings.MAGES)
 end

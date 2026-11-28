@@ -155,6 +155,13 @@ Settings.GROUP = {
   { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
 }
 
+Settings.RUNES = {
+  {
+    key = "runesFree", text = L["My portals cost no rune"],
+    hint = L["Legacy points or a talent: no rune warnings, no out of runes whisper. Turns on by itself."],
+  },
+}
+
 Settings.WINDOW = {
   {
     key = "minimapButton", text = L["Show the minimap button"],

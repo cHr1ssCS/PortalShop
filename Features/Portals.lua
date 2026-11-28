@@ -10,6 +10,7 @@ local RUNE_NOTICE_SECONDS = 20
 
 local offered, offeredByKey = {}, {}
 local here
+local runesAtStart
 local castAt = {}
 
 local function standingIn(portal)
@@ -95,6 +96,7 @@ function Portals:Paused()
 end
 
 function Portals:RunesFree()
+  if ns.db.profile.runesFree then return true end
   local first = offered[1]
   return first ~= nil and ns.SpellReady(first.spell)
 end
@@ -103,12 +105,31 @@ function Portals:CanPort()
   return ns.RuneCount() > 0 or self:RunesFree()
 end
 
+local function learnRunes(runes)
+  local before, profile = runesAtStart, ns.db.profile
+  runesAtStart = nil
+  if not before then return end
+  local free = runes >= before
+  if free == profile.runesFree then return end
+  profile.runesFree = free
+  local text = free and L["That portal cost no rune, so rune warnings are off now."]
+    or L["That portal cost a rune, so rune warnings are back on."]
+  ns.Notify(text, "info", RUNE_NOTICE_SECONDS)
+end
+
 local function warnRunes()
   local runes = ns.RuneCount()
-  if runes < ns.db.profile.runeWarn and not (runes == 0 and Portals:RunesFree()) then
+  learnRunes(runes)
+  local profile = ns.db.profile
+  if not profile.runesFree and runes < profile.runeWarn and not (runes == 0 and Portals:RunesFree()) then
     ns.Notify(string.format(L["Only %d Rune of Portals left."], runes), "bad", RUNE_NOTICE_SECONDS)
   end
   ns.Changed()
+end
+
+function Portals:UNIT_SPELLCAST_START(_, unit, _, spell)
+  if ns.IsSecret(unit) or unit ~= "player" or ns.IsSecret(spell) then return end
+  if ns.PortalBySpell(spell) then runesAtStart = ns.RuneCount() end
 end
 
 function Portals:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, spell)
@@ -132,6 +153,7 @@ end
 
 function Portals:OnEnable()
   self:Refresh()
+  self:RegisterEvent("UNIT_SPELLCAST_START")
   self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
   self:RegisterEvent("SPELLS_CHANGED", "OnPortalsChanged")
   self:RegisterEvent("ZONE_CHANGED_NEW_AREA", "OnPortalsChanged")
