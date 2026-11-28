@@ -147,10 +147,22 @@ function Stats.AverageWithout(list, skipped)
   return days > 0 and gold / days or nil
 end
 
+function Stats.IsSupply(sale)
+  return sale.kind == Stats.SUPPLY
+end
+
+function Stats.Portals(sales)
+  local count = 0
+  for _, sale in ipairs(sales) do
+    if not Stats.IsSupply(sale) then count = count + 1 end
+  end
+  return count
+end
+
 function Stats.Cities(sales)
   local counts, order = {}, {}
   for _, sale in ipairs(sales) do
-    local key = sale.city or "none"
+    local key = Stats.IsSupply(sale) and Stats.SUPPLY or sale.city or "none"
     if not counts[key] then order[#order + 1] = key end
     counts[key] = (counts[key] or 0) + 1
   end
@@ -188,3 +200,4 @@ function Stats.AllTime(days)
 end
 
 Stats.HOUR = HOUR
+Stats.SUPPLY = "supply"

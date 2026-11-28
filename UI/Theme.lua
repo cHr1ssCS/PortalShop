@@ -83,7 +83,10 @@ local CITY_SLOT = {
   shattrath = 6, dalaran = 6,
 }
 
+local SUPPLY_COLOR = { 0.2, 0.72, 0.74 }
+
 function UI.CityColor(key)
+  if key == ns.Stats.SUPPLY then return SUPPLY_COLOR end
   return CITY_COLORS[CITY_SLOT[key] or #CITY_COLORS]
 end
 

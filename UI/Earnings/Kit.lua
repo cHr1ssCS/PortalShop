@@ -58,9 +58,27 @@ function Kit.ShortDate(stamp)
   return string.format(L["%s %d %s"], string.sub(weekday, 1, 3), day, string.sub(monthName, 1, 3))
 end
 
+local COUNT = { water = L["%d water"], food = L["%d food"] }
+
 function Kit.CityName(key)
+  if key == Stats.SUPPLY then return L["Food & water"] end
   local portal = ns.PortalByKey(key)
   return portal and portal.name or L["No city"]
+end
+
+function Kit.SaleName(sale)
+  if not Stats.IsSupply(sale) then return Kit.CityName(sale.city) end
+  local parts = {}
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if (sale[kind] or 0) > 0 then parts[#parts + 1] = string.format(COUNT[kind], sale[kind]) end
+  end
+  return #parts > 0 and table.concat(parts, " + ") or L["Food & water"]
+end
+
+function Kit.SaleIcon(sale)
+  if Stats.IsSupply(sale) then return ns.ItemIcon(sale.item) or UI.UNKNOWN_ICON end
+  local portal = ns.PortalByKey(sale.city)
+  return portal and ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON
 end
 
 local function axisCoins(copper)

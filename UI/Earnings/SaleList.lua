@@ -110,10 +110,9 @@ local function drawShares(order, counts, total)
 end
 
 local function showSale(row, sale)
-  local portal = ns.PortalByKey(sale.city)
   row.time:SetText(date("%H:%M", sale.at))
-  row.icon:SetTexture(portal and ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON)
-  row.city:SetText(Kit.CityName(sale.city))
+  row.icon:SetTexture(Kit.SaleIcon(sale))
+  row.city:SetText(Kit.SaleName(sale))
   row.gold:SetText(UI.Coins(sale.gold or 0, 12))
   local tip = sale.tip or 0
   row.tip:SetShown(tip > 0)
@@ -122,12 +121,18 @@ local function showSale(row, sale)
   row.gold:SetPoint("RIGHT", row, "RIGHT", -10, tip > 0 and 7 or 0)
 end
 
+function SaleList.Title(sales)
+  local count = #sales
+  if Stats.Portals(sales) == count then return count == 1 and L["1 portal"] or string.format(L["%d portals"], count) end
+  return count == 1 and L["1 sale"] or string.format(L["%d sales"], count)
+end
+
 function SaleList.Refresh(entry, selected)
   local sales = entry.data.sales
   local order, counts = Stats.Cities(sales)
   local y = drawShares(order, counts, #sales) + 16
   Place(pieces.listTitle, pieces.side, 0, y)
-  pieces.listTitle:SetText(#sales == 1 and L["1 portal"] or string.format(L["%d portals"], #sales))
+  pieces.listTitle:SetText(SaleList.Title(sales))
   y = y + 24
   Place(pieces.scroll, pieces.side, -6, y, SIDE_W + 12, Kit.DETAIL_H - y - 14)
   pieces.scrollChild:SetHeight(math.max(ROW_H, #sales * ROW_H))
