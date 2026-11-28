@@ -13,7 +13,8 @@ Whispers get answered. "port org pls", "uc", "need to go to Thunder Bluff", typo
 reply has your price in it and the invite goes out right away.
 
 It reads Trade, General, say and yell. Someone writing "WTB port to UC" or "UC > OG" lands on your list.
-If the route starts in a city you're not in, it's ignored.
+If the route starts in a city you're not in, it's ignored, unless you pick people up with teleport scrolls
+or summons and turn on "Pick up people from other cities".
 
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.

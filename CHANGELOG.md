@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Portals that cost no rune, with legacy points or a talent, are noticed after the first one. Then there are no rune warnings, no "out of runes" whisper and no rune count in the window. Shop > Runes has a switch for it too.
+- New option, Shop > Group: Pick up people from other cities. For teleport scrolls or summons. Nobody is removed for joining from another zone, the window tells you where they are, and routes that start in another city are taken.
+- Whispers now say "I'll invite you" instead of "I invite you".
+
 ## 3.1.0
 
 - New: sell conjured food and water. Turn it on on the new Food & water page. Whispers like "got lvl 55 water?" and requests like "WTB mage water" in Trade become orders. Nobody gets invited for them.
