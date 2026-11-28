@@ -31,14 +31,18 @@ function Supplies:Find(key)
 end
 
 local function fill(order, supply)
+  local named = supply.levels or {}
   for _, kind in ipairs(ns.Conjured.KINDS) do
-    if supply[kind] then order[kind] = math.min(ns.TRADE_SLOTS, supply[kind]) end
+    if supply[kind] then
+      order[kind] = math.min(ns.TRADE_SLOTS, supply[kind])
+      local level = named[kind] or supply.level
+      if level then
+        order.levels = order.levels or {}
+        order.levels[kind] = level
+      end
+    end
   end
   if supply.level then order.level = supply.level end
-  for kind, level in pairs(supply.levels or {}) do
-    order.levels = order.levels or {}
-    order.levels[kind] = level
-  end
 end
 
 function Supplies.Level(order, kind)
@@ -63,6 +67,7 @@ function Supplies:Add(name, source, class, supply)
   if source == "whisper" then order.source = source end
   fill(order, supply)
   order.since = GetTime()
+  ns.Dispense:OrderChanged(order)
   return order
 end
 

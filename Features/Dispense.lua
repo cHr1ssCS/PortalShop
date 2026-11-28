@@ -70,6 +70,26 @@ local function putOne(trade, order)
   return missing and "missing" or "done", missing
 end
 
+local function fits(entry, trade, order)
+  local level = levelOf(trade, order, entry.kind)
+  return entry.level <= level and entry.level >= ns.Supplies.Floor(order, entry.kind, level)
+end
+
+local function surplus(trade, order)
+  local kept = { water = 0, food = 0 }
+  for slot = 1, ns.TRADE_SLOTS do
+    local item, count = ns.TradeItem(slot)
+    local entry = ns.Conjured.ByItem(item)
+    if entry then
+      if not fits(entry, trade, order) or kept[entry.kind] >= ns.Conjured.Items(order[entry.kind]) then
+        return slot
+      end
+      kept[entry.kind] = kept[entry.kind] + count
+    end
+  end
+  return nil
+end
+
 local function warnMissing(trade, order, kind)
   local entry = ns.Stock.Wanted(kind, levelOf(trade, order, kind))
   if not entry or run.warned then return end
@@ -102,6 +122,12 @@ function Dispense:Step()
   if not order or run.steps >= MAX_STEPS then return self:Stop() end
   run.steps = run.steps + 1
   if InCombatLockdown() then return self:Next(STEP) end
+  local wrong = surplus(trade, order)
+  if wrong then
+    run.placed[wrong] = nil
+    ns.TakeFromTrade(wrong)
+    return self:Next(STEP)
+  end
   local result, missing = putOne(trade, order)
   if result == "placed" or result == "busy" then return self:Next(STEP) end
   if result == "missing" then
@@ -112,11 +138,20 @@ function Dispense:Step()
   self:Stop()
 end
 
-function Dispense:TRADE_SHOW()
+function Dispense:Begin(delay)
   self:Stop()
   if not ns.Supplies:On() or not ns.db.profile.supplyFill then return end
   run = { steps = 0, used = {}, placed = {} }
-  self:Next(START_DELAY)
+  self:Next(delay)
+end
+
+function Dispense:TRADE_SHOW()
+  self:Begin(START_DELAY)
+end
+
+function Dispense:OrderChanged(order)
+  local trade, current = partner()
+  if trade and current == order then self:Begin(STEP) end
 end
 
 function Dispense:BAG_UPDATE_DELAYED()

@@ -197,6 +197,13 @@ function ns.PutInTrade(bag, slot, tradeSlot, item)
   return false
 end
 
+function ns.TakeFromTrade(slot)
+  if not ClickTradeButton or not ns.CursorEmpty() then return false end
+  pcall(ClickTradeButton, slot)
+  pcall(ClearCursor)
+  return ns.CursorEmpty()
+end
+
 function ns.UnitLevel(unit)
   if not UnitLevel then return nil end
   local ok, level = pcall(UnitLevel, unit)
