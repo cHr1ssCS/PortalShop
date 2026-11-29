@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Someone who takes your portal without paying is now blocked, and the window tells you. Click the note to undo it.
+- Scam reports: five minutes after such a block, other PortalShop mages in the hidden channel and your guild hear about it. On the Blocked players page you can report your own blocks too.
+- Players other mages reported get a red mark in your window, with who reported them and why, and a whisper to trade you before the invite. Nobody is blocked for a report alone, and only first-hand reports are passed on.
+- The Blocked players page shows why and when you blocked someone, and lists the players others reported with a Block button.
+- Two new switches under Shop > Other mages: Share scam reports with other mages, and Reported players pay before the invite. Both start on.
+- New whisper on the Whispers page: Pay first.
+
 ## 3.3.0
 
 - New option, Shop > Customers: Only invite, send no whispers. One switch turns off every whisper PortalShop sends, the price and short payments too, and people still get invited. Your texts on the Whispers page stay as they are.

@@ -43,6 +43,11 @@ first. If you're out of the rank a buyer can use, a button with that water or fo
 your portals. Click it to conjure that rank, and the new stacks go straight into the trade. A mage
 without portals yet can open the shop for food and water alone.
 
+Someone who takes your portal without paying is blocked, and the window tells you so. Click the note to
+undo it. Five minutes later the report goes to other PortalShop mages. Players other mages reported get a
+mark in your window and a whisper to trade you before the invite. Nobody is blocked for a report alone. The
+Blocked players page lists your blocks with why and when, and the players others reported.
+
 It keeps count of gold today, gold per hour, ports sold, tips, sales per city and runes left. The Earnings
 page has a bar for every day of the month. Click a day and you get its total, how long you were open,
 gold per hour, tips, how your gold went up over the day, where everyone went and every single portal.
@@ -101,8 +106,10 @@ It only reads English, and it knows which city you're in by the English name.
 While your shop is open PortalShop joins a hidden channel, PortalShopSync, to talk to other PortalShop
 mages. It sends your PortalShop version, the city you're in, whether your shop is open, and the names of
 the customers you invite or send an offer to. Mages in the same city then leave those customers alone.
-Once after login it also tells your guild which version you run, so you hear about updates. Nothing else
-is sent. Turn it off on the Shop page under Other mages.
+Once after login it also tells your guild which version you run, so you hear about updates. Players you
+report for not paying go to that channel and your guild, with the reason, the city and the time. Only your
+own reports are passed on, never ones you got from others. Nothing else is sent, and nothing of it shows in
+public chat. Turn reports off, or all of it, on the Shop page under Other mages.
 
 `/ps log` keeps the last 100 messages it looked at and what it decided, in your saved variables. Nothing
 leaves your computer.
