@@ -43,6 +43,7 @@ local WHISPERS = {
     L["{city} is open - have a good trip!"],
   },
   noRunes = { L["Sorry, I'm out of runes right now."] },
+  payFirst = { L["It's {price}. Please trade me first, then I'll invite you."] },
   wrongCity = { L["You're in {zone} and I'm in {where}, so I can't port you from here. Please leave the group."] },
   supplyQuote = {
     L["Sure! {goods} is {supplyTotal}. Trade me and it goes right in."],

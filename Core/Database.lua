@@ -42,6 +42,7 @@ local DEFAULTS = {
     shown = true,
     sync = true,
     shareReports = true,
+    payFirst = true,
     adChannels = {},
     whisperText = {},
     whisperOff = {},

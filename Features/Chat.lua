@@ -96,6 +96,10 @@ local function welcome(customer, outcome)
     Customers:Drop(customer)
     return
   end
+  if ns.Group:MustPayFirst(customer) then
+    ns.Group:AskPayFirst(customer)
+    return
+  end
   local held = Customers:Held(customer)
   if customer.dest then
     reply(customer, held and "quoteHeld" or "quote", 30)
@@ -119,7 +123,7 @@ end
 local function followUp(customer, outcome, before)
   local status = customer.status
   local autoInvite = ns.db.profile.autoInvite
-  if autoInvite and (status == "lead" or status == "left" or status == "busy") then
+  if autoInvite and (status == "lead" or status == "left" or status == "busy" or status == "payfirst") then
     welcome(customer, outcome)
     return
   end
@@ -372,6 +376,7 @@ function Chat:PARTY_INVITE_REQUEST(_, sender)
   if ns.Group:IsBlocked(key) or not ns.Portals:CanPort() then return end
   local customer = Customers:Find(key) or Customers:Add(sender, "invite")
   if customer.unit then return end
+  if ns.Group:MustPayFirst(customer) then return ns.Group:AskPayFirst(customer) end
   reply(customer, Customers:Held(customer) and "mineHeld" or "mine", 60)
   ns.Group:Invite(customer)
   ns.Changed()

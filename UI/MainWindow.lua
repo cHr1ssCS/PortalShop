@@ -180,6 +180,7 @@ local STATUS = {
     return L["Waiting for a slot"], C.soft
   end,
   invited = function() return L["Invited"], C.accent end,
+  payfirst = function() return L["Reported, pays first"], C.bad end,
   busy = function() return L["In another group"], C.dim end,
   left = function() return L["Paid, left the group"], C.gold end,
   ported = function() return L["Portal open"], C.accent end,

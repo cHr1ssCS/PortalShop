@@ -12,7 +12,7 @@ local PARTY_SIZE = 5
 local RAID_SIZE = 40
 local MARK_SETTLE = 3
 local NOTICE_SECONDS = 12
-local EXPIRY = { lead = 180, invited = 90, left = 300 }
+local EXPIRY = { lead = 180, invited = 90, left = 300, payfirst = 600 }
 local BUSY_TTL = 120
 local BUSY_WAIT_TTL = 300
 local PORTAL_TTL = 75
@@ -65,8 +65,26 @@ local function noRoom(customer, state)
   end
 end
 
+function Group:MustPayFirst(customer)
+  if not ns.db.profile.payFirst or customer.unit or customer.demo then return false end
+  return ns.Reports.Count(customer.key) > 0 and not Customers:HasPaid(customer)
+end
+
+function Group:AskPayFirst(customer)
+  Customers:SetStatus(customer, "payfirst")
+  reply(customer, "payFirst", 30)
+  local count = ns.Reports.Count(customer.key)
+  local text = count == 1 and L["%s was reported by another mage. They pay before the invite."]
+    or L["%s was reported by %d mages. They pay before the invite."]
+  ns.Notify(string.format(text, customer.name, count), "warn", NOTICE_SECONDS)
+end
+
 function Group:Invite(customer, manual)
   if not ns.Session:IsOpen() then return false end
+  if not manual and self:MustPayFirst(customer) then
+    if customer.status ~= "payfirst" then self:AskPayFirst(customer) end
+    return false
+  end
   if not manual and Customers:Held(customer) then
     holdInvite(customer)
     return false
@@ -248,7 +266,7 @@ end
 local function pumpQueue()
   if not ns.Session:IsOpen() then return end
   for _, customer in ipairs(Customers:All()) do
-    if customer.status == "queued" and not Group:Invite(customer) then return end
+    if customer.status == "queued" and not Group:Invite(customer) and customer.status == "queued" then return end
   end
 end
 

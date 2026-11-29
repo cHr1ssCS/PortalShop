@@ -243,6 +243,7 @@ Settings.MESSAGES = {
     title = L["Payment"],
     { key = "short", text = L["Not enough"], hint = L["They traded less than the price."] },
     { key = "thanks", text = L["Thanks"], hint = L["They paid in full. The portal comes next."] },
+    { key = "payFirst", text = L["Pay first"], hint = L["Other mages reported them. They pay before the invite."] },
     { key = "thanksOpen", text = L["Thanks, portal open"], hint = L["They paid while their portal is already open."] },
     { key = "open", text = L["Portal open"], hint = L["You opened the portal they paid for."] },
   },
