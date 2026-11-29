@@ -1,12 +1,7 @@
 local _, ns = ...
 
-local L = ns.L
 local Customers = {}
 ns.Customers = Customers
-
-local LOGGED = {
-  joined = L["joined"], left = L["left the group"], busy = L["is in another group"], ported = L["portal open"],
-}
 
 local queue = {}
 local byKey = {}
@@ -45,9 +40,8 @@ function Customers:Remove(customer)
 end
 
 function Customers:SetStatus(customer, status)
-  if status ~= customer.status and LOGGED[status] and not customer.demo then
-    ns.Log.Add("group", customer.name, "", LOGGED[status])
-  end
+  local text = status ~= customer.status and not customer.demo and ns.Flow.LogText(status)
+  if text then ns.Log.Add("group", customer.name, "", text) end
   customer.status = status
   customer.since = GetTime()
 end

@@ -104,7 +104,7 @@ end
 local function followUp(customer, outcome, before)
   local status = customer.status
   local autoInvite = ns.db.profile.autoInvite
-  if autoInvite and (status == "lead" or status == "left" or status == "busy" or status == "payfirst") then
+  if autoInvite and ns.Flow.Is(status, "answers") then
     Chat.Welcome(customer, outcome)
     return
   end

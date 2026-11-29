@@ -12,7 +12,6 @@ local PARTY_SIZE = 5
 local RAID_SIZE = 40
 local MARK_SETTLE = 3
 local NOTICE_SECONDS = 12
-local EXPIRY = { lead = 180, invited = 90, left = 300, payfirst = 600 }
 local BUSY_TTL = 120
 local BUSY_WAIT_TTL = 300
 local PORTAL_TTL = 75
@@ -243,7 +242,7 @@ local function settle(customer, present)
   customer.unit = present[customer.key]
   if customer.unit then
     customer.busySince = nil
-    local waiting = status ~= "joined" and status ~= "paid" and status ~= "ported"
+    local waiting = not ns.Flow.Is(status, "grouped")
     local paid = Customers:HasPaid(customer)
     if not wrongCity(customer) and (waiting or (status == "joined" and paid)) then
       Customers:SetStatus(customer, paid and "paid" or "joined")
@@ -288,7 +287,7 @@ local function age(customer, now)
       return true
     end
     if retry then Group:Invite(customer) end
-  elseif EXPIRY[status] and since > EXPIRY[status] then
+  elseif ns.Flow.Expires(status) and since > ns.Flow.Expires(status) then
     Customers:Drop(customer, L["no answer, dropped"])
     return true
   elseif status == "ported" and (since > PORTAL_TTL or (customer.unit and unitGone(customer.unit))) then

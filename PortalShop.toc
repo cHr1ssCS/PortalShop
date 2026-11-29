@@ -64,6 +64,7 @@ Domain\Money.lua
 Domain\Templates.lua
 Domain\Parser.lua
 Domain\Intent.lua
+Domain\Flow.lua
 Domain\Stats.lua
 Domain\Version.lua
 

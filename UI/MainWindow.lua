@@ -210,7 +210,7 @@ local function classColor(customer)
 end
 
 local function paidShare(customer)
-  if customer.status == "paid" or customer.status == "left" or customer.status == "ported" then return 1 end
+  if ns.Flow.Is(customer.status, "settled") then return 1 end
   local paid = customer.paid or 0
   if paid <= 0 then return 0 end
   return paid / (paid + Customers:Owed(customer))
