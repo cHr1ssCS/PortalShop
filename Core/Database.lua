@@ -41,6 +41,7 @@ local DEFAULTS = {
     castKey = "",
     shown = true,
     sync = true,
+    shareReports = true,
     adChannels = {},
     whisperText = {},
     whisperOff = {},

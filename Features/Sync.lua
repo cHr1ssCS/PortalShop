@@ -21,6 +21,9 @@ local JOIN_DELAY = 2
 local SETTLE_DELAY = 15
 local JITTER = 1.5
 local SUPPLY_PREFIX = "supply:"
+local CATCH_UP_GAP = 3600
+local REPORT_LIMIT = 5
+local REPORT_WINDOW = 60
 local CHANNEL_NAME_ARG = 4
 local CHANNEL_BASE_ARG = 9
 local JOIN_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true }
@@ -41,6 +44,8 @@ local greeted = false
 local helloAt = -HELLO_GAP
 local helloCity
 local announced = false
+local caughtUp = {}
+local reportCounts = {}
 
 local function active()
   return ns.db.profile.sync == true
@@ -143,8 +148,19 @@ local function answerGreeting(sender, key, version)
   hello("WHISPER", sender, ns.Session:IsOpen())
 end
 
+local function catchUp(sender, key)
+  if not ns.Reports.Sharing() then return end
+  local now = GetTime()
+  if caughtUp[key] and now - caughtUp[key] < CATCH_UP_GAP then return end
+  local list = ns.Reports.Shared()
+  if #list == 0 then return end
+  caughtUp[key] = now
+  send("WHISPER", sender, "BULK", "reports", list)
+end
+
 local function onHello(sender, key, distribution, version, where, open)
   noteVersion(version)
+  catchUp(sender, key)
   if distribution ~= "CHANNEL" then
     answerGreeting(sender, key, version)
     return
@@ -191,6 +207,27 @@ local function onClaim(sender, key, customerKey, where)
   dropTakenOrder(customerKey)
 end
 
+local function reportsAllowed(key)
+  if not ns.Reports.Sharing() then return false end
+  local now = GetTime()
+  local count = reportCounts[key]
+  if not count or now - count.since > REPORT_WINDOW then
+    count = { since = now, messages = 0 }
+    reportCounts[key] = count
+  end
+  count.messages = count.messages + 1
+  return count.messages <= REPORT_LIMIT
+end
+
+local function onReports(sender, key, kind, list)
+  if not reportsAllowed(key) then return end
+  if kind == "reports" then
+    ns.Reports:Receive(key, sender, list)
+  else
+    ns.Reports:Withdraw(key, list)
+  end
+end
+
 function Sync:OnCommReceived(_, text, distribution, sender)
   sender = ns.Text(sender)
   if not sender or type(text) ~= "string" then return end
@@ -203,7 +240,31 @@ function Sync:OnCommReceived(_, text, distribution, sender)
     onHello(sender, key, distribution, a, b, c)
   elseif kind == "claim" and protocol == PROTOCOL then
     onClaim(sender, key, a, b)
+  elseif kind == "reports" or kind == "unreport" then
+    onReports(sender, key, kind, a)
   end
+end
+
+local function broadcast(kind, list)
+  if not ns.Reports.Sharing() then return false end
+  local sent, id = false, channelId()
+  if id then
+    send("CHANNEL", id, "BULK", kind, list)
+    sent = true
+  end
+  if ns.InGuild() then
+    send("GUILD", nil, "BULK", kind, list)
+    sent = true
+  end
+  return sent
+end
+
+function Sync:SendReports(list)
+  return broadcast("reports", list)
+end
+
+function Sync:WithdrawReports(keys)
+  return broadcast("unreport", keys)
 end
 
 function Sync.SupplyKey(customerKey)

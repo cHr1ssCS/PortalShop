@@ -6,24 +6,97 @@ ns.Reports = Reports
 Reports.MANUAL = "manual"
 Reports.UNPAID = "unpaid"
 
+local SHARE_DELAY = 300
+local TICK = 30
+local BATCH = 50
+
 local function mine()
   return ns.db.global.blockInfo
 end
 
+local function sharing()
+  return ns.db.profile.sync == true and ns.db.profile.shareReports == true
+end
+
+Reports.Sharing = sharing
+
 function Reports.Note(key, reason, city)
-  mine()[key] = { reason = reason or Reports.MANUAL, city = city, at = time() }
+  reason = reason or Reports.MANUAL
+  mine()[key] = {
+    reason = reason, city = city, at = time(), since = GetTime(),
+    share = reason == Reports.UNPAID and ns.db.profile.shareReports == true,
+  }
 end
 
 function Reports.InfoOf(key)
   return mine()[key]
 end
 
+local function withdraw(keys)
+  for first = 1, #keys, BATCH do
+    local part = {}
+    for i = first, math.min(#keys, first + BATCH - 1) do part[#part + 1] = keys[i] end
+    ns.Sync:WithdrawReports(part)
+  end
+end
+
 function Reports.Forget(key)
+  local info = mine()[key]
+  if info and info.sent then withdraw({ key }) end
   mine()[key] = nil
 end
 
 function Reports.ForgetAll()
+  local sent = {}
+  for key, info in pairs(mine()) do
+    if info.sent then sent[#sent + 1] = key end
+  end
+  if #sent > 0 then withdraw(sent) end
   wipe(mine())
+end
+
+function Reports.SetShared(key, on)
+  local info = mine()[key]
+  if not info then return end
+  if not on and info.sent then withdraw({ key }) end
+  info.share, info.sent = on == true, nil
+  ns.Changed()
+end
+
+local function wire(key, info)
+  return {
+    key = key, name = ns.db.global.blocked[key] or key, at = info.at, city = info.city,
+    reason = info.reason == Reports.UNPAID and "unpaid" or "scam",
+  }
+end
+
+local function due(info, now)
+  if not info.share or info.sent then return false end
+  if info.reason ~= Reports.UNPAID or not info.since or info.since > now then return true end
+  return now - info.since >= SHARE_DELAY
+end
+
+function Reports:Tick()
+  if not sharing() then return end
+  local now, list, keys = GetTime(), {}, {}
+  for key, info in pairs(mine()) do
+    if due(info, now) and #list < BATCH then
+      list[#list + 1] = wire(key, info)
+      keys[#keys + 1] = key
+    end
+  end
+  if #list == 0 or not ns.Sync:SendReports(list) then return end
+  for _, key in ipairs(keys) do mine()[key].sent = true end
+end
+
+function Reports.Shared()
+  local list, now = {}, time()
+  for key, info in pairs(mine()) do
+    if info.sent and now - info.at <= 30 * 86400 then list[#list + 1] = wire(key, info) end
+  end
+  table.sort(list, function(a, b) return a.at > b.at end)
+  for i = #list, BATCH + 1, -1 do list[i] = nil end
+  return list
 end
 
 local KEEP_SECONDS = 30 * 86400
@@ -146,4 +219,5 @@ end
 
 function Reports:OnEnable()
   self:Prune()
+  self:ScheduleRepeatingTimer("Tick", TICK)
 end
