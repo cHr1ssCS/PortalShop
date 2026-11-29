@@ -142,6 +142,7 @@ local function portalWhisper(customer, parsed, msg)
   end
   local fresh = customer == nil
   customer = customer or Customers:Add(msg.sender, "whisper", msg.class)
+  customer.replied = true
   local before = customer.dest
   local outcome
   if Chat.FromElsewhere(parsed) then
@@ -229,6 +230,7 @@ local function inviteFailed(customer, outcome)
   elseif customer.paid > 0 then
     Customers:SetStatus(customer, "left")
   else
+    ns.Leads.Declined(customer.key)
     Customers:Drop(customer, L["declined the invite"])
   end
   ns.Changed()

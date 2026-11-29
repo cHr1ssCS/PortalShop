@@ -127,6 +127,10 @@ function Group:Thank(customer)
 end
 
 function Group:Busy(customer)
+  if customer.source == "channel" and not customer.replied then
+    Customers:Drop(customer, L["already in another group, dropped"])
+    return
+  end
   Customers:SetStatus(customer, "busy")
   customer.busySince = customer.busySince or GetTime()
   if ns.db.profile.retryBusy then

@@ -7,8 +7,20 @@ ns.Leads = Leads
 local Customers, Parser, Intent = ns.Customers, ns.Parser, ns.Intent
 
 local OFFER_GAP = 1800
+local DECLINE_QUIET = 1800
 
-local offeredAt = {}
+local offeredAt, declinedAt = {}, {}
+
+function Leads.Declined(key)
+  declinedAt[key] = GetTime()
+end
+
+local function declinedRecently(key)
+  local at = declinedAt[key]
+  if at and GetTime() - at < DECLINE_QUIET then return true end
+  declinedAt[key] = nil
+  return false
+end
 
 local function reply(customer, template, window)
   ns.Messages:Reply(customer, template, window)
@@ -24,6 +36,7 @@ end
 
 local function skipReason(parsed, msg)
   if isMage(msg) then return L["ignored: sender is a mage"] end
+  if declinedRecently(msg.key) then return L["ignored: declined your invite"] end
   if ns.Chat.FromElsewhere(parsed) then return L["ignored: starts in another city"] end
   if parsed.dest and not ns.Portals:Get(parsed.dest) then return L["ignored: city not offered"] end
   return nil
