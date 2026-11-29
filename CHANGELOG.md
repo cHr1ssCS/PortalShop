@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.4.1
 
 - Fixed: catching someone who took your portal without paying caused an "action blocked" error. They are now removed from the group on your next key press.
 
