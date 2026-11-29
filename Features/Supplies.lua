@@ -49,8 +49,7 @@ function Supplies.Level(order, kind)
   return order.levels and order.levels[kind] or order.level
 end
 
-function Supplies.Floor(order, kind, level)
-  if not Supplies.Level(order, kind) then return 0 end
+function Supplies.Floor(kind, level)
   local offer = ns.Stock.Offer(kind, level)
   return offer and offer.level or 0
 end

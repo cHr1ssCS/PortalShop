@@ -276,9 +276,9 @@ local function later(fn, request)
   end
 end
 
-local function inStock(supply)
+local function inStock(order)
   for _, kind in ipairs(ns.Conjured.KINDS) do
-    if supply[kind] and ns.Stock.Best(kind, supply.level) then return true end
+    if order[kind] and ns.Stock.Count(ns.Conjure.Promise(order, kind)) > 0 then return true end
   end
   return false
 end

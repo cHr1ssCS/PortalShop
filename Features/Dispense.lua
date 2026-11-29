@@ -43,11 +43,6 @@ local function pick(kind, level, floor)
   return entry, found
 end
 
-local function levelOf(trade, order, kind)
-  local cap = ns.Conjured.MAX_LEVEL
-  return math.min(trade.level or cap, ns.Supplies.Level(order, kind) or cap)
-end
-
 local function place(entry, stack, slot)
   if not ns.PutInTrade(stack.bag, stack.slot, slot, entry.item) then return "busy" end
   run.used[stack.bag .. ":" .. stack.slot] = true
@@ -55,14 +50,14 @@ local function place(entry, stack, slot)
   return "placed"
 end
 
-local function putOne(trade, order)
+local function putOne(order)
   local given, free = readSlots()
   local missing
   for _, kind in ipairs(ns.Conjured.KINDS) do
     if given[kind] < ns.Conjured.Items(order[kind]) then
       if not free then return "full" end
-      local level = levelOf(trade, order, kind)
-      local entry, stack = pick(kind, level, ns.Supplies.Floor(order, kind, level))
+      local level = ns.Conjure.LevelOf(order, kind)
+      local entry, stack = pick(kind, level, ns.Supplies.Floor(kind, level))
       if entry then return place(entry, stack, free) end
       missing = missing or kind
     end
@@ -70,18 +65,18 @@ local function putOne(trade, order)
   return missing and "missing" or "done", missing
 end
 
-local function fits(entry, trade, order)
-  local level = levelOf(trade, order, entry.kind)
-  return entry.level <= level and entry.level >= ns.Supplies.Floor(order, entry.kind, level)
+local function fits(entry, order)
+  local level = ns.Conjure.LevelOf(order, entry.kind)
+  return entry.level <= level and entry.level >= ns.Supplies.Floor(entry.kind, level)
 end
 
-local function surplus(trade, order)
+local function surplus(order)
   local kept = { water = 0, food = 0 }
   for slot = 1, ns.TRADE_SLOTS do
     local item, count = ns.TradeItem(slot)
     local entry = ns.Conjured.ByItem(item)
     if entry then
-      if not fits(entry, trade, order) or kept[entry.kind] >= ns.Conjured.Items(order[entry.kind]) then
+      if not fits(entry, order) or kept[entry.kind] >= ns.Conjured.Items(order[entry.kind]) then
         return slot
       end
       kept[entry.kind] = kept[entry.kind] + count
@@ -91,7 +86,7 @@ local function surplus(trade, order)
 end
 
 local function warnMissing(trade, order, kind)
-  local entry = ns.Stock.Wanted(kind, levelOf(trade, order, kind))
+  local entry = ns.Stock.Wanted(kind, ns.Conjure.LevelOf(order, kind))
   if not entry or run.warned then return end
   run.warned = true
   local who = trade.level and string.format(L["%s (%d)"], trade.name, trade.level) or trade.name
@@ -122,13 +117,13 @@ function Dispense:Step()
   if not order or run.steps >= MAX_STEPS then return self:Stop() end
   run.steps = run.steps + 1
   if InCombatLockdown() then return self:Next(STEP) end
-  local wrong = surplus(trade, order)
+  local wrong = surplus(order)
   if wrong then
     run.placed[wrong] = nil
     ns.TakeFromTrade(wrong)
     return self:Next(STEP)
   end
-  local result, missing = putOne(trade, order)
+  local result, missing = putOne(order)
   if result == "placed" or result == "busy" then return self:Next(STEP) end
   if result == "missing" then
     run.waiting = true

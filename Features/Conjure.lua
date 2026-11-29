@@ -3,21 +3,8 @@ local _, ns = ...
 local Conjure = {}
 ns.Conjure = Conjure
 
-local function partnerLevel(key)
-  local trade = ns.Trade:Current()
-  if trade and trade.name and ns.Key(trade.name) == key then return trade.level end
-  return nil
-end
-
-local function groupLevel(key)
-  local customer = ns.Customers:Find(key)
-  return customer and customer.unit and ns.UnitLevel(customer.unit) or nil
-end
-
 function Conjure.LevelOf(order, kind)
-  local cap = ns.Conjured.MAX_LEVEL
-  local level = partnerLevel(order.key) or groupLevel(order.key) or cap
-  return math.min(level, ns.Supplies.Level(order, kind) or cap)
+  return ns.Supplies.Level(order, kind) or ns.Conjured.MAX_LEVEL
 end
 
 local function usable(kind, level, floor)
@@ -50,7 +37,7 @@ function Conjure.Needs()
     if not order.demo then
       for _, kind in ipairs(ns.Conjured.KINDS) do
         local level = Conjure.LevelOf(order, kind)
-        local floor = ns.Supplies.Floor(order, kind, level)
+        local floor = ns.Supplies.Floor(kind, level)
         local missing = ns.Conjured.Items(order[kind]) - usable(kind, level, floor)
         local entry = missing > 0 and ns.Conjured.Best(kind, level, known)
         if entry and entry.level >= floor then add(needs, bySpell, entry, missing, order.name) end
@@ -61,10 +48,10 @@ function Conjure.Needs()
 end
 
 function Conjure.Promise(order, kind)
-  if not ns.Supplies.Level(order, kind) then return nil end
-  local level = Conjure.LevelOf(order, kind)
+  local named = ns.Supplies.Level(order, kind)
+  local level = named or ns.Conjured.MAX_LEVEL
   local entry, asked = ns.Stock.Offer(kind, level), ns.Conjured.Best(kind, level)
-  return entry, entry ~= nil and asked ~= nil and entry.rank < asked.rank
+  return entry, named ~= nil and entry ~= nil and asked ~= nil and entry.rank < asked.rank
 end
 
 function Conjure.Key(needs)

@@ -85,7 +85,7 @@ local function showRanks(rows, empty)
 end
 
 local function ranks(col)
-  col:Caption(L["What you can conjure or carry. Each buyer gets the best rank their level can use."], nil, COLUMN)
+  col:Caption(L["What you can conjure or carry. Buyers get your best rank unless they name a level."], nil, COLUMN)
   col:Take(40)
   local empty = col:Caption(L["You know no conjure spell on this character."], C.soft, COLUMN)
   local rows = {}
