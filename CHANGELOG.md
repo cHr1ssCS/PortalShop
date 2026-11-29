@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.4.0
 
 - Someone who takes your portal without paying is now blocked, and the window tells you. Click the note to undo it.
 - Scam reports: five minutes after such a block, other PortalShop mages in the hidden channel and your guild hear about it. On the Blocked players page you can report your own blocks too.
