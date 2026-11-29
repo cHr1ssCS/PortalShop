@@ -433,3 +433,25 @@ function UI.Credit(parent, onClick, clickHint)
   if onClick then logo:SetScript("OnClick", onClick) end
   return holder
 end
+
+local REPORT_DATE = "%d %b"
+local REPORT_LINES = 3
+
+function UI.ReasonText(reason, city)
+  if reason ~= ns.Reports.UNPAID then return L["did not pay"] end
+  local portal = ns.PortalByKey(city)
+  if not portal then return L["took a portal without paying"] end
+  return string.format(L["took a portal to %s without paying"], portal.name)
+end
+
+function UI.ReportLines(key)
+  local list = ns.Reports.Of(key)
+  if #list == 0 then return nil end
+  local lines = {}
+  for i = 1, math.min(#list, REPORT_LINES) do
+    local report = list[i]
+    lines[i] = string.format(L["%s, %s: %s"], report.mage, date(REPORT_DATE, report.at),
+      UI.ReasonText(report.reason, report.city))
+  end
+  return table.concat(lines, "\n")
+end

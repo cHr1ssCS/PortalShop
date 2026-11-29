@@ -260,6 +260,13 @@ local function orderIcon(order)
   return nil
 end
 
+local function customerHint(row)
+  local hint = L["Click whispers the price and invites, if they are not in your group yet."]
+  local reports = row.customer and UI.ReportLines(row.customer.key)
+  if not reports then return hint end
+  return hint .. "\n\n" .. UI.Colored(L["Reported by other mages:"], C.bad) .. "\n" .. reports
+end
+
 local function buildRow(index)
   local row = CreateFrame("Button", nil, list)
   row:SetSize(INNER, ROW_HEIGHT)
@@ -293,7 +300,7 @@ local function buildRow(index)
   row.pay:SetHeight(2)
   row.badge = UI.Icon(row, BADGE)
   row:SetScript("OnClick", function() rowClicked(row) end)
-  UI.Tooltip(row, L["Customer"], L["Click whispers the price and invites, if they are not in your group yet."])
+  UI.Tooltip(row, L["Customer"], customerHint)
   rows[index] = row
   return row
 end
@@ -311,7 +318,8 @@ local function showRow(row, customer, y)
   local text, color = statusOf(customer)
   local class = classColor(customer)
   row.dest.icon:SetTexture(portal and ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON)
-  row.name:SetText(customer.name)
+  local flag = ns.Reports.Count(customer.key) > 0 and UI.Colored("! ", C.bad) or ""
+  row.name:SetText(flag .. customer.name)
   UI.Color(row.name, class or C.text)
   row.name:SetAlpha(customer.status == "lead" and 0.7 or 1)
   row.status:SetText(text)
