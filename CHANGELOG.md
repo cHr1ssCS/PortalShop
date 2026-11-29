@@ -13,6 +13,7 @@
 - Chat is read better: "anyone selling port to uc?" and "who sells ports" are requests now, and group searches like "lfm deadmines, need port to org" are not.
 - A line posted in two channels at once is read once.
 - A portal you open without anyone having paid for it is a gift. Nobody who takes it is blocked or reported anymore.
+- The "Please leave the group" whisper to someone in another city can be turned off on the Whispers page.
 - The log keeps 300 lines and says why a line was skipped, like "ignored: seller ad". The same line from the same player within ten minutes is kept once with a count. It also shows what became of each customer: joined, paid, declined, in another group, done.
 
 ## 3.4.1

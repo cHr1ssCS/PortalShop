@@ -56,7 +56,7 @@ local WHISPERS = {
 
 local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
-  short = true, supplyAdded = true, supplyThanks = true,
+  short = true, supplyAdded = true, supplyThanks = true, wrongCity = true,
 }
 
 local ADS_ONE = {
