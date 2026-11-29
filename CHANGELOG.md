@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.0
 
 - Buyers now get your best water and food, whatever their level. Only someone who names a level or a rank, like "lvl 45 water" or "spring water", gets exactly that. No second trade for someone who wanted better water than their level.
 - Your ads say which level you make: "Also selling level 55 water and food, 30s a stack." Your own ad line can use {supplies} for that.
