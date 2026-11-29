@@ -19,7 +19,7 @@ end
 local function catch(watch)
   local customer, portal = watch.customer, watch.portal
   ns.Log.Add("portal", customer.name, portal.name, L["took the portal without paying"])
-  ns.Group:Block(customer.name, ns.Reports.UNPAID, portal.key)
+  ns.Group:Block(customer.name, ns.Reports.UNPAID, portal.key, true)
   local text = L["%s took your portal to %s without paying. Blocked. Click here to undo."]
   ns.Notify(string.format(text, customer.name, portal.name), "bad", NOTICE_SECONDS, function()
     ns.Group:Unblock(customer.name)

@@ -153,7 +153,7 @@ function Group:Engage(customer)
   ns.Changed()
 end
 
-function Group:Block(name, reason, city)
+function Group:Block(name, reason, city, later)
   local key = ns.Key(name)
   ns.db.global.blocked[key] = name
   ns.Reports.Note(key, reason, city)
@@ -161,7 +161,7 @@ function Group:Block(name, reason, city)
   if customer then
     if customer.unit then queueKick(customer) end
     Customers:Drop(customer)
-    self:FlushKicks(true)
+    if not later then self:FlushKicks(true) end
   end
   local order = ns.Supplies:Find(key)
   if order then ns.Supplies:Drop(order) end
