@@ -119,6 +119,7 @@ end
 local function valid(item, now)
   if type(item) ~= "table" or type(item.key) ~= "string" or type(item.name) ~= "string" then return false end
   if #item.key == 0 or #item.key > KEY_MAX or ns.Key(item.name) ~= item.key then return false end
+  if string.find(item.name, "|", 1, true) then return false end
   if not WIRE[item.reason] or (item.city ~= nil and not ns.PortalByKey(item.city)) then return false end
   return type(item.at) == "number" and item.at <= now + FUTURE_SLACK and now - item.at <= KEEP_SECONDS
 end
@@ -199,8 +200,10 @@ end
 function Reports.Of(key)
   local entry = key and others()[key]
   if not entry then return {} end
-  local list = {}
-  for _, report in pairs(entry.by) do list[#list + 1] = report end
+  local list, now = {}, time()
+  for _, report in pairs(entry.by) do
+    if now - report.at <= KEEP_SECONDS then list[#list + 1] = report end
+  end
   table.sort(list, function(a, b) return a.at > b.at end)
   return list
 end
