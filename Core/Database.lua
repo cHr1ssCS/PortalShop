@@ -94,6 +94,7 @@ function Database.Upgrade(profile)
     profile.whisperOff.open = true
   end
   profile.thank = nil
+  if rawget(profile, "inviteChat") == false and rawget(profile, "autoOffer") == nil then profile.autoOffer = false end
 end
 
 function Database.Open()
