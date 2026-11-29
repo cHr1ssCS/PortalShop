@@ -119,7 +119,8 @@ local function ads()
   }
   args.adText = {
     type = "input", order = after + 1, name = L["Your own ad line"], width = "full",
-    desc = L["Leave empty for the built-in lines. {cities}, {price} and {where} are filled in."],
+    desc =
+      L["Leave empty for the built-in lines. {cities}, {price}, {where}, {supplies} and {supplyPrice} are filled in."],
     get = function() return profile().adText end,
     set = function(_, text) Settings.SetAdText(text) changed() end,
   }

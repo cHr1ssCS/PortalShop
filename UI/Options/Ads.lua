@@ -121,7 +121,9 @@ local function adLine(col)
   local parent = col.parent
   Kit.Field(parent, col.x, col:Take(Kit.FIELD_HEIGHT + 6), COLUMN, function() return profile().adText end,
     Settings.SetAdText)
-  col:Caption(L["Leave empty for the built-in lines. {cities}, {price} and {where} are filled in."], nil, COLUMN)
+  col:Caption(
+    L["Leave empty for the built-in lines. {cities}, {price}, {where}, {supplies} and {supplyPrice} are filled in."],
+    nil, COLUMN)
   col:Take(40)
   local box = CreateFrame("Frame", nil, parent)
   box:SetSize(COLUMN, PREVIEW_HEIGHT)

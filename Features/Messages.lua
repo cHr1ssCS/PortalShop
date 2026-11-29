@@ -76,16 +76,27 @@ local GOODS = {
   food = { L["a stack of food"], L["%d stacks of food"] },
 }
 
-local AD_SUPPLIES = L["Water and food too, {supplyPrice} a stack."]
+local AD_SUPPLIES = L["Also selling {supplies}, {supplyPrice} a stack."]
 
 local ADS_SUPPLIES_ONLY = {
-  L["WTS Mage water and food, {supplyPrice} a stack. Whisper me and trade, you get the best for your level."],
-  L["WTS Conjured water and food, {supplyPrice} per stack of 20. /w me your level and trade me."],
+  L["WTS {supplies}, {supplyPrice} a stack. Whisper me and trade me, lower levels too."],
+  L["WTS Conjured {supplies}, {supplyPrice} per stack of 20. /w me and trade me."],
 }
 
 local repliedAt = {}
 local outbox = {}
 local pumping = false
+
+local function supplies()
+  local water, food = ns.Stock.Offer("water"), ns.Stock.Offer("food")
+  if water and food and water.level == food.level then
+    return string.format(L["level %d water and food"], water.level)
+  end
+  if water and food then return string.format(L["level %d water and level %d food"], water.level, food.level) end
+  if water then return string.format(L["level %d water"], water.level) end
+  if food then return string.format(L["level %d food"], food.level) end
+  return L["water and food"]
+end
 
 local function goodsPart(order, kind, stacks)
   local entry, best = ns.Conjure.Promise(order, kind)
@@ -111,6 +122,7 @@ local function addSupply(out, customer)
   local each = ns.db.profile.supplyPrice
   out.goods = goodsText(order)
   out.supplyPrice = ns.Money.Text(each)
+  out.supplies = supplies()
   out.supplyTotal = ns.Money.Text(ns.Supplies:Stacks(order) * each)
   return out
 end
@@ -244,5 +256,6 @@ function Messages:Ad(index)
     cities = ns.Portals:Cities(),
     where = ns.Portals:Where(),
     supplyPrice = ns.Money.Text(profile.supplyPrice),
+    supplies = supplies(),
   })
 end
