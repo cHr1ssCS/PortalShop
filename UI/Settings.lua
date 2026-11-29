@@ -141,10 +141,13 @@ Settings.CUSTOMERS = {
     hint = L["No invites, ads or offers until it closes."],
   },
   { key = "readChannels", text = L["Watch Trade, General, say and yell"] },
-  { key = "inviteChat", text = L["Invite people asking in chat"], hint = L["In Trade they get a whisper first."] },
   {
     key = "autoOffer", text = L["Whisper an offer to people asking in chat"],
-    hint = L["Unasked whispers can get you reported."],
+    hint = L["One whisper per player every 30 minutes. They get the invite once they answer."],
+  },
+  {
+    key = "inviteChat", text = L["Invite people asking near you right away"],
+    hint = L["Say, yell, General and routes from your city. Unasked invites can get you reported."],
   },
   { key = "declineInvites", text = L["Decline group invites and invite them instead"] },
   {

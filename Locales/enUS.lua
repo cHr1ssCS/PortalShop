@@ -251,10 +251,10 @@ L["Every whisper stays off, the price and short payments too. Your texts on the 
 L["Pause while a portal is open"] = true
 L["No invites, ads or offers until it closes."] = true
 L["Watch Trade, General, say and yell"] = true
-L["Invite people asking in chat"] = true
-L["In Trade they get a whisper first."] = true
 L["Whisper an offer to people asking in chat"] = true
-L["Unasked whispers can get you reported."] = true
+L["One whisper per player every 30 minutes. They get the invite once they answer."] = true
+L["Invite people asking near you right away"] = true
+L["Say, yell, General and routes from your city. Unasked invites can get you reported."] = true
 L["Decline group invites and invite them instead"] = true
 L["Keep inviting people who are in a group"] = true
 L["Off: they get one invite and a whisper to message you once they are free."] = true
