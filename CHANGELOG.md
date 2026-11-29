@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Buyers now get your best water and food, whatever their level. Only someone who names a level or a rank, like "lvl 45 water" or "spring water", gets exactly that. No second trade for someone who wanted better water than their level.
+- Your ads say which level you make: "Also selling level 55 water and food, 30s a stack." Your own ad line can use {supplies} for that.
+- Whispers name the water and food with its level, like "a stack of Crystal Water (level 55)". So does the offer to people asking in chat.
+- The trade line tells you when a buyer is below the level of the water or food in the trade.
+
 ## 3.4.1
 
 - Fixed: catching someone who took your portal without paying caused an "action blocked" error. They are now removed from the group on your next key press.

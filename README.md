@@ -36,12 +36,13 @@ rest of a short payment.
 
 Three ad lines rotate with your city, destinations and price filled in. You can also write your own.
 
-It sells conjured food and water too, once you turn that on. "got lvl 55 water?" or "WTB mage water"
-becomes an order without an invite. When they trade you, the best water and food their level can use goes
-in from your bags, at one price per stack of 20. A portal and water in one trade are split, the water
-first. If you're out of the rank a buyer can use, a button with that water or food shows up next to
-your portals. Click it to conjure that rank, and the new stacks go straight into the trade. A mage
-without portals yet can open the shop for food and water alone.
+It sells conjured food and water too, once you turn that on. Your ads say which level you make.
+"got lvl 55 water?" or "WTB mage water" becomes an order without an invite, and the whisper names the
+water and food they get. When they trade you, your best water and food goes in from your bags, or the
+level they named, at one price per stack of 20. If they are below the level of that water, the trade
+line tells you. A portal and water in one trade are split, the water first. If you're out of that rank,
+a button with that water or food shows up next to your portals. Click it to conjure it, and the new
+stacks go straight into the trade. A mage without portals yet can open the shop for food and water alone.
 
 Someone who takes your portal without paying is blocked, and the window tells you so. Click the note to
 undo it. Five minutes later the report goes to other PortalShop mages. Players other mages reported get a
