@@ -238,6 +238,10 @@ L["Legacy points or a talent: no rune warnings, no out of runes whisper. Turns o
 L["Show the minimap button"] = true
 L["Work together with other PortalShop mages"] = true
 L["Mages in the same city skip a customer one of them already has. Needs a hidden channel while open."] = true
+L["Share scam reports with other mages"] = true
+L["Name, reason and time of players who took a portal unpaid. Never in public chat."] = true
+L["Reported players pay before the invite"] = true
+L["Players other mages reported get a whisper to trade you first."] = true
 L["Sell food and water"] = true
 L["Whispers and chat asking for conjured food or water become orders. Nobody is invited for them."] = true
 L["Put orders into the trade"] = true

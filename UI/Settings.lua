@@ -188,6 +188,14 @@ Settings.MAGES = {
       ns.Sync:Apply()
     end,
   },
+  {
+    key = "shareReports", text = L["Share scam reports with other mages"],
+    hint = L["Name, reason and time of players who took a portal unpaid. Never in public chat."],
+  },
+  {
+    key = "payFirst", text = L["Reported players pay before the invite"],
+    hint = L["Players other mages reported get a whisper to trade you first."],
+  },
 }
 
 Settings.SUPPLIES = {
