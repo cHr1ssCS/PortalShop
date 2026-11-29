@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New option, Shop > Customers: Only invite, send no whispers. One switch turns off every whisper PortalShop sends, the price and short payments too, and people still get invited. Your texts on the Whispers page stay as they are.
+
 ## 3.2.0
 
 - Portals that cost no rune, with legacy points or a talent, are noticed after the first one. Then there are no rune warnings, no "out of runes" whisper and no rune count in the window. Shop > Runes has a switch for it too.
