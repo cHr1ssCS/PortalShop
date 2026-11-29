@@ -6,13 +6,15 @@ local C = UI.C
 
 local INSET = 14
 local ROW_HEIGHT = 46
+local HEADER_HEIGHT = 40
 local DATE_FORMAT = "%d %b"
 local SCROLL_STEP = ROW_HEIGHT * 2
-local UNBLOCK_WIDTH = 80
+local BUTTON_WIDTH = 80
+local BUTTON_ROOM = BUTTON_WIDTH * 2 + 36
 local CLEAR_WIDTH = 140
 local WIDTH = ns.Hub.BODY_WIDTH - INSET * 2
 
-local child, empty
+local child, empty, header
 local rows = {}
 
 local function names()
@@ -31,10 +33,41 @@ local function reasonText(key)
   return string.format(L["Took your portal to %s without paying, %s"], portal and portal.name or L["a city"], when)
 end
 
+local function reportText(entry)
+  local last = entry.latest
+  local text = string.format(L["%s, %s: %s"], last.mage, date(DATE_FORMAT, last.at),
+    UI.ReasonText(last.reason, last.city))
+  if entry.count == 1 then return text end
+  return string.format(L["%d mages. Last: %s"], entry.count, text)
+end
+
+local function textButton(row, x, onClick)
+  local button = CreateFrame("Button", nil, row)
+  button:SetSize(BUTTON_WIDTH, 24)
+  button:SetPoint("RIGHT", x, 0)
+  button.label = UI.Title(button, 13, C.accent, "RIGHT")
+  button.label:SetPoint("RIGHT")
+  button:HookScript("OnEnter", function() UI.Color(button.label, C.text) end)
+  button:HookScript("OnLeave", function() UI.Color(button.label, C.accent) end)
+  button:SetScript("OnClick", function()
+    onClick(row)
+    ns.Changed()
+  end)
+  return button
+end
+
+local function primaryClicked(row)
+  if row.kind == "mine" then ns.Group:Unblock(row.who) else ns.Group:Block(row.who) end
+end
+
+local function shareClicked(row)
+  local info = ns.Reports.InfoOf(row.key)
+  ns.Reports.SetShared(row.key, not (info and info.share))
+end
+
 local function buildRow(index)
   local row = CreateFrame("Frame", nil, child)
   row:SetSize(WIDTH, ROW_HEIGHT)
-  row:SetPoint("TOPLEFT", 0, -(index - 1) * ROW_HEIGHT)
   if index > 1 then
     local rule = row:CreateTexture(nil, "BORDER")
     rule:SetPoint("TOPLEFT")
@@ -46,35 +79,64 @@ local function buildRow(index)
   row.name:SetPoint("TOPLEFT", 14, -8)
   row.reason = UI.Label(row, 12, C.dim)
   row.reason:SetPoint("TOPLEFT", 14, -26)
-  local unblock = CreateFrame("Button", nil, row)
-  unblock:SetSize(UNBLOCK_WIDTH, 24)
-  unblock:SetPoint("RIGHT", -12, 0)
-  local label = UI.Title(unblock, 13, C.accent, "RIGHT")
-  label:SetPoint("RIGHT")
-  label:SetText(L["Unblock"])
-  unblock:HookScript("OnEnter", function() UI.Color(label, C.text) end)
-  unblock:HookScript("OnLeave", function() UI.Color(label, C.accent) end)
-  unblock:SetScript("OnClick", function()
-    ns.Group:Unblock(row.who)
-    ns.Changed()
-  end)
+  row.reason:SetWidth(WIDTH - 14 - BUTTON_ROOM)
+  row.primary = textButton(row, -12, primaryClicked)
+  row.share = textButton(row, -24 - BUTTON_WIDTH, shareClicked)
   rows[index] = row
   return row
 end
 
+local function place(index, y)
+  local row = rows[index] or buildRow(index)
+  row:ClearAllPoints()
+  row:SetPoint("TOPLEFT", 0, -y)
+  row:Show()
+  return row, y + ROW_HEIGHT
+end
+
+local function placeMine(index, entry, y)
+  local row, after = place(index, y)
+  row.kind, row.key, row.who = "mine", entry.key, entry.name
+  row.name:SetText(entry.name)
+  row.reason:SetText(reasonText(entry.key))
+  row.primary.label:SetText(L["Unblock"])
+  local info = ns.Reports.InfoOf(entry.key)
+  row.share:SetShown(ns.Reports.Sharing())
+  row.share.label:SetText(info and info.share and L["Reported"] or L["Report"])
+  return after
+end
+
+local function placeTheirs(index, entry, y)
+  local row, after = place(index, y)
+  row.kind, row.key, row.who = "theirs", entry.key, entry.name
+  row.name:SetText(entry.name)
+  row.reason:SetText(reportText(entry))
+  row.primary.label:SetText(L["Block"])
+  row.share:Hide()
+  return after
+end
+
 local function refresh()
   if not child then return end
-  local list = names()
-  for i, entry in ipairs(list) do
-    local row = rows[i] or buildRow(i)
-    row.who = entry.name
-    row.name:SetText(entry.name)
-    row.reason:SetText(reasonText(entry.key))
-    row:Show()
+  local mine, theirs = names(), ns.Reports.Listed()
+  local y, index = 0, 0
+  for _, entry in ipairs(mine) do
+    index = index + 1
+    y = placeMine(index, entry, y)
   end
-  for i = #list + 1, #rows do rows[i]:Hide() end
-  child:SetHeight(math.max(1, #list * ROW_HEIGHT))
-  empty:SetShown(#list == 0)
+  header:SetShown(#theirs > 0)
+  if #theirs > 0 then
+    header:ClearAllPoints()
+    header:SetPoint("TOPLEFT", 14, -(y + 16))
+    y = y + HEADER_HEIGHT
+  end
+  for _, entry in ipairs(theirs) do
+    index = index + 1
+    y = placeTheirs(index, entry, y)
+  end
+  for i = index + 1, #rows do rows[i]:Hide() end
+  child:SetHeight(math.max(1, y))
+  empty:SetShown(#mine == 0 and #theirs == 0)
 end
 
 local function build(page)
@@ -89,6 +151,9 @@ local function build(page)
   child = CreateFrame("Frame", nil, scroll)
   child:SetSize(WIDTH, 1)
   scroll:SetScrollChild(child)
+  header = UI.Title(child, 13, C.bad)
+  header:SetText(L["Reported by other mages"])
+  header:Hide()
   empty = UI.Wrapped(UI.Label(card, 14, C.dim), WIDTH - 28)
   empty:SetPoint("TOPLEFT", 14, -14)
   empty:SetText(L["Nobody is blocked. Shift-click the X next to a customer to block them."])

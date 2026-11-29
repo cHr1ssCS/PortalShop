@@ -56,8 +56,11 @@ function Reports.ForgetAll()
 end
 
 function Reports.SetShared(key, on)
+  if not mine()[key] then
+    if not on then return end
+    Reports.Note(key, Reports.MANUAL)
+  end
   local info = mine()[key]
-  if not info then return end
   if not on and info.sent then withdraw({ key }) end
   info.share, info.sent = on == true, nil
   ns.Changed()
