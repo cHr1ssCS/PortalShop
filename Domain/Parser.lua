@@ -41,8 +41,6 @@ local LEVEL_WORD = set({ "lvl", "lv", "level", "l" })
 local TOP = set({ "top", "best", "highest", "max" })
 local STACK_WORD = set({ "stack", "stacks", "stax" })
 local RANK_LEVEL = { [15] = true, [25] = true, [35] = true, [45] = true, [55] = true }
-local SUPPLY_WORDS = 10
-local SHORT_SUPPLY = 5
 local JOINED = {
   { " thunder bluff ", " thunderbluff " },
   { " thunder to bluff ", " thunderbluff " },
@@ -207,7 +205,7 @@ end
 
 function Parser.Parse(message)
   local words, text = tokens(message)
-  local result = { words = #words, dests = 0, list = {}, supply = readSupply(words) }
+  local result = { words = #words, tokens = words, dests = 0, list = {}, supply = readSupply(words) }
   local seen, cities = {}, {}
   for i, word in ipairs(words) do
     if PORTAL[word] then result.portal = true end
@@ -260,32 +258,4 @@ function Parser.Parse(message)
     result.buyWeak = nil
   end
   return result
-end
-
-function Parser.IsChannelRequest(parsed)
-  if not parsed.portal or parsed.sellHard then return false end
-  if not (parsed.dest or parsed.mage or parsed.words <= 3) then return false end
-  if parsed.dests > 1 and (parsed.price or parsed.sellSoft) then return false end
-  if parsed.buyStrong then return true end
-  if parsed.sellSoft or parsed.dests > 1 then return false end
-  if parsed.buyWeak then return true end
-  return parsed.dest ~= nil and parsed.words <= 4
-end
-
-function Parser.IsSupplyChannelRequest(parsed)
-  local supply = parsed.supply
-  if not supply or supply.lfg or parsed.sellHard or parsed.words > SUPPLY_WORDS then return false end
-  if parsed.buyStrong then return true end
-  if parsed.sellSoft then return false end
-  return parsed.buyWeak == true and (parsed.mage == true or parsed.words <= SHORT_SUPPLY)
-end
-
-function Parser.IsWhisperRequest(parsed, known, advertised, offered)
-  if not known and parsed.sellHard then return false end
-  if parsed.portal or (offered or 0) > 0 then return true end
-  local short = parsed.words <= 3
-  if parsed.dest and short then return true end
-  if known and (parsed.invite or parsed.dest or (parsed.affirm and short)) then return true end
-  if advertised and (parsed.dest or (parsed.invite and short)) then return true end
-  return false
 end

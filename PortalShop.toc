@@ -63,6 +63,7 @@ Domain\Conjured.lua
 Domain\Money.lua
 Domain\Templates.lua
 Domain\Parser.lua
+Domain\Intent.lua
 Domain\Stats.lua
 Domain\Version.lua
 

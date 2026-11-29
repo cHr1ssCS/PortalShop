@@ -4,7 +4,7 @@ local L = ns.L
 local Leads = {}
 ns.Leads = Leads
 
-local Customers, Parser = ns.Customers, ns.Parser
+local Customers, Parser, Intent = ns.Customers, ns.Parser, ns.Intent
 
 local OFFER_GAP = 1800
 
@@ -141,11 +141,12 @@ function Leads:OnPublic(msg)
   end
   if not ns.db.profile.readChannels then return end
   local parsed = Parser.Parse(msg.text)
-  if portals and Parser.IsChannelRequest(parsed) then
+  local kind, reason = Intent.Portal(parsed)
+  if portals and kind == Intent.BUY then
     portalRequest(parsed, msg)
-  elseif Parser.IsSupplyChannelRequest(parsed) then
+  elseif Intent.Supply(parsed) == Intent.SUPPLY then
     supplyRequest(parsed, msg)
   elseif portals and parsed.portal then
-    log(msg.sender, msg.text, L["ignored: not a request"])
+    log(msg.sender, msg.text, string.format(L["ignored: %s"], reason))
   end
 end

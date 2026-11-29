@@ -98,7 +98,7 @@ end
 local function wantsPortal(parsed, customer, wanted)
   if customer ~= nil and customer.asked == true then return true end
   local advertised = GetTime() - ns.Ads:LastPostedAt() < AD_CONTEXT
-  return Parser.IsWhisperRequest(parsed, customer ~= nil, advertised, #wanted)
+  return ns.Intent.Whisper(parsed, customer ~= nil, advertised, #wanted)
 end
 
 local function followUp(customer, outcome, before)
