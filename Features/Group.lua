@@ -135,9 +135,10 @@ function Group:Engage(customer)
   ns.Changed()
 end
 
-function Group:Block(name)
+function Group:Block(name, reason, city)
   local key = ns.Key(name)
   ns.db.global.blocked[key] = name
+  ns.Reports.Note(key, reason, city)
   local customer = Customers:Find(key)
   if customer then
     if customer.unit then queueKick(customer) end
@@ -150,7 +151,9 @@ function Group:Block(name)
 end
 
 function Group:Unblock(name)
-  ns.db.global.blocked[ns.Key(name)] = nil
+  local key = ns.Key(name)
+  ns.db.global.blocked[key] = nil
+  ns.Reports.Forget(key)
 end
 
 function Group:IsBlocked(key)

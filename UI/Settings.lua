@@ -125,6 +125,7 @@ end
 
 function Settings.ClearBlocked()
   ns.Database.ClearBlocked()
+  ns.Reports.ForgetAll()
   ns.Print(L["Block list cleared."])
   Settings.Changed()
 end

@@ -74,6 +74,7 @@ Features\Supplies.lua
 Features\Stock.lua
 Features\Messages.lua
 Features\Group.lua
+Features\Reports.lua
 Features\Sync.lua
 Features\Chat.lua
 Features\Trade.lua
