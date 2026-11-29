@@ -367,7 +367,9 @@ end
 local function refreshNotice(y)
   local text, tone = ns.Trade:Line()
   local current = ns.CurrentNotice()
-  if not text and current then text, tone = current.text, current.tone end
+  notice.action = nil
+  if not text and current then text, tone, notice.action = current.text, current.tone, current.action end
+  notice:EnableMouse(notice.action ~= nil)
   if not text then
     notice:Hide()
     return y
@@ -548,6 +550,12 @@ local function buildList()
   notice.bar:SetWidth(2)
   notice.text = UI.Wrapped(UI.Title(notice, 13, C.soft), INNER - 28)
   notice.text:SetPoint("TOPLEFT", 14, -7)
+  notice:SetScript("OnMouseUp", function()
+    local action = notice.action
+    if not action then return end
+    ns.Notify(nil)
+    action()
+  end)
   notice:Hide()
   emptyText = UI.Label(list, 13, C.dim)
   emptyText:SetWidth(INNER - 28)

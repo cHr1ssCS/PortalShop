@@ -14,12 +14,12 @@ function ns.Changed()
   end)
 end
 
-function ns.Notify(text, tone, seconds)
+function ns.Notify(text, tone, seconds, action)
   if not text then
     notice = nil
   else
     seconds = seconds or NOTICE_SECONDS
-    notice = { text = text, tone = tone or "info", expires = GetTime() + seconds }
+    notice = { text = text, tone = tone or "info", expires = GetTime() + seconds, action = action }
     C_Timer.After(seconds + 0.1, ns.Changed)
   end
   ns.Changed()
