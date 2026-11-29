@@ -238,7 +238,7 @@ local function approach(customer, key, nearby)
   end
   if ns.Portals:Paused() then return L["listed, offer waits: a portal is open"] end
   local due = not offeredAt[key] or now - offeredAt[key] > OFFER_GAP
-  if (profile.autoOffer or profile.inviteChat) and ns.Portals:CanPort() and due then
+  if (profile.autoOffer or profile.inviteChat) and not profile.quiet and ns.Portals:CanPort() and due then
     offeredAt[key] = now
     customer.offered = true
     reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
@@ -283,7 +283,8 @@ local function offerSupply(order, key)
   local profile = ns.db.profile
   if not inStock(order) then return L["listed, none in your bags"] end
   local id, now = ns.Sync.SupplyKey(key), GetTime()
-  if not (profile.autoOffer or profile.inviteChat) or (offeredAt[id] and now - offeredAt[id] <= OFFER_GAP) then
+  local offers = (profile.autoOffer or profile.inviteChat) and not profile.quiet
+  if not offers or (offeredAt[id] and now - offeredAt[id] <= OFFER_GAP) then
     return L["listed"]
   end
   offeredAt[id] = now

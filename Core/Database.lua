@@ -24,6 +24,7 @@ local DEFAULTS = {
     markSelf = false,
     markIcon = 1,
     autoKick = true,
+    quiet = false,
     pickUp = false,
     adTrade = true,
     adServices = true,

@@ -204,8 +204,12 @@ function Messages:Pump()
   self:ScheduleTimer("Pump", WHISPER_GAP)
 end
 
+function Messages:Quiet()
+  return ns.db.profile.quiet == true
+end
+
 function Messages:Whisper(to, text)
-  if not ns.Session:IsOpen() then return end
+  if not ns.Session:IsOpen() or self:Quiet() then return end
   outbox[#outbox + 1] = { to = to, text = text }
   if pumping then return end
   pumping = true
@@ -213,7 +217,7 @@ function Messages:Whisper(to, text)
 end
 
 function Messages:Reply(customer, template, window)
-  if not ns.Session:IsOpen() or not self:IsOn(template) then return end
+  if not ns.Session:IsOpen() or self:Quiet() or not self:IsOn(template) then return end
   local id = customer.key .. ":" .. template
   local now = GetTime()
   if repliedAt[id] and now - repliedAt[id] < (window or DEFAULT_WINDOW) then return end

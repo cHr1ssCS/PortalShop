@@ -132,6 +132,10 @@ end
 Settings.CUSTOMERS = {
   { key = "autoInvite", text = L["Answer whispers and invite"] },
   {
+    key = "quiet", text = L["Only invite, send no whispers"],
+    hint = L["Every whisper stays off, the price and short payments too. Your texts on the Whispers page are kept."],
+  },
+  {
     key = "holdWhileOpen", text = L["Pause while a portal is open"],
     hint = L["No invites, ads or offers until it closes."],
   },
