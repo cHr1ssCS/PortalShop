@@ -5,7 +5,8 @@ local UI = ns.UI
 local C = UI.C
 
 local INSET = 14
-local ROW_HEIGHT = 34
+local ROW_HEIGHT = 46
+local DATE_FORMAT = "%d %b"
 local SCROLL_STEP = ROW_HEIGHT * 2
 local UNBLOCK_WIDTH = 80
 local CLEAR_WIDTH = 140
@@ -16,9 +17,18 @@ local rows = {}
 
 local function names()
   local sorted = {}
-  for _, name in pairs(ns.db.global.blocked) do sorted[#sorted + 1] = name end
-  table.sort(sorted, function(a, b) return string.lower(a) < string.lower(b) end)
+  for key, name in pairs(ns.db.global.blocked) do sorted[#sorted + 1] = { key = key, name = name } end
+  table.sort(sorted, function(a, b) return string.lower(a.name) < string.lower(b.name) end)
   return sorted
+end
+
+local function reasonText(key)
+  local info = ns.Reports.InfoOf(key)
+  if not info then return "" end
+  local when = date(DATE_FORMAT, info.at)
+  if info.reason ~= ns.Reports.UNPAID then return string.format(L["Blocked by you on %s"], when) end
+  local portal = ns.PortalByKey(info.city)
+  return string.format(L["Took your portal to %s without paying, %s"], portal and portal.name or L["a city"], when)
 end
 
 local function buildRow(index)
@@ -33,7 +43,9 @@ local function buildRow(index)
     UI.Paint(rule, C.line)
   end
   row.name = UI.Title(row, 14, C.text)
-  row.name:SetPoint("LEFT", 14, 0)
+  row.name:SetPoint("TOPLEFT", 14, -8)
+  row.reason = UI.Label(row, 12, C.dim)
+  row.reason:SetPoint("TOPLEFT", 14, -26)
   local unblock = CreateFrame("Button", nil, row)
   unblock:SetSize(UNBLOCK_WIDTH, 24)
   unblock:SetPoint("RIGHT", -12, 0)
@@ -53,10 +65,11 @@ end
 local function refresh()
   if not child then return end
   local list = names()
-  for i, name in ipairs(list) do
+  for i, entry in ipairs(list) do
     local row = rows[i] or buildRow(i)
-    row.who = name
-    row.name:SetText(name)
+    row.who = entry.name
+    row.name:SetText(entry.name)
+    row.reason:SetText(reasonText(entry.key))
     row:Show()
   end
   for i = #list + 1, #rows do rows[i]:Hide() end
