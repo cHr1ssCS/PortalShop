@@ -209,7 +209,7 @@ end
 local function complete(customer, kick)
   ns.Session:RecordSale(customer)
   if kick and customer.unit and ns.db.profile.autoKick then queueKick(customer) end
-  Customers:Drop(customer)
+  Customers:Drop(customer, L["done"])
 end
 
 local function sameCity(unit, mine, theirs, zone)
@@ -234,7 +234,7 @@ local function wrongCity(customer)
   reply(customer, "wrongCity", 60)
   if ns.db.profile.autoKick then queueKick(customer) end
   ns.Notify(string.format(L["%s is in %s, not in your city."], customer.name, customer.zone), "warn", NOTICE_SECONDS)
-  Customers:Drop(customer)
+  Customers:Drop(customer, L["in another zone, removed"])
   return true
 end
 
@@ -251,7 +251,11 @@ local function settle(customer, present)
   elseif status == "ported" then
     complete(customer, false)
   elseif status == "joined" or status == "paid" then
-    if customer.paid > 0 then Customers:SetStatus(customer, "left") else Customers:Drop(customer) end
+    if customer.paid > 0 then
+      Customers:SetStatus(customer, "left")
+    else
+      Customers:Drop(customer, L["left the group"])
+    end
   end
 end
 
@@ -280,12 +284,12 @@ local function age(customer, now)
   if status == "busy" then
     local retry = ns.db.profile.retryBusy
     if now - (customer.busySince or customer.since) > (retry and BUSY_TTL or BUSY_WAIT_TTL) then
-      Customers:Drop(customer)
+      Customers:Drop(customer, L["still in another group, dropped"])
       return true
     end
     if retry then Group:Invite(customer) end
   elseif EXPIRY[status] and since > EXPIRY[status] then
-    Customers:Drop(customer)
+    Customers:Drop(customer, L["no answer, dropped"])
     return true
   elseif status == "ported" and (since > PORTAL_TTL or (customer.unit and unitGone(customer.unit))) then
     complete(customer, true)

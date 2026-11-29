@@ -33,6 +33,7 @@ local function credit(name, amount)
   end
   local wasPaid = Customers:HasPaid(customer)
   customer.paid = customer.paid + amount
+  ns.Log.Add("trade", customer.name, "", string.format(L["paid %s"], ns.Money.Text(amount)))
   ns.Session:Earn(amount)
   settlePayment(customer, wasPaid)
   ns.Group:UpdateRoster()

@@ -36,7 +36,8 @@ function Log.Entries()
 end
 
 function Log.Line(entry)
-  local line = string.format("%s %s %s: \"%s\" %s", entry.at, entry.where, entry.from, entry.text, entry.result)
+  local line = entry.text == "" and string.format("%s %s %s: %s", entry.at, entry.where, entry.from, entry.result)
+    or string.format("%s %s %s: \"%s\" %s", entry.at, entry.where, entry.from, entry.text, entry.result)
   if not entry.count then return line end
   return line .. string.format(L[" (x%d, last %s)"], entry.count, entry.last)
 end

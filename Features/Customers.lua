@@ -1,7 +1,12 @@
 local _, ns = ...
 
+local L = ns.L
 local Customers = {}
 ns.Customers = Customers
+
+local LOGGED = {
+  joined = L["joined"], left = L["left the group"], busy = L["is in another group"], ported = L["portal open"],
+}
 
 local queue = {}
 local byKey = {}
@@ -26,7 +31,8 @@ function Customers:Add(name, source, class)
   return customer
 end
 
-function Customers:Drop(customer)
+function Customers:Drop(customer, why)
+  if why and not customer.demo and byKey[customer.key] == customer then ns.Log.Add("group", customer.name, "", why) end
   byKey[customer.key] = nil
   for i = #queue, 1, -1 do
     if queue[i] == customer then table.remove(queue, i) end
@@ -39,6 +45,9 @@ function Customers:Remove(customer)
 end
 
 function Customers:SetStatus(customer, status)
+  if status ~= customer.status and LOGGED[status] and not customer.demo then
+    ns.Log.Add("group", customer.name, "", LOGGED[status])
+  end
   customer.status = status
   customer.since = GetTime()
 end

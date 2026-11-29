@@ -186,7 +186,7 @@ local function dropTakenLead(customerKey)
   local customer = ns.Customers:Find(customerKey)
   if not customer or customer.offered or customer.paid > 0 then return end
   if customer.source == "channel" and customer.status == "lead" then
-    ns.Customers:Drop(customer)
+    ns.Customers:Drop(customer, L["another PortalShop mage has them"])
     ns.Changed()
   end
 end

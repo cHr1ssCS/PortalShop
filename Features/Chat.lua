@@ -402,7 +402,7 @@ local function inviteFailed(customer, outcome)
   elseif customer.paid > 0 then
     Customers:SetStatus(customer, "left")
   else
-    Customers:Drop(customer)
+    Customers:Drop(customer, L["declined the invite"])
   end
   ns.Changed()
 end
