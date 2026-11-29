@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.0
 
 - New option, Shop > Customers: Only invite, send no whispers. One switch turns off every whisper PortalShop sends, the price and short payments too, and people still get invited. Your texts on the Whispers page stay as they are.
 
