@@ -50,7 +50,7 @@ local WHISPERS = {
     L["{goods} for {supplyTotal}, just trade me and I put it in."],
   },
   supplyAdded = { L["I add {goods} for {supplyTotal} too. It goes into the same trade."] },
-  supplyOffer = { L["Hi! Mage with water and food here, {supplyPrice} a stack. Trade me and I put it in."] },
+  supplyOffer = { L["Hi! I have {goods} for {supplyTotal}. Trade me and it goes right in."] },
   supplyThanks = { L["Thanks! Enjoy your {goods}."] },
 }
 
@@ -91,8 +91,9 @@ local function goodsPart(order, kind, stacks)
   local entry, best = ns.Conjure.Promise(order, kind)
   if not entry then return stacks == 1 and GOODS[kind][1] or string.format(GOODS[kind][2], stacks) end
   local name = ns.Stock.Short(entry)
-  local text = stacks == 1 and string.format(L["a stack of %s"], name) or string.format(L["%d stacks of %s"], stacks, name)
-  return best and text .. L[" (best I can make)"] or text
+  local level = string.format(best and L["level %d, best I can make"] or L["level %d"], entry.level)
+  if stacks == 1 then return string.format(L["a stack of %s (%s)"], name, level) end
+  return string.format(L["%d stacks of %s (%s)"], stacks, name, level)
 end
 
 local function goodsText(order)
