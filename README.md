@@ -12,9 +12,12 @@ Made for World of Warcraft: Forever (interface 16001), English client. That's th
 Whispers get answered. "port org pls", "uc", "need to go to Thunder Bluff", typos and all caps too. The
 reply has your price in it and the invite goes out right away.
 
-It reads Trade, General, say and yell. Someone writing "WTB port to UC" or "UC > OG" lands on your list.
-If the route starts in a city you're not in, it's ignored, unless you pick people up with teleport scrolls
-or summons and turn on "Pick up people from other cities".
+It reads Trade, General, say and yell. Someone writing "WTB port to UC" or "UC > OG" lands on your list
+and gets one whisper with your offer. Once they answer with "inv", "yes" or the city, the invite goes out.
+Nobody is invited unasked, unless you turn on "Invite people asking near you right away". Ads of other
+sellers are skipped, and so is a request that names one of them, like "Kon can you port me". If the route
+starts in a city you're not in, it's ignored, unless you pick people up with teleport scrolls or summons
+and turn on "Pick up people from other cities".
 
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
@@ -24,8 +27,10 @@ portals sit in a row above the customer list with how many people wait for each,
 that portal.
 
 Finished customers get removed, a full party becomes a raid, and when someone invites you it declines and
-invites them instead. Someone who is already in a group gets invited again for two minutes, or, with
-"Keep inviting people who are in a group" off, once and a whisper to message you when they're free.
+invites them instead. Someone who whispered you and is already in a group gets invited again for two
+minutes, or, with "Keep inviting people who are in a group" off, once and a whisper to message you when
+they're free. Someone from chat who is already in a group most likely got a portal elsewhere and is left
+alone, and so is someone who declined your invite, for 30 minutes.
 
 Every whisper it sends can be rewritten on the Whispers page, where you also see what the customer gets
 with your price and city filled in. Write more than one line and a random one goes out each time. Whispers
@@ -95,10 +100,11 @@ Everything else is under Options in the window, and in the game options under Ad
 
 ## Good to know
 
-Whispering strangers is off by default. "Whisper an offer to people asking in chat" sends one whisper to
-a player who asked for a portal in a public channel, at most once every 30 minutes per player. People
-have been reported for unsolicited whispers and invites, so only turn it on if you're fine with that.
-PortalShop never invites someone who hasn't written to you.
+"Whisper an offer to people asking in chat" is on by default. It sends one whisper to a player who asked
+for a portal in a public channel, at most once every 30 minutes per player, and invites them once they
+answer. "Invite people asking near you right away" is off by default. People have been reported for
+unsolicited invites, so only turn it on if you're fine with that. Turn both off and people asking in chat
+only show up in your window.
 
 Ads can go out every 30 seconds at the fastest. Two or three minutes is nicer for everyone in the channel.
 
@@ -112,8 +118,10 @@ report for not paying go to that channel and your guild, with the reason, the ci
 own reports are passed on, never ones you got from others. Nothing else is sent, and nothing of it shows in
 public chat. Turn reports off, or all of it, on the Shop page under Other mages.
 
-`/ps log` keeps the last 100 messages it looked at and what it decided, in your saved variables. Nothing
-leaves your computer.
+`/ps log` keeps the last 300 messages it looked at, what it decided and why, and what became of each
+customer: joined, paid, declined, in another group. The same line from the same player within ten
+minutes is kept once with a count, so other sellers' ads don't push everything else out. It stays in your
+saved variables, nothing leaves your computer.
 
 ## Found a bug?
 

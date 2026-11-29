@@ -6,6 +6,14 @@
 - Your ads say which level you make: "Also selling level 55 water and food, 30s a stack." Your own ad line can use {supplies} for that.
 - Whispers name the water and food with its level, like "a stack of Crystal Water (level 55)". So does the offer to people asking in chat.
 - The trade line tells you when a buyer is below the level of the water or food in the trade.
+- People asking in chat now get one whisper with your offer and are invited once they answer with "inv", "yes" or the city. Nobody is invited unasked anymore. Turn on Shop > Customers > Invite people asking near you right away to invite people in say, yell and General at once, like before.
+- Someone from chat who is already in a group is no longer invited again and again. They most likely got a portal from another mage and are dropped. Someone who whispered you is still waited for.
+- Someone who declined your invite gets no offer or invite from chat for 30 minutes. A whisper from them works as always.
+- Requests that name another seller, like "Kon can you port me", are left alone. Other sellers are known from their ads for 15 minutes.
+- Chat is read better: "anyone selling port to uc?" and "who sells ports" are requests now, and group searches like "lfm deadmines, need port to org" are not.
+- A line posted in two channels at once is read once.
+- A portal you open without anyone having paid for it is a gift. Nobody who takes it is blocked or reported anymore.
+- The log keeps 300 lines and says why a line was skipped, like "ignored: seller ad". The same line from the same player within ten minutes is kept once with a count. It also shows what became of each customer: joined, paid, declined, in another group, done.
 
 ## 3.4.1
 
