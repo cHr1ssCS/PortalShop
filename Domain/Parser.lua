@@ -259,3 +259,16 @@ function Parser.Parse(message)
   end
   return result
 end
+
+local KEYWORDS = { PORTAL, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, AFFIRM, ALIAS, WEAK, WATER, FOOD, LFG }
+
+function Parser.IsKeyword(word)
+  for _, words in ipairs(KEYWORDS) do
+    if words[word] then return true end
+  end
+  return false
+end
+
+function Parser.Words(text)
+  return (tokens(text))
+end

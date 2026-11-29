@@ -141,7 +141,8 @@ function Leads:OnPublic(msg)
   end
   if not ns.db.profile.readChannels then return end
   local parsed = Parser.Parse(msg.text)
-  local kind, reason = Intent.Portal(parsed)
+  local kind, reason = Intent.Portal(parsed, ns.Sellers.Names())
+  if kind == Intent.SELL then ns.Sellers.Seen(msg) end
   if portals and kind == Intent.BUY then
     portalRequest(parsed, msg)
   elseif Intent.Supply(parsed) == Intent.SUPPLY then

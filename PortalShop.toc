@@ -80,6 +80,7 @@ Features\Freeload.lua
 Features\Sync.lua
 Features\Chat.lua
 Features\Leads.lua
+Features\Sellers.lua
 Features\Inbox.lua
 Features\Trade.lua
 Features\Dispense.lua
