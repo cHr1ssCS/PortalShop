@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: catching someone who took your portal without paying caused an "action blocked" error. They are now removed from the group on your next key press.
+
 ## 3.4.0
 
 - Someone who takes your portal without paying is now blocked, and the window tells you. Click the note to undo it.
