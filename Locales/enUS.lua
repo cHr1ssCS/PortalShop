@@ -5,6 +5,7 @@ if not L then return end
 
 L["development build"] = true
 L["%s loaded. Type /ps to open the window."] = true
+L[" (x%d, last %s)"] = true
 L["Portal: %s"] = true
 L["here"] = true
 L[" or "] = true
