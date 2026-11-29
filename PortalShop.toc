@@ -78,6 +78,8 @@ Features\Reports.lua
 Features\Freeload.lua
 Features\Sync.lua
 Features\Chat.lua
+Features\Leads.lua
+Features\Inbox.lua
 Features\Trade.lua
 Features\Dispense.lua
 Features\Conjure.lua

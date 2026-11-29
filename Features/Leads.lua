@@ -1,0 +1,151 @@
+local _, ns = ...
+
+local L = ns.L
+local Leads = {}
+ns.Leads = Leads
+
+local Customers, Parser = ns.Customers, ns.Parser
+
+local OFFER_GAP = 1800
+
+local offeredAt = {}
+
+local function reply(customer, template, window)
+  ns.Messages:Reply(customer, template, window)
+end
+
+local function log(sender, message, result)
+  ns.Log.Add("chat", sender, message, result)
+end
+
+local function isMage(msg)
+  return msg.class == "MAGE"
+end
+
+local function skipReason(parsed, msg)
+  if isMage(msg) then return L["ignored: sender is a mage"] end
+  if ns.Chat.FromElsewhere(parsed) then return L["ignored: starts in another city"] end
+  if parsed.dest and not ns.Portals:Get(parsed.dest) then return L["ignored: city not offered"] end
+  return nil
+end
+
+local function approach(customer, key, nearby)
+  local profile = ns.db.profile
+  local now = GetTime()
+  if profile.inviteChat and nearby and ns.Portals:CanPort() then
+    ns.Chat.Welcome(customer, customer.dest and "set" or "none")
+    return L["invited"]
+  end
+  if ns.Portals:Paused() then return L["listed, offer waits: a portal is open"] end
+  local due = not offeredAt[key] or now - offeredAt[key] > OFFER_GAP
+  if (profile.autoOffer or profile.inviteChat) and not profile.quiet and ns.Portals:CanPort() and due then
+    offeredAt[key] = now
+    customer.offered = true
+    reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
+    ns.Sync:Claim(key)
+    return L["offer sent"]
+  end
+  return L["listed"]
+end
+
+local function take(request)
+  local key, sender, message = request.key, request.sender, request.message
+  if not ns.Session:IsOpen() or Customers:Find(key) then return end
+  local claimer = ns.Sync:ClaimedBy(key)
+  if claimer then
+    log(sender, message, string.format(L["ignored: %s has them"], claimer))
+    return
+  end
+  local customer = Customers:Add(sender, "channel", request.class)
+  customer.dest = request.dest or customer.dest
+  if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
+  log(sender, message, ns.Chat.OutcomeText(approach(customer, key, request.nearby), customer))
+  ns.Changed()
+end
+
+local function later(fn, request)
+  local delay = ns.Sync:Jitter()
+  if delay == 0 then
+    fn(request)
+  else
+    C_Timer.After(delay, function() fn(request) end)
+  end
+end
+
+local function inStock(order)
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if order[kind] and ns.Stock.Count(ns.Conjure.Promise(order, kind)) > 0 then return true end
+  end
+  return false
+end
+
+local function offerSupply(order, key)
+  local profile = ns.db.profile
+  if not inStock(order) then return L["listed, none in your bags"] end
+  local id, now = ns.Sync.SupplyKey(key), GetTime()
+  local offers = (profile.autoOffer or profile.inviteChat) and not profile.quiet
+  if not offers or (offeredAt[id] and now - offeredAt[id] <= OFFER_GAP) then
+    return L["listed"]
+  end
+  offeredAt[id] = now
+  order.offered = true
+  reply(order, "supplyOffer", OFFER_GAP)
+  ns.Sync:Claim(id)
+  return L["offer sent"]
+end
+
+local function takeSupply(request)
+  local key, sender, message = request.key, request.sender, request.message
+  if not ns.Session:IsOpen() or not ns.Supplies:On() or ns.Supplies:Find(key) then return end
+  local claimer = ns.Sync:ClaimedBy(ns.Sync.SupplyKey(key))
+  if claimer then
+    log(sender, message, string.format(L["ignored: %s has them"], claimer))
+    return
+  end
+  local order = ns.Supplies:Add(sender, "channel", request.class, request.supply)
+  if not order then return end
+  log(sender, message, offerSupply(order, key))
+  ns.Changed()
+end
+
+local function supplyRequest(parsed, msg)
+  if isMage(msg) then
+    log(msg.sender, msg.text, L["ignored: sender is a mage"])
+  elseif not ns.Supplies:On() then
+    log(msg.sender, msg.text, L["ignored: food and water are off"])
+  elseif not ns.Supplies:Find(msg.key) then
+    later(takeSupply, {
+      message = msg.text, sender = msg.sender, key = msg.key, supply = parsed.supply, class = msg.class,
+    })
+  end
+end
+
+local function portalRequest(parsed, msg)
+  local skip = skipReason(parsed, msg)
+  if skip then
+    log(msg.sender, msg.text, skip)
+    return
+  end
+  later(take, {
+    message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
+    nearby = msg.nearby or parsed.origin ~= nil, supply = parsed.supply,
+  })
+end
+
+function Leads:OnPublic(msg)
+  local portals = ns.Portals:Any()
+  local known = portals and Customers:Find(msg.key)
+  if known then
+    if known.status ~= "lead" then ns.Chat:OnCustomerChat(known, msg, "chat") end
+    return
+  end
+  if not ns.db.profile.readChannels then return end
+  local parsed = Parser.Parse(msg.text)
+  if portals and Parser.IsChannelRequest(parsed) then
+    portalRequest(parsed, msg)
+  elseif Parser.IsSupplyChannelRequest(parsed) then
+    supplyRequest(parsed, msg)
+  elseif portals and parsed.portal then
+    log(msg.sender, msg.text, L["ignored: not a request"])
+  end
+end
