@@ -159,15 +159,32 @@ local function owedFor(trade, customer)
   return ns.db.profile.price
 end
 
-function Trade:Line()
-  local trade = current
-  if not trade or trade.closed or not trade.name then return nil end
+local function tooHigh(trade)
+  if not trade.level then return nil end
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    local entry = ns.Conjured.ByItem(trade.goods.items[kind])
+    if entry and entry.level > trade.level then return entry end
+  end
+  return nil
+end
+
+local function payLine(trade)
   local customer = Customers:Find(ns.Key(trade.name))
   local owed = owedFor(trade, customer)
   local offer = string.format(L["%s offers %s"], trade.name, ns.Money.Text(trade.offered))
   if Trade.Items(trade.goods) > 0 then offer = goodsLine(trade, customer) end
   if trade.offered >= owed then return string.format(L["%s - enough, accept."], offer), "good" end
   return string.format(L["%s - %s short."], offer, ns.Money.Text(owed - trade.offered)), "bad"
+end
+
+function Trade:Line()
+  local trade = current
+  if not trade or trade.closed or not trade.name then return nil end
+  local text, tone = payLine(trade)
+  local high = tooHigh(trade)
+  if not high then return text, tone end
+  local warning = string.format(L["%s needs level %d."], ns.Stock.Short(high), high.level)
+  return text .. " " .. warning, tone == "good" and "warn" or tone
 end
 
 function Trade:OnEnable()

@@ -110,6 +110,7 @@ L["%s gets %s and offers %s"] = true
 L["%s offers %s"] = true
 L["%s - enough, accept."] = true
 L["%s - %s short."] = true
+L["%s needs level %d."] = true
 L["%s needs %s. Click it at the top of the window to conjure it."] = true
 L["A portal is open. Ads wait until it closes."] = true
 L["No channel to advertise in. Trade is only joined inside a city."] = true
