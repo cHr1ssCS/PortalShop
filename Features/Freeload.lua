@@ -54,9 +54,16 @@ local function watchable(customer, portal)
   return not inCity(customer.unit, portal)
 end
 
+local function sold(portal)
+  for _, customer in ipairs(ns.Customers:All()) do
+    if customer.unit and customer.dest == portal.key and ns.Customers:HasPaid(customer) then return true end
+  end
+  return false
+end
+
 function Freeload:OnPortalOpened(_, key)
   local portal = ns.PortalByKey(key)
-  if not portal or ns.Demo:Active() then return end
+  if not portal or ns.Demo:Active() or not sold(portal) then return end
   local ends = GetTime() + WATCH_SECONDS
   for _, customer in ipairs(ns.Customers:All()) do
     if watchable(customer, portal) then
