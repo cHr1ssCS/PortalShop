@@ -5,7 +5,9 @@ local Freeload = ns.addon:NewModule("Freeload", "AceEvent-3.0", "AceTimer-3.0")
 ns.Freeload = Freeload
 
 local WATCH_SECONDS = 90
-local CHECK_EVERY = 1
+local LEAVE_SECONDS = 60
+local CHECK_EVERY = 0.25
+local PORTAL_REACH = 10
 local NOTICE_SECONDS = 60
 
 local watched = {}
@@ -27,13 +29,43 @@ local function catch(watch)
   end)
 end
 
+local function standsAtPortal(watch, unit)
+  local spot, here = watch.spot, ns.Position(unit)
+  if not spot or not here then return ns.IsClose(unit) end
+  if spot.map ~= here.map then return false end
+  local dx, dy = spot.x - here.x, spot.y - here.y
+  return dx * dx + dy * dy <= PORTAL_REACH * PORTAL_REACH
+end
+
+local function track(watch, now)
+  local unit = watch.customer.unit
+  if not ns.IsOnline(unit) then
+    watch.atPortal, watch.jumped = false, false
+  elseif ns.CanSee(unit) then
+    watch.atPortal = standsAtPortal(watch, unit) and not ns.IsCasting(unit)
+  elseif ns.IsGone(unit) then
+    if watch.atPortal then
+      watch.jumped = true
+      watch.ends = math.max(watch.ends, now + LEAVE_SECONDS)
+    end
+    watch.atPortal = false
+  end
+end
+
 local function settled(watch, now)
   local customer = watch.customer
-  if now > watch.ends or not customer.unit or ns.Customers:HasPaid(customer) then return true end
-  if ns.Customers:Find(customer.key) ~= customer then return true end
-  if not inCity(customer.unit, watch.portal) then return false end
-  catch(watch)
-  return true
+  if ns.Customers:HasPaid(customer) then return true end
+  if not customer.unit then
+    if watch.jumped then catch(watch) end
+    return true
+  end
+  if now > watch.ends or ns.Customers:Find(customer.key) ~= customer then return true end
+  if inCity(customer.unit, watch.portal) then
+    catch(watch)
+    return true
+  end
+  track(watch, now)
+  return false
 end
 
 function Freeload:Stop()
@@ -65,9 +97,11 @@ function Freeload:OnPortalOpened(_, key)
   local portal = ns.PortalByKey(key)
   if not portal or ns.Demo:Active() or not sold(portal) then return end
   local ends = GetTime() + WATCH_SECONDS
+  local spot = ns.Position("player")
   for _, customer in ipairs(ns.Customers:All()) do
-    if watchable(customer, portal) then
-      watched[customer.key] = { customer = customer, portal = portal, ends = ends }
+    local old = watched[customer.key]
+    if watchable(customer, portal) and not (old and old.jumped) then
+      watched[customer.key] = { customer = customer, portal = portal, ends = ends, spot = spot }
     end
   end
   if next(watched) and not ticker then ticker = self:ScheduleRepeatingTimer("Check", CHECK_EVERY) end

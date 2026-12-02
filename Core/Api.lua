@@ -239,6 +239,37 @@ function ns.IsGone(unit)
   return ok and not ns.IsSecret(visible) and visible == false
 end
 
+function ns.IsClose(unit)
+  if not UnitInRange then return false end
+  local ok, near = pcall(UnitInRange, unit)
+  return ok and not ns.IsSecret(near) and near == true
+end
+
+function ns.IsOnline(unit)
+  if not UnitIsConnected then return false end
+  local ok, online = pcall(UnitIsConnected, unit)
+  return ok and not ns.IsSecret(online) and online == true
+end
+
+function ns.Position(unit)
+  if not UnitPosition then return nil end
+  local ok, y, x, _, map = pcall(UnitPosition, unit)
+  if not ok then return nil end
+  y, x, map = ns.Number(y), ns.Number(x), ns.Number(map)
+  if not (y and x and map) then return nil end
+  return { x = x, y = y, map = map }
+end
+
+local function castName(info, unit)
+  if not info then return nil end
+  local ok, name = pcall(info, unit)
+  return ok and ns.Text(name) or nil
+end
+
+function ns.IsCasting(unit)
+  return castName(UnitCastingInfo, unit) ~= nil or castName(UnitChannelInfo, unit) ~= nil
+end
+
 function ns.GroupUnits()
   local units = {}
   if not IsInGroup() then return units end

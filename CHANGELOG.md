@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Someone who jumps through your portal without paying and leaves the group right away is blocked and reported now too. Someone who hearths away is not.
+
 ## 4.0.0
 
 - Buyers now get your best water and food, whatever their level. Only someone who names a level or a rank, like "lvl 45 water" or "spring water", gets exactly that. No second trade for someone who wanted better water than their level.
