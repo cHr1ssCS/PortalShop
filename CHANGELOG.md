@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.1
 
 - Someone who jumps through your portal without paying and leaves the group right away is blocked and reported now too. Someone who hearths away is not.
 
