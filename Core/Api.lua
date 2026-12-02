@@ -234,6 +234,11 @@ function ns.CanSee(unit)
   return ok and not ns.IsSecret(visible) and visible == true
 end
 
+function ns.IsGone(unit)
+  local ok, visible = pcall(UnitIsVisible, unit)
+  return ok and not ns.IsSecret(visible) and visible == false
+end
+
 function ns.GroupUnits()
   local units = {}
   if not IsInGroup() then return units end

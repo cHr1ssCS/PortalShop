@@ -277,11 +277,6 @@ local function pumpQueue()
   end
 end
 
-local function unitGone(unit)
-  local visible = UnitIsVisible(unit)
-  return not ns.IsSecret(visible) and visible == false
-end
-
 local function age(customer, now)
   local status, since = customer.status, now - customer.since
   if status == "busy" then
@@ -294,7 +289,7 @@ local function age(customer, now)
   elseif ns.Flow.Expires(status) and since > ns.Flow.Expires(status) then
     Customers:Drop(customer, L["no answer, dropped"])
     return true
-  elseif status == "ported" and (since > PORTAL_TTL or (customer.unit and unitGone(customer.unit))) then
+  elseif status == "ported" and (since > PORTAL_TTL or (customer.unit and ns.IsGone(customer.unit))) then
     complete(customer, true)
     return true
   elseif status == "joined" then
