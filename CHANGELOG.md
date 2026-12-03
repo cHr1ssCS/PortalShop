@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.0.2
 
 - Levels written after the water or before "lvl" are read right: "55 lvl water", "water 55" and "food 55" are one stack of level 55 now, not three stacks without a level.
 - Warlocks who invite you to sell a summon are left alone: no whisper and no invite back. Whispers about summons are no portal request, and invites from sellers are ignored for 15 minutes.
