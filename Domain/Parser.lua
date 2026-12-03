@@ -16,6 +16,7 @@ local BUY_WEAK = set({ "any", "anyone", "anybody", "someone", "can", "could", "p
 local SELL_HARD = set({ "wts", "selling", "sell", "sells", "offering", "service", "services", "customers" })
 local SELL_SOFT = set({ "available", "cheap", "free", "pst", "whisper", "w", "pm", "taxi", "open", "bank", "standing",
   "tips" })
+local SUMMON = set({ "summon", "summons", "summoning", "summoner", "summoners" })
 local COIN = set({ "s", "g", "silver", "gold" })
 local INVITE = set({ "inv", "invite", "invites" })
 local AFFIRM = set({ "yes", "y", "ye", "yea", "yeah", "yep", "yup", "ok", "okay", "k", "sure", "pls", "plz", "please" })
@@ -219,6 +220,7 @@ function Parser.Parse(message)
     if SELL_HARD[word] then result.sellHard = true end
     if SELL_SOFT[word] then result.sellSoft = true end
     if INVITE[word] then result.invite = true end
+    if SUMMON[word] then result.summon = true end
     if AFFIRM[word] then result.affirm = true end
     if word == "mage" then result.mage = true end
     if string.find(word, "^%d+[sg]$") or (tonumber(word) and COIN[words[i + 1]]) then result.price = true end
@@ -265,7 +267,8 @@ function Parser.Parse(message)
   return result
 end
 
-local KEYWORDS = { PORTAL, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, AFFIRM, ALIAS, WEAK, WATER, FOOD, LFG }
+local KEYWORDS = { PORTAL, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, WATER, FOOD,
+  LFG }
 
 function Parser.IsKeyword(word)
   for _, words in ipairs(KEYWORDS) do

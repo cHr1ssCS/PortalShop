@@ -24,6 +24,11 @@ function Sellers.Seen(msg)
   seen[msg.key] = { name = msg.sender, at = now }
 end
 
+function Sellers.Has(key)
+  local seller = seen[key]
+  return seller ~= nil and GetTime() - seller.at <= KEEP_SECONDS
+end
+
 function Sellers.Names()
   local names, now = {}, GetTime()
   for _, seller in pairs(seen) do

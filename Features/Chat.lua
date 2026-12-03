@@ -8,6 +8,7 @@ local Customers, Parser = ns.Customers, ns.Parser
 
 local AD_CONTEXT = 900
 local BUSY_REPEAT = 1
+local INVITE_WAIT = 2
 
 local function reply(customer, template, window)
   ns.Messages:Reply(customer, template, window)
@@ -162,6 +163,16 @@ local function portalWhisper(customer, parsed, msg)
   ns.Changed()
 end
 
+local function summonWhisper(customer, msg)
+  log("whisper", msg.sender, msg.text, string.format(L["ignored: %s"], L["summons"]))
+  if customer and customer.source ~= "invite" then return end
+  ns.Sellers.Seen(msg)
+  if customer and customer.paid == 0 and not customer.unit then
+    Customers:Drop(customer, L["sells summons, dropped"])
+    ns.Changed()
+  end
+end
+
 function Chat:OnWhisper(msg)
   local parsed = Parser.Parse(msg.text)
   local portals = ns.Portals:Any()
@@ -171,6 +182,7 @@ function Chat:OnWhisper(msg)
     log("whisper", msg.sender, msg.text, L["ignored: sender is a mage"])
     return
   end
+  if parsed.summon then return summonWhisper(customer, msg) end
   if parsed.supply and (supplyOnly(parsed) or not portals) then
     supplyWhisper(customer, parsed, msg)
   else
@@ -195,12 +207,13 @@ function Chat:OnGroup(msg)
   if customer then self:OnCustomerChat(customer, msg, "group") end
 end
 
-function Chat:PARTY_INVITE_REQUEST(_, sender)
-  if not ns.Session:IsOpen() or not ns.db.profile.declineInvites or not ns.Portals:Any() then return end
-  sender = ns.Text(sender)
-  if not sender then return end
-  ns.DeclineInvite()
+local function answerInvite(sender)
+  if not ns.Session:IsOpen() or not ns.Portals:Any() then return end
   local key = ns.Key(sender)
+  if ns.Sellers.Has(key) then
+    log("invite", sender, "", string.format(L["ignored: %s"], L["seller ad"]))
+    return
+  end
   if ns.Group:IsBlocked(key) or not ns.Portals:CanPort() then return end
   local customer = Customers:Find(key) or Customers:Add(sender, "invite")
   if customer.unit then return end
@@ -208,6 +221,14 @@ function Chat:PARTY_INVITE_REQUEST(_, sender)
   reply(customer, Customers:Held(customer) and "mineHeld" or "mine", 60)
   ns.Group:Invite(customer)
   ns.Changed()
+end
+
+function Chat:PARTY_INVITE_REQUEST(_, sender)
+  if not ns.Session:IsOpen() or not ns.db.profile.declineInvites or not ns.Portals:Any() then return end
+  sender = ns.Text(sender)
+  if not sender then return end
+  ns.DeclineInvite()
+  C_Timer.After(INVITE_WAIT, function() answerInvite(sender) end)
 end
 
 local function systemPattern(global)
