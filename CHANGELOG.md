@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Levels written after the water or before "lvl" are read right: "55 lvl water", "water 55" and "food 55" are one stack of level 55 now, not three stacks without a level.
+
 ## 4.0.1
 
 - Someone who jumps through your portal without paying and leaves the group right away is blocked and reported now too. Someone who hearths away is not.

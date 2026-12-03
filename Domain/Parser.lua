@@ -153,6 +153,10 @@ local function classify(words, i)
   count = tonumber(word)
   if count and RANK_LEVEL[count] and kindOf(after) then return "level", count, 0 end
   if count and STACK_WORD[after] then return "amount", math.min(count, ns.TRADE_SLOTS), 1 end
+  if count and RANK_LEVEL[count] and kindOf(words[i - 1]) then return "level", count, 0 end
+  if count and count <= ns.Conjured.MAX_LEVEL and LEVEL_WORD[after] and not tonumber(words[i + 2]) then
+    return "level", count, 1
+  end
   if count then return "amount", stacksOf(count), 0 end
   if STACK_WORD[word] then return "amount", 1, 0 end
   return nil
@@ -188,6 +192,7 @@ local function readSupply(words)
       noteKind(supply, state, value, i + skip, level)
     elseif what == "level" then
       supply.level = value
+      if state.lastAt == i - 1 then state.lastAt = i + skip end
     elseif what == "amount" then
       state.counted = true
       if state.lastAt == i - 1 and not startsKind(words, i + 1 + skip) then
