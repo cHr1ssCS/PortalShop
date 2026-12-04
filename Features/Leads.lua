@@ -69,7 +69,7 @@ local function approach(customer, key, nearby)
     offeredAt[key] = now
     customer.offered = true
     reply(customer, offerTemplate(customer), OFFER_GAP)
-    ns.Sync:Claim(key)
+    ns.Sync:Claim(key, customer.pickup)
     return L["offer sent"]
   end
   return L["listed"]

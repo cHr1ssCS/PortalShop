@@ -51,6 +51,8 @@ local function active()
   return ns.db.profile.sync == true
 end
 
+local PICKUP_CLAIM = "*pickup"
+
 local function city()
   return ns.Portals:Here()
 end
@@ -200,7 +202,9 @@ end
 local function onClaim(sender, key, customerKey, where)
   if type(customerKey) ~= "string" or #customerKey > KEY_MAX then return end
   local peer = peers[key]
-  if where ~= city() or not openHere(peer, where) or not withinLimit(key) then return end
+  local anywhere = where == PICKUP_CLAIM and peer ~= nil and peer.open
+  if not anywhere and (where ~= city() or not openHere(peer, where)) then return end
+  if not withinLimit(key) then return end
   peer.at = GetTime()
   claims[customerKey] = { name = sender, at = GetTime() }
   dropTakenLead(customerKey)
@@ -281,8 +285,8 @@ function Sync:ClaimedBy(customerKey)
   return claim.name
 end
 
-function Sync:Claim(customerKey)
-  local id, here = channelId(), city()
+function Sync:Claim(customerKey, pickup)
+  local id, here = channelId(), pickup and PICKUP_CLAIM or city()
   if not id or not here then return end
   local now = GetTime()
   if sentClaims[customerKey] and now - sentClaims[customerKey] < CLAIM_RESEND then return end
