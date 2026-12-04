@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Pickups: with Shop > Group > Pick up people from other cities on, someone who joins from another city pays the new Pickup price on the Shop page, 1g to start. They get a whisper to wait in the inn, and the window says where they are. The whisper can be changed or turned off on the Whispers page.
+
 ## 4.1.0
 
 - New field on the Shop page: Reply delay. Whispers wait that many seconds before they go out, up to 10, so instant answers don't look like a bot. Invites still go out right away. It starts at 0.

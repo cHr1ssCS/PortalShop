@@ -26,6 +26,7 @@ local DEFAULTS = {
     autoKick = true,
     quiet = false,
     pickUp = false,
+    pickupPrice = 10000,
     adTrade = true,
     adServices = true,
     adGeneral = false,

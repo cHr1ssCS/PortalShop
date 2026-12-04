@@ -46,16 +46,21 @@ function Customers:SetStatus(customer, status)
   customer.since = GetTime()
 end
 
+function Customers:Price(customer)
+  local profile = ns.db.profile
+  return customer.pickup and profile.pickupPrice or profile.price
+end
+
 function Customers:HasPaid(customer)
-  return customer.paid >= ns.db.profile.price
+  return customer.paid >= self:Price(customer)
 end
 
 function Customers:Owed(customer)
-  return ns.db.profile.price - customer.paid
+  return self:Price(customer) - customer.paid
 end
 
 function Customers:Tip(customer)
-  return math.max(0, customer.paid - ns.db.profile.price)
+  return math.max(0, customer.paid - self:Price(customer))
 end
 
 function Customers:Held(customer)

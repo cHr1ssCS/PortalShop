@@ -45,6 +45,9 @@ local WHISPERS = {
   noRunes = { L["Sorry, I'm out of runes right now."] },
   payFirst = { L["It's {price}. Please trade me first, then I'll invite you."] },
   wrongCity = { L["You're in {zone} and I'm in {where}, so I can't port you from here. Please leave the group."] },
+  pickup = {
+    L["You're in {zone}, so I'll come to you. Go into the inn and stay there. With the pickup it's {price}, trade me once I'm there."],
+  },
   supplyQuote = {
     L["Sure! {goods} is {supplyTotal}. Trade me and it goes right in."],
     L["{goods} for {supplyTotal}, just trade me and I put it in."],
@@ -56,7 +59,7 @@ local WHISPERS = {
 
 local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
-  short = true, supplyAdded = true, supplyThanks = true, wrongCity = true,
+  short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
 }
 
 local ADS_ONE = {
@@ -128,7 +131,7 @@ local function addSupply(out, customer)
 end
 
 local function values(customer)
-  local price = ns.db.profile.price
+  local price = ns.Customers:Price(customer)
   local portal = ns.Portals:Get(customer.dest)
   return addSupply({
     price = ns.Money.Text(price),
@@ -183,6 +186,7 @@ function Messages:Preview(key)
     paid = key == "short" and math.floor(price / 2) or price,
     zone = L["another zone"],
     water = 2,
+    pickup = key == "pickup",
   }
   local lines = {}
   for i, line in ipairs(ns.Templates.Lines(self:Text(key))) do

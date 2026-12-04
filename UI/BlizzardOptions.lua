@@ -80,6 +80,13 @@ local function basics(args)
     get = function() return profile().replyDelay end,
     set = function(_, value) Settings.SetReplyDelay(value) changed() end,
   }
+  args.pickupPrice = {
+    type = "input", order = 5, name = L["Pickup price"],
+    desc = L["What someone in another city pays when you pick them up. Needs Pick up people from other cities."],
+    get = function() return ns.Money.Text(profile().pickupPrice) end,
+    set = function(_, text) Settings.SetPickupPrice(text) changed() end,
+    validate = validPrice,
+  }
   return args
 end
 

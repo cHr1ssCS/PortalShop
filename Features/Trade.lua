@@ -153,7 +153,7 @@ end
 
 local function owedFor(trade, customer)
   local value = Trade.Value(trade.goods)
-  if customer then return ns.db.profile.price - customer.paid + value end
+  if customer then return ns.Customers:Owed(customer) + value end
   if value > 0 then return value end
   local order = ns.Supplies:Find(ns.Key(trade.name))
   if order then return ns.Supplies:Stacks(order) * ns.db.profile.supplyPrice end

@@ -192,6 +192,9 @@ local STATUS = {
     return L["Paid"], C.text
   end,
   joined = function(customer)
+    if customer.pickup and customer.unit and ns.IsGone(customer.unit) then
+      return string.format(L["In %s"], customer.zone or L["another zone"]), C.accent
+    end
     local owed = UI.Coins(Customers:Owed(customer))
     if customer.paid > 0 then return string.format(L["%s short"], owed), C.bad end
     return string.format(L["Owes %s"], owed), C.soft

@@ -43,6 +43,7 @@ function Shop.Fields(col)
     { L["Portal key"], function() return profile().castKey end, Settings.SetKey },
     { L["Warn at runes"], function() return tostring(profile().runeWarn) end, Settings.SetRuneWarn },
     { L["Reply delay (s)"], function() return tostring(profile().replyDelay) end, Settings.SetReplyDelay },
+    { L["Pickup price"], function() return ns.Money.Text(profile().pickupPrice) end, Settings.SetPickupPrice, C.gold },
   }
   local row = 18 + Kit.FIELD_HEIGHT + 10
   for i, spec in ipairs(fields) do

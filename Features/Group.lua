@@ -230,6 +230,8 @@ local function wrongCity(customer)
   if sameCity(customer.unit, mine, theirs, name) then return false end
   customer.zone = name or L["another zone"]
   if ns.db.profile.pickUp then
+    customer.pickup = true
+    reply(customer, "pickup", 60)
     local text = string.format(L["%s is in %s. Pick them up first."], customer.name, customer.zone)
     ns.Notify(text, "info", NOTICE_SECONDS)
     return false

@@ -46,6 +46,13 @@ function Settings.SetSupplyPrice(text)
   return true
 end
 
+function Settings.SetPickupPrice(text)
+  local copper = ns.Money.Parse(text)
+  if not copper or copper <= 0 then return false end
+  profile().pickupPrice = copper
+  return true
+end
+
 function Settings.SetKey(text)
   text = string.upper(string.gsub(text or "", "%s+", ""))
   profile().castKey = text == "NONE" and "" or text
@@ -169,7 +176,7 @@ Settings.GROUP = {
   { key = "autoKick", text = L["Remove done customers on your next key press"] },
   {
     key = "pickUp", text = L["Pick up people from other cities"],
-    hint = L["For teleport scrolls or summons. Nobody is removed for being elsewhere, and routes from there count."],
+    hint = L["Nobody is removed for being elsewhere. They pay the pickup price and are told to wait in an inn."],
   },
   { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
 }
@@ -282,6 +289,10 @@ Settings.MESSAGES = {
     },
     { key = "noRunes", text = L["Out of runes"], hint = L["You have no Rune of Portals left."] },
     { key = "wrongCity", text = L["Wrong city"], hint = L["They joined from another zone and are removed."] },
+    {
+      key = "pickup", text = L["Pickup"],
+      hint = L["They joined from another zone and Pick up people from other cities is on."],
+    },
   },
   {
     title = L["Food & water"],
