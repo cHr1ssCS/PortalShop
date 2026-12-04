@@ -13,6 +13,7 @@ Flow.STATES = {
   joined = { grouped = true, log = L["joined"] },
   paid = { grouped = true, settled = true },
   left = { expires = 300, answers = true, settled = true, log = L["left the group"] },
+  unpaid = { expires = 300, answers = true, log = L["left without paying"] },
   ported = { grouped = true, settled = true, log = L["portal open"] },
 }
 

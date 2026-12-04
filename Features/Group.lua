@@ -254,11 +254,7 @@ local function settle(customer, present)
   elseif status == "ported" then
     complete(customer, false)
   elseif status == "joined" or status == "paid" then
-    if customer.paid > 0 then
-      Customers:SetStatus(customer, "left")
-    else
-      Customers:Drop(customer, L["left the group"])
-    end
+    Customers:SetStatus(customer, customer.paid > 0 and "left" or "unpaid")
   end
 end
 
