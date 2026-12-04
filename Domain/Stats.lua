@@ -122,13 +122,14 @@ function Stats.Find(list, key)
 end
 
 function Stats.MonthTotals(list)
-  local totals = { gold = 0, portals = 0, open = 0, elapsed = 0 }
+  local totals = { gold = 0, portals = 0, pickups = 0, open = 0, elapsed = 0 }
   for _, entry in ipairs(list) do
     if not entry.future then totals.elapsed = totals.elapsed + 1 end
     local gold = Stats.GoldOf(entry)
     if gold > 0 then
       totals.gold = totals.gold + gold
       totals.portals = totals.portals + (entry.data.count or 0)
+      totals.pickups = totals.pickups + (entry.data.pickups or 0)
       totals.open = totals.open + 1
     end
   end

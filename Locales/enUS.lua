@@ -475,6 +475,7 @@ L["%dh %02dm"] = true
 L["Next month"] = true
 L["Previous month"] = true
 L["Through the day"] = true
+L["%d picked up"] = true
 L["Earned in %s"] = true
 L["Portals"] = true
 L["Average day"] = true

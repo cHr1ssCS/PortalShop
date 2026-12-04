@@ -83,7 +83,13 @@ function Session:RecordSale(customer)
   day.count = day.count + 1
   day.tips = (day.tips or 0) + tip
   day.sales = day.sales or {}
-  day.sales[#day.sales + 1] = { at = time(), city = customer.dest, gold = customer.paid, tip = tip }
+  day.sales[#day.sales + 1] = {
+    at = time(), city = customer.dest, gold = customer.paid, tip = tip, pickup = customer.pickup,
+  }
+  if customer.pickup then
+    stats.pickups = (stats.pickups or 0) + 1
+    day.pickups = (day.pickups or 0) + 1
+  end
   if customer.dest then stats.cities[customer.dest] = (stats.cities[customer.dest] or 0) + 1 end
 end
 

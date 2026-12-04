@@ -208,10 +208,15 @@ local function refreshHeader()
   UI.Color(pieces.next.glyph, canForward and C.soft or C.edge)
 end
 
+local function portalCount(count, pickups)
+  if not pickups or pickups == 0 then return tostring(count) end
+  return count .. UI.Colored(" " .. string.format(L["%d picked up"], pickups), C.dim)
+end
+
 local function refreshSummary(totals)
   local earned = string.format(L["Earned in %s"], Kit.MonthName(view.month))
   setFigure(pieces.summary[1], earned, UI.Coins(totals.gold, 14))
-  setFigure(pieces.summary[2], L["Portals"], tostring(totals.portals))
+  setFigure(pieces.summary[2], L["Portals"], portalCount(totals.portals, totals.pickups))
   setFigure(pieces.summary[3], L["Average day"], UI.Coins(totals.average, 14))
   setFigure(pieces.summary[4], L["Days open"],
     totals.open .. UI.Colored(" " .. string.format(L["of %d"], totals.elapsed), C.dim))
@@ -229,7 +234,7 @@ end
 
 local function dayFigures(entry, gold)
   local data = entry.data
-  local figures = { { L["Portals"], tostring(data.count or 0) } }
+  local figures = { { L["Portals"], portalCount(data.count or 0, data.pickups) } }
   local open = data.open or 0
   if open >= SHOP_OPEN_MIN then
     figures[#figures + 1] = { isLive(entry) and L["Open so far"] or L["Shop open"], span(open) }
