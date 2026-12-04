@@ -3,6 +3,8 @@ local _, ns = ...
 local Customers = {}
 ns.Customers = Customers
 
+local DEAL_WAIT = 60
+
 local queue = {}
 local byKey = {}
 
@@ -103,13 +105,16 @@ function Customers:Away()
   return nil
 end
 
+local function dealing(customer, now)
+  local status = customer.status
+  if customer.demo or not customer.unit or ns.IsGone(customer.unit) then return false end
+  return status == "paid" or (status == "joined" and (customer.pickup or now - customer.since < DEAL_WAIT))
+end
+
 function Customers:Dealing()
+  local now = GetTime()
   for _, customer in ipairs(queue) do
-    local status = customer.status
-    if (status == "joined" or status == "paid") and not customer.demo and customer.unit
-      and not ns.IsGone(customer.unit) then
-      return customer
-    end
+    if dealing(customer, now) then return customer end
   end
   return nil
 end
