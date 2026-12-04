@@ -11,7 +11,10 @@ local ERROR_WAIT = 0.3
 local NOTICE_SECONDS = 12
 local REST_WHISPER_GAP = 60
 local TRIP_KEEP = 1800
-local REST_WORD = "rest"
+local LEAVE_WAIT = 60
+local FOLLOW_WINDOW = 30
+local CAST_MAX = 30
+local REST_PATTERN = "%f[%a]rest"
 
 local trip, attempt
 local lastHome
@@ -122,8 +125,37 @@ local function finish(here)
   ns.Changed()
 end
 
+local function target()
+  return attempt and ns.Customers:Find(attempt.key)
+end
+
+local function start(customer, home)
+  if not trip then
+    local started = { home = home, at = time(), since = GetTime() }
+    trip = started
+    C_Timer.After(LEAVE_WAIT, function()
+      if trip ~= started or trip.left then return end
+      trip = nil
+      save()
+      ns.Log.Add("pickup", L["you"], "", L["the scroll did not take you away, trip over"])
+      ns.Changed()
+    end)
+  end
+  trip.to = customer and customer.name or trip.to
+  save()
+  if customer then customer.fetched = true end
+  ns.Log.Add("pickup", customer and customer.name or L["you"], customer and customer.zone or "",
+    L["scroll used, on the way"])
+  ns.Changed()
+end
+
 function Pickup:OnPlace()
   local here = ns.Portals:Here()
+  if not trip and attempt and GetTime() - attempt.at < FOLLOW_WINDOW and here ~= lastHome then
+    local customer = target()
+    attempt = nil
+    start(customer, lastHome)
+  end
   if here then lastHome = here end
   if not trip then return end
   if here ~= trip.home and not trip.left then
@@ -150,15 +182,12 @@ function Pickup:Heard(customer)
 end
 
 function Pickup:Attempt(customer)
+  if attempt and attempt.cast and GetTime() - attempt.at < CAST_MAX then return end
   attempt = { key = customer.key, at = GetTime() }
 end
 
 local function attempted()
-  return attempt ~= nil and (attempt.casting or GetTime() - attempt.at <= ATTEMPT_WINDOW)
-end
-
-local function target()
-  return attempt and ns.Customers:Find(attempt.key)
+  return attempt ~= nil and (attempt.cast ~= nil or GetTime() - attempt.at <= ATTEMPT_WINDOW)
 end
 
 local function failed(message)
@@ -170,7 +199,7 @@ local function failed(message)
     return
   end
   if not customer then return end
-  if not string.find(string.lower(text), REST_WORD, 1, true) then
+  if not string.find(string.lower(text), REST_PATTERN) then
     ns.Log.Add("pickup", customer.name, text, L["scroll failed"])
     ns.Notify(string.format(L["The scroll failed: %s"], text ~= "" and text or L["no reason given"]), "warn",
       NOTICE_SECONDS)
@@ -184,48 +213,58 @@ local function failed(message)
   ns.Changed()
 end
 
-local function ours(unit, spell)
-  return not ns.IsSecret(unit) and unit == "player" and not ns.IsSecret(spell) and spell == Pickup.SPELL
+local function mine(unit)
+  return not ns.IsSecret(unit) and unit == "player"
 end
 
-function Pickup:UNIT_SPELLCAST_START(_, unit, _, spell)
-  if not ours(unit, spell) or not attempt then return end
-  attempt.casting = true
+local function scroll(spell)
+  return not ns.IsSecret(spell) and spell == Pickup.SPELL
+end
+
+local function ours(cast)
+  cast = ns.Text(cast)
+  return attempt ~= nil and (attempt.cast == nil or cast == nil or cast == attempt.cast)
+end
+
+function Pickup:UNIT_SPELLCAST_START(_, unit, cast, spell)
+  if not mine(unit) or not attempt or attempt.cast then return end
+  if not scroll(spell) and GetTime() - attempt.at > ATTEMPT_WINDOW then return end
+  attempt.cast = ns.Text(cast) or true
   local customer = target()
   if customer then ns.Messages:Reply(customer, "pickupComing", REST_WHISPER_GAP) end
 end
 
-function Pickup:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, spell)
-  if not ours(unit, spell) then return end
-  local customer = target()
+function Pickup:UNIT_SPELLCAST_SUCCEEDED(_, unit, cast, spell)
+  if not mine(unit) then return end
+  local follows = attempt ~= nil and attempt.cast ~= nil and ours(cast)
+  if not scroll(spell) and not follows then return end
+  local customer = follows and target() or nil
   attempt = nil
-  if not trip then
-    trip = { home = ns.Portals:Here() or lastHome, at = time(), since = GetTime() }
-  end
-  trip.to = customer and customer.name or trip.to
-  save()
-  if customer then customer.fetched = true end
-  ns.Log.Add("pickup", customer and customer.name or L["you"], customer and customer.zone or "",
-    L["scroll used, on the way"])
-  ns.Changed()
+  start(customer, ns.Portals:Here() or lastHome)
 end
 
-function Pickup:UNIT_SPELLCAST_FAILED(_, unit, _, spell)
-  if not ours(unit, spell) or not attempted() then return end
+function Pickup:UNIT_SPELLCAST_FAILED(_, unit, cast, spell)
+  if not mine(unit) or not attempted() or not ours(cast) then return end
+  if not scroll(spell) and not attempt.cast then return end
   local pending = attempt
   C_Timer.After(ERROR_WAIT, function()
-    if attempt == pending then failed(nil) end
+    if attempt == pending then failed(pending.message) end
   end)
 end
 
-function Pickup:UNIT_SPELLCAST_INTERRUPTED(_, unit, _, spell)
-  if not ours(unit, spell) or not attempt then return end
+function Pickup:UNIT_SPELLCAST_INTERRUPTED(_, unit, cast)
+  if not mine(unit) or not attempt or not attempt.cast or not ours(cast) then return end
   attempt = nil
   ns.Notify(L["The scroll was interrupted. Stand still while it works."], "warn", NOTICE_SECONDS)
 end
 
 function Pickup:UI_ERROR_MESSAGE(_, _, message)
-  if attempted() then failed(message) end
+  if not attempted() then return end
+  if attempt.cast then
+    attempt.message = message
+    return
+  end
+  failed(message)
 end
 
 function Pickup:OnEnable()
