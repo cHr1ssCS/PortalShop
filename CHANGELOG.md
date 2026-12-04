@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.1.0
 
 - New field on the Shop page: Reply delay. Whispers wait that many seconds before they go out, up to 10, so instant answers don't look like a bot. Invites still go out right away. It starts at 0.
 - Someone who leaves your group without paying stays in the window for five minutes as "Left without paying", so you can still shift-click the X to block them.
