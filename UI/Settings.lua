@@ -341,4 +341,8 @@ Settings.MESSAGES = {
 Settings.ADS = {
   { key = "adYell", text = L["Yell it too"], hint = L["Everyone around you hears it. Yell spam gets reported fast."] },
   { key = "autoAd", text = L["Repeat the ad on your next key press"] },
+  {
+    key = "adPickup", text = L["Mention pickups in your ads"],
+    hint = L["Only while Pick up people from other cities is on and a scroll is in your bags."],
+  },
 }

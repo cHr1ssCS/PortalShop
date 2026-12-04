@@ -101,6 +101,8 @@ local GOODS = {
 }
 
 local AD_SUPPLIES = L["Also selling {supplies}, {supplyPrice} a stack."]
+local AD_PICKUP = L["Somewhere else? I pick you up from any inn for {pickupPrice}."]
+local AD_LIMIT = 255
 
 local ADS_SUPPLIES_ONLY = {
   L["WTS {supplies}, {supplyPrice} a stack. Whisper me and trade me, lower levels too."],
@@ -273,22 +275,31 @@ function Messages:Reply(customer, template, window)
   if line then self:Whisper(customer.name, ns.Templates.ChatLine(line, values(customer))) end
 end
 
+local function withPickup(template, filled)
+  local longer = template .. " " .. AD_PICKUP
+  if #ns.Templates.Fill(longer, filled) <= AD_LIMIT then return longer end
+  return template
+end
+
 function Messages:Ad(index)
   local profile = ns.db.profile
-  local template = profile.adText
-  if ns.Templates.IsBlank(template) then
-    local count = ns.Portals:Count()
-    local lines = count == 0 and ADS_SUPPLIES_ONLY or count == 1 and ADS_ONE or ADS_MANY
-    template = lines[index % #lines + 1]
-    if count > 0 and profile.supplies and profile.adSupplies then template = template .. " " .. AD_SUPPLIES end
-  end
   local first = ns.Portals:First()
-  return ns.Templates.ChatLine(template, {
+  local filled = {
     price = ns.Money.Text(profile.price),
     city = first and first.name or "",
     cities = ns.Portals:Cities(),
     where = ns.Portals:Where(),
     supplyPrice = ns.Money.Text(profile.supplyPrice),
     supplies = supplies(),
-  })
+    pickupPrice = ns.Money.Text(profile.pickupPrice),
+  }
+  local template = profile.adText
+  if ns.Templates.IsBlank(template) then
+    local count = ns.Portals:Count()
+    local lines = count == 0 and ADS_SUPPLIES_ONLY or count == 1 and ADS_ONE or ADS_MANY
+    template = lines[index % #lines + 1]
+    if count > 0 and profile.supplies and profile.adSupplies then template = template .. " " .. AD_SUPPLIES end
+    if count > 0 and profile.adPickup and ns.Pickup:Ready() then template = withPickup(template, filled) end
+  end
+  return ns.Templates.ChatLine(template, filled)
 end
