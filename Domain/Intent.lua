@@ -48,7 +48,7 @@ local PORTAL = {
   { Intent.OTHER, L["no portal word"], function(p) return not p.portal end },
   { Intent.SELL, L["seller ad"], sells },
   { Intent.GROUP, L["group search"], function(p) return signals(p).group end },
-  { Intent.OTHER, L["no city named"], function(p) return not (p.dest or p.mage or p.words <= SHORT) end },
+  { Intent.OTHER, L["no city named"], function(p) return not (p.dest or p.town or p.mage or p.words <= SHORT) end },
   { Intent.SELL, L["seller ad"], function(p) return p.dests > 1 and (p.price or p.sellSoft) end },
   { Intent.BUY, L["buy words"], buys },
   { Intent.SELL, L["seller ad"], function(p) return p.sellSoft end },

@@ -57,6 +57,12 @@ for _, portal in ipairs(ns.PORTALS) do
   for _, word in ipairs(portal.weak or {}) do WEAK[word] = portal.key end
 end
 
+local TOWN, TOWN_WEAK = {}, {}
+for _, town in ipairs(ns.TOWNS) do
+  for _, word in ipairs(town.words) do TOWN[word] = town.key end
+  for _, word in ipairs(town.weak or {}) do TOWN_WEAK[word] = town.key end
+end
+
 local FULL = {}
 for _, portal in ipairs(ns.PORTALS) do
   if portal.words[1] then FULL[#FULL + 1] = { word = portal.words[1], key = portal.key } end
@@ -105,6 +111,7 @@ local function tokens(message)
   text = string.gsub(text, "|h.-|h%[(.-)%]|h", " %1 ")
   text = " " .. string.gsub(text, "[^%w]+", " ") .. " "
   for _, pair in ipairs(JOINED) do text = string.gsub(text, pair[1], pair[2]) end
+  for _, pair in ipairs(ns.TOWN_JOINED) do text = string.gsub(text, pair[1], pair[2]) end
   local words = {}
   for word in string.gmatch(text, "%S+") do words[#words + 1] = word end
   return words, text
@@ -133,6 +140,14 @@ local function named(word, after)
   if WATER_NAME[word] and WATER[after] then return "water", WATER_NAME[word], 1 end
   if word == "sweet" and ROLL[after] then return "food", SWEET_ROLL, 1 end
   if FOOD_NAME[word] then return "food", FOOD_NAME[word], 0 end
+  return nil
+end
+
+local function townAt(words, i)
+  local word = words[i]
+  if TOWN[word] then return TOWN[word] end
+  local weak = TOWN_WEAK[word]
+  if weak and (ORIGIN[words[i - 1]] or LEAD_IN[words[i + 1]]) then return weak end
   return nil
 end
 
@@ -213,6 +228,7 @@ function Parser.Parse(message)
   local words, text = tokens(message)
   local result = { words = #words, tokens = words, dests = 0, list = {}, supply = readSupply(words) }
   local seen, cities = {}, {}
+  local townIndex, townKey
   for i, word in ipairs(words) do
     if PORTAL[word] then result.portal = true end
     if BUY_STRONG[word] then result.buyStrong = true end
@@ -229,7 +245,12 @@ function Parser.Parse(message)
       local before, after = words[i - 1], words[i + 1]
       if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] then key = WEAK[word] end
     end
-    cities[i] = key or guess(word)
+    local town = townAt(words, i)
+    if town then
+      townIndex, townKey = townIndex or i, townKey or town
+    else
+      cities[i] = key or guess(word)
+    end
     if CORRECT[word] then result.correction = true end
   end
   for i = 1, #words do
@@ -251,14 +272,20 @@ function Parser.Parse(message)
       end
     end
   end
+  local destAt
   for i = 1, #words do
     local key = cities[i]
     if key and key ~= result.origin and not seen[key] then
       seen[key] = true
       result.dests = result.dests + 1
+      destAt = destAt or i
       result.dest = result.dest or key
       result.list[#result.list + 1] = key
     end
+  end
+  if townIndex and (ORIGIN[words[townIndex - 1]] or not destAt or townIndex < destAt) then
+    result.town = townKey
+    if LEAD_IN[words[townIndex + 1]] and cities[townIndex + 2] then result.portal = true end
   end
   if string.find(text, " i can ", 1, true) or string.find(text, " can port you ", 1, true) then
     result.sellSoft = true
@@ -267,8 +294,8 @@ function Parser.Parse(message)
   return result
 end
 
-local KEYWORDS = { PORTAL, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, WATER, FOOD,
-  LFG }
+local KEYWORDS = { PORTAL, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, TOWN,
+  TOWN_WEAK, WATER, FOOD, LFG }
 
 function Parser.IsKeyword(word)
   for _, words in ipairs(KEYWORDS) do
