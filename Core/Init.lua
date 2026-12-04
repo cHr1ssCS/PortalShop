@@ -7,6 +7,7 @@ ns.NAME = ADDON
 ns.L = LibStub("AceLocale-3.0"):GetLocale(ADDON)
 ns.MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\"
 ns.RUNE_ITEM = 17032
+ns.LIMINAL_SCROLL = 213548
 ns.TRADE_SLOTS = 6
 ns.FOREVER = WOW_PROJECT_CAMELOT ~= nil and WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 

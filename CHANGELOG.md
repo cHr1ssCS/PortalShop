@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Pickups: with Shop > Group > Pick up people from other cities on, someone who joins from another city pays the new Pickup price on the Shop page, 1g to start. They get a whisper to wait in the inn, and the window says where they are. The whisper can be changed or turned off on the Whispers page.
+- With a Scroll of Liminal Passage in your bags, your portal key takes you to them once nobody else has paid. The button shows whom you pick up and how many scrolls you have left. Both of you must rest in an inn or a city. Once you are there they trade you, you open the portal and you both step through.
 
 ## 4.1.0
 

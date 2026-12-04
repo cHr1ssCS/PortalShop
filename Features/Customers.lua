@@ -96,6 +96,13 @@ function Customers:WithStatus(status, dest)
   return list
 end
 
+function Customers:Away()
+  for _, customer in ipairs(self:WithStatus("joined")) do
+    if customer.pickup and customer.unit and ns.IsGone(customer.unit) then return customer end
+  end
+  return nil
+end
+
 function Customers:Next()
   local first
   for _, customer in ipairs(self:WithStatus("paid")) do

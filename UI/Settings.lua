@@ -176,7 +176,7 @@ Settings.GROUP = {
   { key = "autoKick", text = L["Remove done customers on your next key press"] },
   {
     key = "pickUp", text = L["Pick up people from other cities"],
-    hint = L["Nobody is removed for being elsewhere. They pay the pickup price and are told to wait in an inn."],
+    hint = L["They pay the pickup price. Your key takes you to their inn with a Scroll of Liminal Passage."],
   },
   { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
 }

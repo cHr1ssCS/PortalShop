@@ -20,6 +20,7 @@ local NO_KEY_ROOM = 14
 local CAST_NAME = "PortalShopCastButton"
 local MARK_NAME = "PortalShopMarkButton"
 local MARK_MACRO = "/tm [@player] "
+local USE_SCROLL = "/use [@%s] item:%d"
 
 local KEEP_KEYS = { PRINTSCREEN = true, BUTTON1 = true, BUTTON2 = true }
 local PLAIN_KEYS = {
@@ -35,30 +36,40 @@ end
 for f = 1, 12 do PLAIN_KEYS[#PLAIN_KEYS + 1] = "F" .. f end
 
 local owner, button, markButton
-local appliedCast, armedMark
+local appliedCast, armedMark, castMarks
 
 local function markMacro()
   return MARK_MACRO .. ns.db.profile.markIcon
 end
 
+local function pickupTarget()
+  if ns.Demo:Active() or ns.ItemCount(ns.LIMINAL_SCROLL) == 0 then return nil end
+  return Customers:Away()
+end
+
 local function castAction()
   local portal = Customers:Next()
   local spell = portal and not ns.Demo:Active() and portal.spellName or nil
-  if not ns.Group:NeedsMark() then return spell and "spell" or nil, spell, nil end
-  local macro = markMacro()
-  if spell then macro = macro .. "\n/cast " .. spell end
-  return "macro", nil, macro
+  local away = not portal and pickupTarget()
+  local use = away and string.format(USE_SCROLL, away.unit, ns.LIMINAL_SCROLL) or nil
+  local marks = ns.Group:NeedsMark()
+  if not marks and not use then return spell and "spell" or nil, spell, nil, false end
+  local lines = {}
+  if marks then lines[#lines + 1] = markMacro() end
+  if spell then lines[#lines + 1] = "/cast " .. spell end
+  if use then lines[#lines + 1] = use end
+  return "macro", nil, table.concat(lines, "\n"), marks
 end
 
 local function applyCast()
-  local kind, spell, macro = castAction()
+  local kind, spell, macro, marks = castAction()
   local wanted = tostring(kind) .. "|" .. tostring(spell) .. "|" .. tostring(macro)
   if wanted == appliedCast then return end
   ns.Secure.Run("cast", function()
     button:SetAttribute("type", kind)
     button:SetAttribute("spell", spell)
     button:SetAttribute("macrotext", macro)
-    appliedCast = wanted
+    appliedCast, castMarks = wanted, marks
   end)
 end
 
@@ -129,7 +140,7 @@ function CastButton:Build(parent, width, height)
   button:SetSize(width, height)
   button:RegisterForClicks("AnyUp", "AnyDown")
   button:HookScript("PostClick", function(clicked, _, down)
-    if down or clicked:GetAttribute("type") ~= "macro" then return end
+    if down or clicked:GetAttribute("type") ~= "macro" or not castMarks then return end
     ns.Group:MarkSent()
     ns.Changed()
   end)
@@ -168,6 +179,11 @@ local function paidLine(portal)
 end
 
 local function idleLine()
+  local away = Customers:Away()
+  if away then
+    return string.format(L["%s waits in %s"], Templates.FirstName(away.name), away.zone or L["another zone"]),
+      L["No Scroll of Liminal Passage in your bags"]
+  end
   local owing = Customers:WithStatus("joined")[1]
   if owing then
     return L["Waiting for payment"],
@@ -201,6 +217,12 @@ local function showPortal(portal)
   look(ns.SpellIcon(portal.spell), portal.name, paidLine(portal), UI.TINTS[portal.key] or C.accent)
 end
 
+local function showPickup(customer)
+  local where = customer.zone or L["another zone"]
+  look(ns.ItemIcon(ns.LIMINAL_SCROLL), string.format(L["Pick up %s"], Templates.FirstName(customer.name)),
+    string.format(L["%s, %d scrolls left"], where, ns.ItemCount(ns.LIMINAL_SCROLL)), C.accent)
+end
+
 local function showMark()
   look(UI.RAID_MARK .. ns.db.profile.markIcon, L["Mark yourself"], L["Your next key press marks you"], C.gold)
 end
@@ -220,8 +242,11 @@ function CastButton:Refresh()
   button.title:SetWidth(room)
   button.sub:SetWidth(room)
   local portal = Customers:Next()
+  local away = not portal and pickupTarget()
   if portal then
     showPortal(portal)
+  elseif away then
+    showPickup(away)
   elseif ns.Group:NeedsMark() then
     showMark()
   else
