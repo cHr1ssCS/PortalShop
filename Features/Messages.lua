@@ -48,6 +48,18 @@ local WHISPERS = {
   pickup = {
     L["You're in {zone}, so I'll come to you. Go into the inn and stay there. With the pickup it's {price}, trade me once I'm there."],
   },
+  pickupOffer = {
+    L["Hi! I can pick you up in {zone} and port you to {city} for {price}. Whisper me 'inv', then wait in the inn."],
+  },
+  pickupOfferAny = {
+    L["Hi! I can pick you up in {zone} and port you to {cities} for {price}. Whisper me the city, then wait in the inn."],
+  },
+  pickupQuote = {
+    L["Sure! I'll pick you up in {zone}: {city} for {price}. Inviting you - wait in the inn and trade me once I'm there."],
+  },
+  pickupAsk = {
+    L["Sure! I'll pick you up in {zone}, it's {price}. Inviting you - where to? {cities} Wait in the inn."],
+  },
   pickupComing = { L["On my way to you now. Stay in the inn!"] },
   pickupRest = {
     L["I can't reach you yet, the scroll needs you resting. Go into the inn in {zone} and tell me when you're in."],
@@ -137,12 +149,13 @@ end
 
 local function values(customer)
   local price = ns.Customers:Price(customer)
-  local portal = ns.Portals:Get(customer.dest)
+  local portal = customer.dest and ns.PortalByKey(customer.dest)
+  local reach = customer.pickup and ns.Portals:Reach(customer.origin) or nil
   return addSupply({
     price = ns.Money.Text(price),
     city = portal and portal.name or "",
-    cities = ns.Portals:Cities(),
-    options = ns.Portals:Choices(),
+    cities = ns.Portals:Cities(reach),
+    options = ns.Portals:Choices(reach),
     where = ns.Portals:Where(),
     zone = customer.zone or "",
     paid = ns.Money.Text(customer.paid),
@@ -191,7 +204,7 @@ function Messages:Preview(key)
     paid = key == "short" and math.floor(price / 2) or price,
     zone = L["another zone"],
     water = 2,
-    pickup = key == "pickup",
+    pickup = string.find(key, "^pickup") ~= nil,
   }
   local lines = {}
   for i, line in ipairs(ns.Templates.Lines(self:Text(key))) do

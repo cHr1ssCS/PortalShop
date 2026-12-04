@@ -68,7 +68,7 @@ function Customers:Held(customer)
 end
 
 function Customers:CycleDest(customer)
-  local list = ns.Portals:Offered()
+  local list = customer.pickup and ns.Portals:Reach(customer.origin) or ns.Portals:Offered()
   if #list == 0 then return end
   local index = 0
   for i, portal in ipairs(list) do

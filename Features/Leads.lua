@@ -34,12 +34,22 @@ local function isMage(msg)
   return msg.class == "MAGE"
 end
 
-local function skipReason(parsed, msg)
+local function reachable(parsed, place)
+  if place then return ns.Portals:Known(parsed.dest) ~= nil and parsed.dest ~= parsed.origin end
+  return ns.Portals:Get(parsed.dest) ~= nil
+end
+
+local function skipReason(parsed, msg, place)
   if isMage(msg) then return L["ignored: sender is a mage"] end
   if declinedRecently(msg.key) then return L["ignored: declined your invite"] end
-  if ns.Chat.FromElsewhere(parsed) then return L["ignored: starts in another city"] end
-  if parsed.dest and not ns.Portals:Get(parsed.dest) then return L["ignored: city not offered"] end
+  if place and not ns.Pickup:Ready() then return string.format(L["ignored: starts in %s"], place) end
+  if parsed.dest and not reachable(parsed, place) then return L["ignored: city not offered"] end
   return nil
+end
+
+local function offerTemplate(customer)
+  if customer.pickup then return customer.dest and "pickupOffer" or "pickupOfferAny" end
+  return customer.dest and "offer" or "offerAny"
 end
 
 local function approach(customer, key, nearby)
@@ -54,7 +64,7 @@ local function approach(customer, key, nearby)
   if profile.autoOffer and not profile.quiet and ns.Portals:CanPort() and due then
     offeredAt[key] = now
     customer.offered = true
-    reply(customer, customer.dest and "offer" or "offerAny", OFFER_GAP)
+    reply(customer, offerTemplate(customer), OFFER_GAP)
     ns.Sync:Claim(key)
     return L["offer sent"]
   end
@@ -70,6 +80,7 @@ local function take(request)
     return
   end
   local customer = Customers:Add(sender, "channel", request.class)
+  if request.place then ns.Pickup:Mark(customer, request.place, request.origin) end
   customer.dest = request.dest or customer.dest
   if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
   log(sender, message, ns.Chat.OutcomeText(approach(customer, key, request.nearby), customer))
@@ -134,14 +145,16 @@ local function supplyRequest(parsed, msg)
 end
 
 local function portalRequest(parsed, msg)
-  local skip = skipReason(parsed, msg)
+  local place, origin = ns.Pickup:Place(parsed)
+  local skip = skipReason(parsed, msg, place)
   if skip then
     log(msg.sender, msg.text, skip)
     return
   end
   later(take, {
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
-    nearby = msg.nearby or parsed.origin ~= nil, supply = parsed.supply,
+    nearby = msg.nearby or (parsed.origin ~= nil and not place), supply = parsed.supply, place = place,
+    origin = origin,
   })
 end
 

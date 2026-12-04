@@ -296,6 +296,19 @@ Settings.MESSAGES = {
       key = "pickup", text = L["Pickup"],
       hint = L["They joined from another zone and Pick up people from other cities is on."],
     },
+    {
+      key = "pickupOffer", text = L["Offer"],
+      hint = L["Someone in another town asked in chat for a city you have. Needs a scroll in your bags."],
+    },
+    {
+      key = "pickupOfferAny", text = L["Offer, no city"],
+      hint = L["Someone in another town asked in chat without naming a city."],
+    },
+    { key = "pickupQuote", text = L["Price"], hint = L["Someone in another town whispered you for a city you have."] },
+    {
+      key = "pickupAsk", text = L["Price and where to"],
+      hint = L["Someone in another town wants a portal but named no city."],
+    },
     { key = "pickupComing", text = L["On my way"], hint = L["You started the scroll to their inn."] },
     {
       key = "pickupRest", text = L["Go into the inn"],

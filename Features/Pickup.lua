@@ -65,6 +65,24 @@ function Pickup:HomeName()
   return cityName(self:Home())
 end
 
+function Pickup:Place(parsed)
+  local town = ns.TownByKey(parsed.town)
+  if town then return town.name, nil end
+  local origin = parsed.origin
+  if origin and origin ~= ns.Portals:Here() then return cityName(origin), origin end
+  return nil, nil
+end
+
+function Pickup:Reaches(customer, key)
+  return ns.Portals:Known(key) ~= nil and key ~= customer.origin
+end
+
+function Pickup:Mark(customer, place, origin)
+  customer.pickup = true
+  customer.zone = place or customer.zone
+  customer.origin = origin
+end
+
 local function grouped()
   for _, customer in ipairs(ns.Customers:All()) do
     if customer.pickup and customer.unit and not customer.demo then return true end

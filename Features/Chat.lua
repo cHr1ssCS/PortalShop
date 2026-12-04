@@ -22,10 +22,12 @@ function Chat.OutcomeText(outcome, customer)
   return outcome .. (customer.dest and (" " .. customer.dest) or "")
 end
 
-local function offeredCities(parsed)
+local function offeredCities(parsed, customer)
+  local pickup = customer and customer.pickup
   local wanted = {}
   for _, key in ipairs(parsed.list) do
-    if ns.Portals:Get(key) then wanted[#wanted + 1] = key end
+    local open = pickup and ns.Pickup:Reaches(customer, key) or (not pickup and ns.Portals:Get(key))
+    if open then wanted[#wanted + 1] = key end
   end
   return wanted
 end
@@ -73,7 +75,13 @@ local function confirm(customer, before)
 end
 
 function Chat.FromElsewhere(parsed)
-  return parsed.origin ~= nil and parsed.origin ~= ns.Portals:Here() and not ns.db.profile.pickUp
+  return ns.Pickup:Place(parsed) ~= nil and not ns.Pickup:Ready()
+end
+
+local function greeting(customer, held)
+  if customer.pickup then return customer.dest and "pickupQuote" or "pickupAsk" end
+  if customer.dest then return held and "quoteHeld" or "quote" end
+  return held and "askHeld" or "ask"
 end
 
 function Chat.Welcome(customer, outcome)
@@ -86,12 +94,12 @@ function Chat.Welcome(customer, outcome)
     ns.Group:AskPayFirst(customer)
     return
   end
-  local held = Customers:Held(customer)
+  local template = greeting(customer, Customers:Held(customer))
   if customer.dest then
-    reply(customer, held and "quoteHeld" or "quote", 30)
+    reply(customer, template, 30)
   elseif outcome == "none" then
     customer.asked = true
-    reply(customer, held and "askHeld" or "ask", 30)
+    reply(customer, template, 30)
   end
   ns.Group:Invite(customer)
 end
@@ -136,13 +144,16 @@ local function supplyWhisper(customer, parsed, msg)
 end
 
 local function portalWhisper(customer, parsed, msg)
-  local wanted = offeredCities(parsed)
+  local place, origin = ns.Pickup:Place(parsed)
+  local pickup = place ~= nil and ns.Pickup:Ready()
+  local wanted = offeredCities(parsed, pickup and { pickup = true, origin = origin } or customer)
   if not wantsPortal(parsed, customer, wanted) then
     log("whisper", msg.sender, msg.text, L["ignored: no request"])
     return
   end
   local fresh = customer == nil
   customer = customer or Customers:Add(msg.sender, "whisper", msg.class)
+  if pickup then ns.Pickup:Mark(customer, place, origin) end
   customer.replied = true
   local before = customer.dest
   local outcome
@@ -193,7 +204,7 @@ end
 
 function Chat:OnCustomerChat(customer, msg, where)
   local parsed = Parser.Parse(msg.text)
-  local wanted = offeredCities(parsed)
+  local wanted = offeredCities(parsed, customer)
   local awaiting = customer.asked == true and not customer.dest
   if #wanted == 0 and not (awaiting and parsed.dest) then return end
   local before = customer.dest

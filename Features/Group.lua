@@ -227,11 +227,18 @@ local function wrongCity(customer)
   local theirs, name = ns.CityOf(customer.unit)
   if not mine or not theirs then return false end
   customer.zoneChecked = true
-  if sameCity(customer.unit, mine, theirs, name) then return false end
-  customer.zone = name or L["another zone"]
-  if ns.db.profile.pickUp then
+  local told = customer.pickup
+  if sameCity(customer.unit, mine, theirs, name) then
+    if told then
+      customer.pickup, customer.zone, customer.origin = nil, nil, nil
+      ns.Log.Add("group", customer.name, "", L["in your city after all, no pickup"])
+    end
+    return false
+  end
+  customer.zone = customer.zone or name or L["another zone"]
+  if told or ns.db.profile.pickUp then
     customer.pickup = true
-    reply(customer, "pickup", 60)
+    if not told then reply(customer, "pickup", 60) end
     local text = string.format(L["%s is in %s. Pick them up first."], customer.name, customer.zone)
     ns.Notify(text, "info", NOTICE_SECONDS)
     return false
