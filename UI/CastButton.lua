@@ -47,11 +47,24 @@ local function pickupTarget()
   return Customers:Away()
 end
 
+local function homeStep()
+  if ns.Demo:Active() or not ns.Pickup:GoingHome() then return nil end
+  local home = ns.Pickup:Home()
+  if home and ns.Portals:IsOpen(home) then return "portal" end
+  local portal = ns.Pickup:HomeTeleport()
+  if portal and ns.Pickup:CanTeleport() then return "teleport", portal end
+  return "stuck", portal
+end
+
 local function castAction()
   local portal = Customers:Next()
   local spell = portal and not ns.Demo:Active() and portal.spellName or nil
   local away = not portal and pickupTarget() or nil
   if away and not ns.IsResting() then away = nil end
+  if not portal and not away then
+    local step, home = homeStep()
+    if step == "teleport" then spell = ns.SpellName(home.teleport) end
+  end
   local use = away and string.format(USE_SCROLL, away.unit, ns.LIMINAL_SCROLL) or nil
   local marks = ns.Group:NeedsMark()
   if not marks and not use then return spell and "spell" or nil, spell, nil, false end
@@ -239,6 +252,23 @@ local function showPickup(customer)
   look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, sub, C.accent)
 end
 
+local function showHome(step, portal)
+  local name = ns.Pickup:HomeName()
+  if not name then
+    look(nil, L["Go back to a city"], L["Ads and invites wait until then"])
+  elseif step == "portal" then
+    local open = ns.PortalByKey(ns.Pickup:Home())
+    look(ns.SpellIcon(open.spell), L["Step into your portal"], string.format(L["It takes you home to %s"], name),
+      UI.TINTS[open.key] or C.accent)
+  elseif step == "teleport" then
+    look(ns.SpellIcon(portal.teleport), L["Teleport home"], string.format(L["Back to %s"], name),
+      UI.TINTS[portal.key] or C.accent)
+  else
+    look(portal and ns.SpellIcon(portal.teleport), string.format(L["Go back to %s"], name),
+      portal and L["No Rune of Teleportation"] or L["You know no teleport there"])
+  end
+end
+
 local function showMark()
   look(UI.RAID_MARK .. ns.db.profile.markIcon, L["Mark yourself"], L["Your next key press marks you"], C.gold)
 end
@@ -259,10 +289,14 @@ function CastButton:Refresh()
   button.sub:SetWidth(room)
   local portal = Customers:Next()
   local away = not portal and pickupTarget()
+  local step, home
+  if not portal and not away then step, home = homeStep() end
   if portal then
     showPortal(portal)
   elseif away then
     showPickup(away)
+  elseif step then
+    showHome(step, home)
   elseif ns.Group:NeedsMark() then
     showMark()
   else

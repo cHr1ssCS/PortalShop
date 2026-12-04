@@ -160,6 +160,7 @@ function Portals:UNIT_SPELLCAST_SUCCEEDED(_, unit, _, spell)
   end
   ns.addon:SendMessage(ns.PORTAL_OPENED, portal.key)
   self:ScheduleTimer(warnRunes, RUNE_CHECK_DELAY)
+  self:ScheduleTimer(ns.Changed, PORTAL_OPEN + 0.1)
   ns.Changed()
 end
 

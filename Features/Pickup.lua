@@ -94,13 +94,6 @@ function Pickup:Mark(customer, place, origin)
   customer.origin = origin
 end
 
-local function grouped()
-  for _, customer in ipairs(ns.Customers:All()) do
-    if customer.pickup and customer.unit and not customer.demo then return true end
-  end
-  return false
-end
-
 function Pickup:HomeTeleport()
   local home = self:Home()
   if not home then return nil end
@@ -138,7 +131,7 @@ function Pickup:OnPlace()
     save()
   end
   if not trip.left or not here then return end
-  if here == trip.home or not grouped() then finish(here) end
+  if here == trip.home or not trip.home then finish(here) end
 end
 
 function Pickup:OnOpenChanged(_, open)
