@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.2.0
 
 - Pickups: turn on Shop > Group > Pick up people from other cities and keep a Scroll of Liminal Passage in your bags. Someone asking from another city or an inn town, like "port from Gadgetzan to UC", "bb to uc" or "need portal in Ratchet", gets an offer to be picked up for the new Pickup price on the Shop page, 1g to start. Your own city counts as a destination for them. About 40 towns with an inn are known by name.
 - Once they are in your group, your portal key uses the scroll on them. They get a whisper that you are on your way. If the scroll fails because they are not in the inn yet, they are asked to go in, and you hear a sound when they answer. Both of you must rest in an inn or a city.
