@@ -64,11 +64,11 @@ function Customers:Tip(customer)
 end
 
 function Customers:Held(customer)
-  return ns.Portals:Paused() and not self:HasPaid(customer)
+  return (ns.Portals:Paused() or ns.Pickup:OnTrip()) and not self:HasPaid(customer)
 end
 
 function Customers:CycleDest(customer)
-  local list = customer.pickup and ns.Portals:Reach(customer.origin) or ns.Portals:Offered()
+  local list = ns.Pickup:Menu(customer)
   if #list == 0 then return end
   local index = 0
   for i, portal in ipairs(list) do

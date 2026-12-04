@@ -36,7 +36,7 @@ end
 
 local function reachable(parsed, place)
   if place then return ns.Portals:Known(parsed.dest) ~= nil and parsed.dest ~= parsed.origin end
-  return ns.Portals:Get(parsed.dest) ~= nil
+  return ns.Pickup:Sells(parsed.dest)
 end
 
 local function skipReason(parsed, msg, place)
@@ -60,6 +60,7 @@ local function approach(customer, key, nearby)
     return L["invited"]
   end
   if ns.Portals:Paused() then return L["listed, offer waits: a portal is open"] end
+  if ns.Pickup:OnTrip() then return L["listed, offer waits: you are on a pickup"] end
   local due = not offeredAt[key] or now - offeredAt[key] > OFFER_GAP
   if profile.autoOffer and not profile.quiet and ns.Portals:CanPort() and due then
     offeredAt[key] = now

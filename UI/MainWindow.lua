@@ -455,6 +455,7 @@ local function adState()
     return string.format(L["Ad in %ds"], wait), string.format(L["Next ad in %ds"], wait), C.dim
   end
   if open and ns.Portals:Paused() then return L["Ads paused"], L["Ads wait until the portal closes"], C.dim end
+  if open and ns.Pickup:OnTrip() then return L["Ads paused"], L["Ads wait until you are back"], C.dim end
   if ns.Ads:AutoArmed() then return L["Ad on next key"], L["Ad goes out on your next key press"], C.accent end
   if ns.db.profile.autoAd and not open then
     return L["Ads wait"], L["Ads start when the shop is open"], C.dim

@@ -47,7 +47,8 @@ end
 local function holdInvite(customer)
   local status = customer.status
   if status == "queued" or (status == "busy" and ns.db.profile.retryBusy) then return end
-  ns.Log.Add("invite", customer.name, "", L["held: a portal is open"])
+  local why = ns.Pickup:OnTrip() and L["held: you are on a pickup"] or L["held: a portal is open"]
+  ns.Log.Add("invite", customer.name, "", why)
   Customers:SetStatus(customer, "queued")
 end
 
@@ -222,7 +223,7 @@ local function sameCity(unit, mine, theirs, zone)
 end
 
 local function wrongCity(customer)
-  if customer.zoneChecked or not customer.unit or customer.paid > 0 then return false end
+  if customer.zoneChecked or not customer.unit or customer.paid > 0 or ns.Pickup:OnTrip() then return false end
   local mine = ns.CityOf("player")
   local theirs, name = ns.CityOf(customer.unit)
   if not mine or not theirs then return false end

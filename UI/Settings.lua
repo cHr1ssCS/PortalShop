@@ -311,6 +311,14 @@ Settings.MESSAGES = {
     },
     { key = "pickupComing", text = L["On my way"], hint = L["You started the scroll to their inn."] },
     {
+      key = "away", text = L["Price, on a pickup"],
+      hint = L["Instead of the price while you are on a pickup and invites wait."],
+    },
+    {
+      key = "awayAsk", text = L["Where to, on a pickup"],
+      hint = L["Instead of price and where to while you are on a pickup and invites wait."],
+    },
+    {
       key = "pickupRest", text = L["Go into the inn"],
       hint = L["The scroll failed because they are not resting yet."],
     },

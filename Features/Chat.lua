@@ -26,7 +26,7 @@ local function offeredCities(parsed, customer)
   local pickup = customer and customer.pickup
   local wanted = {}
   for _, key in ipairs(parsed.list) do
-    local open = pickup and ns.Pickup:Reaches(customer, key) or (not pickup and ns.Portals:Get(key))
+    local open = pickup and ns.Pickup:Reaches(customer, key) or (not pickup and ns.Pickup:Sells(key))
     if open then wanted[#wanted + 1] = key end
   end
   return wanted
@@ -79,6 +79,7 @@ function Chat.FromElsewhere(parsed)
 end
 
 local function greeting(customer, held)
+  if held and ns.Pickup:OnTrip() then return customer.dest and "away" or "awayAsk" end
   if customer.pickup then return customer.dest and "pickupQuote" or "pickupAsk" end
   if customer.dest then return held and "quoteHeld" or "quote" end
   return held and "askHeld" or "ask"
@@ -232,7 +233,10 @@ local function answerInvite(sender)
   local customer = Customers:Find(key) or Customers:Add(sender, "invite")
   if customer.unit then return end
   if ns.Group:MustPayFirst(customer) then return ns.Group:AskPayFirst(customer) end
-  reply(customer, Customers:Held(customer) and "mineHeld" or "mine", 60)
+  local held = Customers:Held(customer)
+  local template = held and "mineHeld" or "mine"
+  if held and ns.Pickup:OnTrip() then template = customer.dest and "away" or "awayAsk" end
+  reply(customer, template, 60)
   ns.Group:Invite(customer)
   ns.Changed()
 end

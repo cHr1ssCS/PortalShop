@@ -77,6 +77,17 @@ function Pickup:Reaches(customer, key)
   return ns.Portals:Known(key) ~= nil and key ~= customer.origin
 end
 
+function Pickup:Sells(key)
+  if trip then return ns.Portals:Known(key) ~= nil and key ~= trip.home end
+  return ns.Portals:Get(key) ~= nil
+end
+
+function Pickup:Menu(customer)
+  if customer.pickup then return ns.Portals:Reach(customer.origin) end
+  if trip then return ns.Portals:Reach(trip.home) end
+  return ns.Portals:Offered()
+end
+
 function Pickup:Mark(customer, place, origin)
   customer.pickup = true
   customer.zone = place or customer.zone

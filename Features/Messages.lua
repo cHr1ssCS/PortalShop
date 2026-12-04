@@ -61,6 +61,10 @@ local WHISPERS = {
     L["Sure! I'll pick you up in {zone}, it's {price}. Inviting you - where to? {cities} Wait in the inn."],
   },
   pickupComing = { L["On my way to you now. Stay in the inn!"] },
+  away = { L["I'm picking someone up right now. {city} is {price}, I'll invite you once I'm back in {home}."] },
+  awayAsk = {
+    L["I'm picking someone up right now. Portals are {price}, I'll invite you once I'm back in {home}. Where to? {cities}"],
+  },
   pickupRest = {
     L["I can't reach you yet, the scroll needs you resting. Go into the inn in {zone} and tell me when you're in."],
   },
@@ -150,13 +154,14 @@ end
 local function values(customer)
   local price = ns.Customers:Price(customer)
   local portal = customer.dest and ns.PortalByKey(customer.dest)
-  local reach = customer.pickup and ns.Portals:Reach(customer.origin) or nil
+  local reach = ns.Pickup:Menu(customer)
   return addSupply({
     price = ns.Money.Text(price),
     city = portal and portal.name or "",
     cities = ns.Portals:Cities(reach),
     options = ns.Portals:Choices(reach),
     where = ns.Portals:Where(),
+    home = ns.Pickup:HomeName() or ns.Portals:Where(),
     zone = customer.zone or "",
     paid = ns.Money.Text(customer.paid),
     missing = ns.Money.Text(price - customer.paid),

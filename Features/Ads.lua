@@ -31,6 +31,7 @@ end
 
 function Ads:AutoArmed()
   return ns.Session:IsOpen() and ns.db.profile.autoAd == true and self:ReadyIn() == 0 and not ns.Portals:Paused()
+    and not ns.Pickup:OnTrip()
 end
 
 local function channelKey(name)
@@ -90,6 +91,7 @@ end
 function Ads:Advertise(quiet)
   if self:ReadyIn() > 0 then return false end
   if ns.Portals:Paused() then return refuse(quiet, L["A portal is open. Ads wait until it closes."], "warn") end
+  if ns.Pickup:OnTrip() then return refuse(quiet, L["You are on a pickup. Ads wait until you are back."], "warn") end
   local can, why = ns.Session:CanOpen()
   if not can then return refuse(quiet, why, "bad") end
   if post(self:Text()) == 0 then
