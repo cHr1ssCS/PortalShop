@@ -170,16 +170,29 @@ function MainWindow:RebuildPortals()
   end)
 end
 
+local function place(customer)
+  return customer.zone or L["another zone"]
+end
+
 local STATUS = {
   lead = function(customer)
+    if customer.offerWaits then return L["Offer waits"], C.dim end
+    if customer.pickup and customer.offered then
+      return string.format(L["Offer sent, in %s"], place(customer)), C.dim
+    end
+    if customer.pickup then return string.format(L["Asked in %s"], place(customer)), C.dim end
     if customer.offered then return L["Offer sent"], C.dim end
     return L["Asked in chat"], C.dim
   end,
   queued = function(customer)
+    if Customers:Held(customer) and ns.Pickup:OnTrip() then return L["Invite after the pickup"], C.soft end
     if Customers:Held(customer) then return L["Invite after the portal"], C.soft end
     return L["Waiting for a slot"], C.soft
   end,
-  invited = function() return L["Invited"], C.accent end,
+  invited = function(customer)
+    if customer.pickup then return string.format(L["Invited, in %s"], place(customer)), C.accent end
+    return L["Invited"], C.accent
+  end,
   payfirst = function() return L["Reported, pays first"], C.bad end,
   busy = function() return L["In another group"], C.dim end,
   left = function() return L["Paid, left the group"], C.gold end,
@@ -193,7 +206,8 @@ local STATUS = {
   end,
   joined = function(customer)
     if customer.pickup and customer.unit and ns.IsGone(customer.unit) then
-      return string.format(L["In %s"], customer.zone or L["another zone"]), C.accent
+      if customer.restAsked then return L["Asked to go into the inn"], C.gold end
+      return string.format(L["In %s"], place(customer)), C.accent
     end
     local owed = UI.Coins(Customers:Owed(customer))
     if customer.paid > 0 then return string.format(L["%s short"], owed), C.bad end
@@ -440,11 +454,19 @@ local function openText()
   return string.format(L["Open for %d h %d min"], math.floor(seconds / HOUR), math.floor(seconds % HOUR / MINUTE))
 end
 
+local function tripText()
+  local trip = ns.Pickup:Trip()
+  local minutes = math.floor((GetTime() - (trip.since or GetTime())) / MINUTE)
+  if trip.to then return string.format(L["Picking up %s, %d min"], ns.Templates.FirstName(trip.to), minutes) end
+  return string.format(L["On a pickup, %d min"], minutes)
+end
+
 local function refreshHeader()
   local open = ns.Session:IsOpen() or ns.Demo:Active()
+  local away = open and ns.Pickup:OnTrip() and not ns.Demo:Active()
   header.toggle.Set(open)
-  UI.Tint(header.dot, open and C.good or C.faint)
-  header.state:SetText(open and openText() or L["Closed"])
+  UI.Tint(header.dot, away and C.gold or open and C.good or C.faint)
+  header.state:SetText(away and tripText() or open and openText() or L["Closed"])
 end
 
 local function adState()
