@@ -9,6 +9,7 @@ local RUNE_CHECK_DELAY = 1
 local RUNE_NOTICE_SECONDS = 20
 
 local offered, offeredByKey = {}, {}
+local known, knownByKey = {}, {}
 local here
 local runesAtStart
 local castAt = {}
@@ -20,18 +21,23 @@ local function standingIn(portal)
 end
 
 function Portals:Refresh()
-  local list, map = {}, {}
+  local list, map, all, allByKey = {}, {}, {}, {}
   here = nil
   for _, portal in ipairs(ns.PORTALS) do
-    if standingIn(portal) then
-      here = portal.key
-    elseif not map[portal.key] and ns.SpellKnown(portal.spell) then
+    if standingIn(portal) then here = portal.key end
+  end
+  for _, portal in ipairs(ns.PORTALS) do
+    if not allByKey[portal.key] and ns.SpellKnown(portal.spell) then
       portal.spellName = ns.SpellName(portal.spell) or string.format(L["Portal: %s"], portal.name)
-      list[#list + 1] = portal
-      map[portal.key] = portal
+      all[#all + 1] = portal
+      allByKey[portal.key] = portal
+      if portal.key ~= here then
+        list[#list + 1] = portal
+        map[portal.key] = portal
+      end
     end
   end
-  offered, offeredByKey = list, map
+  offered, offeredByKey, known, knownByKey = list, map, all, allByKey
 end
 
 function Portals:Offered()
@@ -62,22 +68,34 @@ function Portals:Here()
   return here
 end
 
+function Portals:Known(key)
+  return key and knownByKey[key] or nil
+end
+
+function Portals:Reach(from)
+  local list = {}
+  for _, portal in ipairs(known) do
+    if portal.key ~= from then list[#list + 1] = portal end
+  end
+  return list
+end
+
 function Portals:Where()
   return ns.Zone() or L["here"]
 end
 
-local function names()
+local function names(portals)
   local list = {}
-  for _, portal in ipairs(offered) do list[#list + 1] = portal.name end
+  for _, portal in ipairs(portals or offered) do list[#list + 1] = portal.name end
   return list
 end
 
-function Portals:Cities()
-  return table.concat(names(), ", ")
+function Portals:Cities(portals)
+  return table.concat(names(portals), ", ")
 end
 
-function Portals:Choices()
-  return ns.Templates.List(names(), L[" or "])
+function Portals:Choices(portals)
+  return ns.Templates.List(names(portals), L[" or "])
 end
 
 function Portals:IsOpen(dest)

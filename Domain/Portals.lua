@@ -2,46 +2,49 @@ local _, ns = ...
 
 ns.PORTALS = {
   {
-    key = "stormwind", spell = 10059, name = "Stormwind", short = "SW",
+    key = "stormwind", spell = 10059, teleport = 3561, name = "Stormwind", short = "SW",
     around = "Elwynn Forest", words = { "stormwind", "stormwin", "sw" },
   },
   {
-    key = "ironforge", spell = 11416, name = "Ironforge", short = "IF",
+    key = "ironforge", spell = 11416, teleport = 3562, name = "Ironforge", short = "IF",
     around = "Dun Morogh", words = { "ironforge", "ironforg", "forge" }, weak = { "if" },
   },
   {
-    key = "darnassus", spell = 11419, name = "Darnassus", short = "Darn",
+    key = "darnassus", spell = 11419, teleport = 3565, name = "Darnassus", short = "Darn",
     around = "Teldrassil", words = { "darnassus", "darnasus", "darna", "darn" },
   },
   {
-    key = "exodar", spell = 32266, name = "Exodar", short = "Exo",
+    key = "exodar", spell = 32266, teleport = 32271, name = "Exodar", short = "Exo",
     around = "Azuremyst Isle", words = { "exodar", "exo" },
   },
-  { key = "theramore", spell = 49360, name = "Theramore", short = "Thera", words = { "theramore", "thera" } },
   {
-    key = "orgrimmar", spell = 11417, name = "Orgrimmar", short = "Org",
+    key = "theramore", spell = 49360, teleport = 49359, name = "Theramore", short = "Thera",
+    words = { "theramore", "thera" },
+  },
+  {
+    key = "orgrimmar", spell = 11417, teleport = 3567, name = "Orgrimmar", short = "Org",
     around = "Durotar", words = { "orgrimmar", "orgrimar", "ogrimmar", "orgri", "ogri", "ogrim", "org", "ogg", "og" },
   },
   {
-    key = "undercity", spell = 11418, name = "Undercity", short = "UC",
+    key = "undercity", spell = 11418, teleport = 3563, name = "Undercity", short = "UC",
     around = "Tirisfal Glades", words = { "undercity", "uc" },
   },
   {
-    key = "thunderbluff", spell = 11420, name = "Thunder Bluff", short = "TB",
+    key = "thunderbluff", spell = 11420, teleport = 3566, name = "Thunder Bluff", short = "TB",
     around = "Mulgore", words = { "thunderbluff", "thunder", "bluff", "tb" },
   },
   {
-    key = "silvermoon", spell = 32267, name = "Silvermoon", short = "SMC",
+    key = "silvermoon", spell = 32267, teleport = 32272, name = "Silvermoon", short = "SMC",
     around = "Eversong Woods", words = { "silvermoon", "silvermon", "smc" },
   },
-  { key = "stonard", spell = 49361, name = "Stonard", words = { "stonard" } },
+  { key = "stonard", spell = 49361, teleport = 49358, name = "Stonard", words = { "stonard" } },
   {
-    key = "shattrath", spell = 33691, name = "Shattrath", short = "Shatt",
+    key = "shattrath", spell = 33691, teleport = 33690, name = "Shattrath", short = "Shatt",
     around = "Terokkar Forest", words = { "shattrath", "shattra", "shatt", "shat" },
   },
-  { key = "shattrath", spell = 35717, name = "Shattrath", short = "Shatt", words = {} },
+  { key = "shattrath", spell = 35717, teleport = 35715, name = "Shattrath", short = "Shatt", words = {} },
   {
-    key = "dalaran", spell = 53142, name = "Dalaran", short = "Dala",
+    key = "dalaran", spell = 53142, teleport = 53140, name = "Dalaran", short = "Dala",
     around = "Crystalsong Forest", words = { "dalaran", "dala", "dal" },
   },
 }
