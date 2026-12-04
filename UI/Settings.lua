@@ -289,9 +289,17 @@ Settings.MESSAGES = {
     },
     { key = "noRunes", text = L["Out of runes"], hint = L["You have no Rune of Portals left."] },
     { key = "wrongCity", text = L["Wrong city"], hint = L["They joined from another zone and are removed."] },
+  },
+  {
+    title = L["Pickups"],
     {
       key = "pickup", text = L["Pickup"],
       hint = L["They joined from another zone and Pick up people from other cities is on."],
+    },
+    { key = "pickupComing", text = L["On my way"], hint = L["You started the scroll to their inn."] },
+    {
+      key = "pickupRest", text = L["Go into the inn"],
+      hint = L["The scroll failed because they are not resting yet."],
     },
   },
   {

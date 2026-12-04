@@ -397,3 +397,9 @@ end
 function ns.AddChatFilter(event, filter)
   pcall(ChatFrame_AddMessageEventFilter, event, filter)
 end
+
+function ns.IsResting()
+  if not IsResting then return true end
+  local ok, resting = pcall(IsResting)
+  return ok and not ns.IsSecret(resting) and resting == true
+end

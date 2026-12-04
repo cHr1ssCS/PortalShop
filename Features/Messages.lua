@@ -48,6 +48,10 @@ local WHISPERS = {
   pickup = {
     L["You're in {zone}, so I'll come to you. Go into the inn and stay there. With the pickup it's {price}, trade me once I'm there."],
   },
+  pickupComing = { L["On my way to you now. Stay in the inn!"] },
+  pickupRest = {
+    L["I can't reach you yet, the scroll needs you resting. Go into the inn in {zone} and tell me when you're in."],
+  },
   supplyQuote = {
     L["Sure! {goods} is {supplyTotal}. Trade me and it goes right in."],
     L["{goods} for {supplyTotal}, just trade me and I put it in."],
@@ -60,6 +64,7 @@ local WHISPERS = {
 local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
   short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
+  pickupComing = true,
 }
 
 local ADS_ONE = {

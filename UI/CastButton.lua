@@ -36,21 +36,22 @@ end
 for f = 1, 12 do PLAIN_KEYS[#PLAIN_KEYS + 1] = "F" .. f end
 
 local owner, button, markButton
-local appliedCast, armedMark, castMarks
+local appliedCast, armedMark, castMarks, castPickup
 
 local function markMacro()
   return MARK_MACRO .. ns.db.profile.markIcon
 end
 
 local function pickupTarget()
-  if ns.Demo:Active() or ns.ItemCount(ns.LIMINAL_SCROLL) == 0 then return nil end
+  if ns.Demo:Active() or ns.Pickup:Scrolls() == 0 or Customers:Dealing() then return nil end
   return Customers:Away()
 end
 
 local function castAction()
   local portal = Customers:Next()
   local spell = portal and not ns.Demo:Active() and portal.spellName or nil
-  local away = not portal and pickupTarget()
+  local away = not portal and pickupTarget() or nil
+  if away and not ns.IsResting() then away = nil end
   local use = away and string.format(USE_SCROLL, away.unit, ns.LIMINAL_SCROLL) or nil
   local marks = ns.Group:NeedsMark()
   if not marks and not use then return spell and "spell" or nil, spell, nil, false end
@@ -58,19 +59,29 @@ local function castAction()
   if marks then lines[#lines + 1] = markMacro() end
   if spell then lines[#lines + 1] = "/cast " .. spell end
   if use then lines[#lines + 1] = use end
-  return "macro", nil, table.concat(lines, "\n"), marks
+  return "macro", nil, table.concat(lines, "\n"), marks, away and away.key
 end
 
 local function applyCast()
-  local kind, spell, macro, marks = castAction()
+  local kind, spell, macro, marks, away = castAction()
   local wanted = tostring(kind) .. "|" .. tostring(spell) .. "|" .. tostring(macro)
-  if wanted == appliedCast then return end
+  if wanted == appliedCast then
+    castPickup = away
+    return
+  end
   ns.Secure.Run("cast", function()
     button:SetAttribute("type", kind)
     button:SetAttribute("spell", spell)
     button:SetAttribute("macrotext", macro)
-    appliedCast, castMarks = wanted, marks
+    appliedCast, castMarks, castPickup = wanted, marks, away
   end)
+end
+
+local function clicked()
+  local away = castPickup and Customers:Find(castPickup)
+  if away then ns.Pickup:Attempt(away) end
+  if castMarks then ns.Group:MarkSent() end
+  ns.Changed()
 end
 
 local function markKeys()
@@ -139,10 +150,9 @@ function CastButton:Build(parent, width, height)
   button = CreateFrame("Button", CAST_NAME, parent, "SecureActionButtonTemplate")
   button:SetSize(width, height)
   button:RegisterForClicks("AnyUp", "AnyDown")
-  button:HookScript("PostClick", function(clicked, _, down)
-    if down or clicked:GetAttribute("type") ~= "macro" or not castMarks then return end
-    ns.Group:MarkSent()
-    ns.Changed()
+  button:HookScript("PostClick", function(self, _, down)
+    if down or self:GetAttribute("type") ~= "macro" then return end
+    clicked()
   end)
   button.card = UI.Card(button, 8)
   button.glow = UI.Glow(button, GLOW_WIDTH, height - 2)
@@ -219,8 +229,14 @@ end
 
 local function showPickup(customer)
   local where = customer.zone or L["another zone"]
-  look(ns.ItemIcon(ns.LIMINAL_SCROLL), string.format(L["Pick up %s"], Templates.FirstName(customer.name)),
-    string.format(L["%s, %d scrolls left"], where, ns.ItemCount(ns.LIMINAL_SCROLL)), C.accent)
+  local title = string.format(L["Pick up %s"], Templates.FirstName(customer.name))
+  if not ns.IsResting() then
+    look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, L["Rest in an inn or a city first"])
+    return
+  end
+  local sub = string.format(L["%s, %d scrolls left"], where, ns.Pickup:Scrolls())
+  if customer.restAsked then sub = string.format(L["%s, asked to go into the inn"], where) end
+  look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, sub, C.accent)
 end
 
 local function showMark()

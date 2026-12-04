@@ -183,6 +183,7 @@ function Chat:OnWhisper(msg)
     return
   end
   if parsed.summon then return summonWhisper(customer, msg) end
+  if customer then ns.Pickup:Heard(customer) end
   if parsed.supply and (supplyOnly(parsed) or not portals) then
     supplyWhisper(customer, parsed, msg)
   else
@@ -204,7 +205,9 @@ end
 
 function Chat:OnGroup(msg)
   local customer = Customers:Find(msg.key)
-  if customer then self:OnCustomerChat(customer, msg, "group") end
+  if not customer then return end
+  ns.Pickup:Heard(customer)
+  self:OnCustomerChat(customer, msg, "group")
 end
 
 local function answerInvite(sender)

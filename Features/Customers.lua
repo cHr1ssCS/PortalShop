@@ -103,6 +103,17 @@ function Customers:Away()
   return nil
 end
 
+function Customers:Dealing()
+  for _, customer in ipairs(queue) do
+    local status = customer.status
+    if (status == "joined" or status == "paid") and not customer.demo and customer.unit
+      and not ns.IsGone(customer.unit) then
+      return customer
+    end
+  end
+  return nil
+end
+
 function Customers:Next()
   local first
   for _, customer in ipairs(self:WithStatus("paid")) do
