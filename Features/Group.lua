@@ -311,6 +311,7 @@ function Group:Tick()
   for i = #queue, 1, -1 do
     if age(queue[i], now) then ns.Changed() end
   end
+  ns.Leads:SendWaiting()
   pumpQueue()
 end
 

@@ -59,8 +59,11 @@ local function approach(customer, key, nearby)
     ns.Chat.Welcome(customer, customer.dest and "set" or "none")
     return L["invited"]
   end
-  if ns.Portals:Paused() then return L["listed, offer waits: a portal is open"] end
-  if ns.Pickup:OnTrip() then return L["listed, offer waits: you are on a pickup"] end
+  if ns.Portals:Paused() or ns.Pickup:OnTrip() then
+    customer.offerWaits, customer.nearby = true, nearby
+    if ns.Pickup:OnTrip() then return L["listed, offer waits: you are on a pickup"] end
+    return L["listed, offer waits: a portal is open"]
+  end
   local due = not offeredAt[key] or now - offeredAt[key] > OFFER_GAP
   if profile.autoOffer and not profile.quiet and ns.Portals:CanPort() and due then
     offeredAt[key] = now
@@ -157,6 +160,21 @@ local function portalRequest(parsed, msg)
     nearby = msg.nearby or (parsed.origin ~= nil and not place), supply = parsed.supply, place = place,
     origin = origin,
   })
+end
+
+function Leads:SendWaiting()
+  if not ns.Session:IsOpen() or ns.Portals:Paused() or ns.Pickup:OnTrip() then return end
+  for _, customer in ipairs(Customers:All()) do
+    if customer.offerWaits and customer.status == "lead" and not customer.demo then
+      customer.offerWaits = nil
+      if customer.pickup and not ns.Pickup:Ready() then
+        Customers:Drop(customer, L["no scroll left, dropped"])
+      else
+        log(customer.name, "", ns.Chat.OutcomeText(approach(customer, customer.key, customer.nearby), customer))
+      end
+      ns.Changed()
+    end
+  end
 end
 
 function Leads:OnPublic(msg)
