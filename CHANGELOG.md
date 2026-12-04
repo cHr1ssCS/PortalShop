@@ -2,8 +2,16 @@
 
 ## Unreleased
 
-- Pickups: with Shop > Group > Pick up people from other cities on, someone who joins from another city pays the new Pickup price on the Shop page, 1g to start. They get a whisper to wait in the inn, and the window says where they are. The whisper can be changed or turned off on the Whispers page.
-- With a Scroll of Liminal Passage in your bags, your portal key takes you to them once nobody else has paid. The button shows whom you pick up and how many scrolls you have left. Both of you must rest in an inn or a city. Once you are there they trade you, you open the portal and you both step through.
+- Pickups: turn on Shop > Group > Pick up people from other cities and keep a Scroll of Liminal Passage in your bags. Someone asking from another city or an inn town, like "port from Gadgetzan to UC", "bb to uc" or "need portal in Ratchet", gets an offer to be picked up for the new Pickup price on the Shop page, 1g to start. Your own city counts as a destination for them. About 40 towns with an inn are known by name.
+- Once they are in your group, your portal key uses the scroll on them. They get a whisper that you are on your way. If the scroll fails because they are not in the inn yet, they are asked to go in, and you hear a sound when they answer. Both of you must rest in an inn or a city.
+- While you are away, invites, chat offers and ads wait. Someone who whispers you is told that you are picking someone up and is invited once you are back. The window header shows whom you pick up and for how long.
+- After their portal, the key leads you home: into your own portal while it is open, then with Teleport if you have the rune. The trip ends once you are back in your city.
+- Someone who joins from another city while pick up is on pays the pickup price too, and the window shows where they are.
+- Your ads mention pickups while you have a scroll. Turn that off on the Ads page. Your own ad line can use {pickupPrice}.
+- The Earnings page counts pickups next to your portals.
+- Other PortalShop mages hear about your pickup offers in every city, so a buyer gets one offer, not two.
+- All new whispers can be changed or turned off on the Whispers page, in the new Pickups group.
+- Chat offers that waited for an open portal go out once it closes. Before, they were never sent.
 
 ## 4.1.0
 

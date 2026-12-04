@@ -16,8 +16,13 @@ It reads Trade, General, say and yell. Someone writing "WTB port to UC" or "UC >
 and gets one whisper with your offer. Once they answer with "inv", "yes" or the city, the invite goes out.
 Nobody is invited unasked, unless you turn on "Invite people asking near you right away". Ads of other
 sellers are skipped, and so is a request that names one of them, like "Kon can you port me". If the route
-starts in a city you're not in, it's ignored, unless you pick people up with teleport scrolls or summons
-and turn on "Pick up people from other cities".
+starts in a city you're not in, it's ignored, unless you sell pickups.
+
+Pickups take you to people in other cities and in inn towns like Gadgetzan or Booty Bay. Turn on "Pick up
+people from other cities" and keep a Scroll of Liminal Passage in your bags. They get an offer with your
+pickup price and a whisper to wait in the inn. Once they are in your group, your key uses the scroll on them.
+They trade you there, you open their portal and the key leads you home again, through your own portal or
+with Teleport. While you're away, invites, offers and ads wait until you're back.
 
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
