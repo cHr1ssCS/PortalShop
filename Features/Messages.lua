@@ -209,11 +209,17 @@ end
 
 function Messages:Pump()
   if not ns.Session:IsOpen() then outbox = {} end
-  local item = table.remove(outbox, 1)
+  local item = outbox[1]
   if not item then
     pumping = false
     return
   end
+  local wait = item.due - GetTime()
+  if wait > 0 then
+    self:ScheduleTimer("Pump", wait)
+    return
+  end
+  table.remove(outbox, 1)
   ns.SendWhisper(item.text, item.to)
   self:ScheduleTimer("Pump", WHISPER_GAP)
 end
@@ -224,7 +230,7 @@ end
 
 function Messages:Whisper(to, text)
   if not ns.Session:IsOpen() or self:Quiet() then return end
-  outbox[#outbox + 1] = { to = to, text = text }
+  outbox[#outbox + 1] = { to = to, text = text, due = GetTime() + ns.db.profile.replyDelay }
   if pumping then return end
   pumping = true
   self:Pump()

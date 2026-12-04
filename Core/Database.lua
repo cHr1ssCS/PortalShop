@@ -37,6 +37,7 @@ local DEFAULTS = {
     adEvery = 60,
     adText = "",
     runeWarn = 5,
+    replyDelay = 0,
     runesFree = false,
     castKey = "",
     shown = true,

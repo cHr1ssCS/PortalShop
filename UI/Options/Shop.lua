@@ -10,6 +10,7 @@ local Shop = {}
 Kit.Shop = Shop
 
 local COLUMN = Kit.COLUMN
+local FIELDS_PER_ROW = 3
 
 local profile = Kit.Profile
 
@@ -36,18 +37,22 @@ end
 Kit.EXTRAS.markSelf = markPicker
 
 function Shop.Fields(col)
-  local third = math.floor((COLUMN - 16) / 3)
+  local third = math.floor((COLUMN - 16) / FIELDS_PER_ROW)
   local fields = {
     { L["Price"], function() return ns.Money.Text(profile().price) end, Settings.SetPrice, C.gold },
     { L["Portal key"], function() return profile().castKey end, Settings.SetKey },
     { L["Warn at runes"], function() return tostring(profile().runeWarn) end, Settings.SetRuneWarn },
+    { L["Reply delay (s)"], function() return tostring(profile().replyDelay) end, Settings.SetReplyDelay },
   }
+  local row = 18 + Kit.FIELD_HEIGHT + 10
   for i, spec in ipairs(fields) do
-    local x = col.x + (third + 8) * (i - 1)
+    local slot = (i - 1) % FIELDS_PER_ROW
+    if i > 1 and slot == 0 then col:Take(row) end
+    local x = col.x + (third + 8) * slot
     local caption = UI.Label(col.parent, 13, C.dim)
     caption:SetPoint("TOPLEFT", x, -col.y)
     caption:SetText(spec[1])
     Kit.Field(col.parent, x, col.y + 18, third, spec[2], spec[3], spec[4])
   end
-  col:Take(18 + Kit.FIELD_HEIGHT + 10)
+  col:Take(row)
 end

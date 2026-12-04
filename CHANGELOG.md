@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New field on the Shop page: Reply delay. Whispers wait that many seconds before they go out, up to 10, so instant answers don't look like a bot. Invites still go out right away. It starts at 0.
+
 ## 4.0.2
 
 - Levels written after the water or before "lvl" are read right: "55 lvl water", "water 55" and "food 55" are one stack of level 55 now, not three stacks without a level.

@@ -73,6 +73,13 @@ local function basics(args)
     get = function() return profile().runeWarn end,
     set = function(_, value) Settings.SetRuneWarn(value) changed() end,
   }
+  args.replyDelay = {
+    type = "range", order = 4, name = L["Reply delay (s)"],
+    desc = L["Seconds before each whisper goes out. Instant answers can look like a bot."],
+    min = 0, max = Settings.REPLY_DELAY_MAX, step = 1,
+    get = function() return profile().replyDelay end,
+    set = function(_, value) Settings.SetReplyDelay(value) changed() end,
+  }
   return args
 end
 

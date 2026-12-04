@@ -9,6 +9,7 @@ UI.Settings = Settings
 Settings.MARK_NAMES = { "Star", "Circle", "Diamond", "Triangle", "Moon", "Square", "Cross", "Skull" }
 Settings.RUNE_WARN_MAX = 100
 Settings.RUNE_WARN_SOFT_MAX = 20
+Settings.REPLY_DELAY_MAX = 10
 Settings.AD_EVERY_MAX = 3600
 Settings.AD_EVERY_SOFT_MAX = 600
 
@@ -55,6 +56,12 @@ function Settings.SetRuneWarn(value)
   local amount = tonumber(value)
   if not amount or amount < 0 then return end
   profile().runeWarn = math.min(Settings.RUNE_WARN_MAX, math.floor(amount))
+end
+
+function Settings.SetReplyDelay(value)
+  local seconds = tonumber(value)
+  if not seconds or seconds < 0 then return end
+  profile().replyDelay = math.min(Settings.REPLY_DELAY_MAX, math.floor(seconds))
 end
 
 function Settings.SetAdEvery(value)
