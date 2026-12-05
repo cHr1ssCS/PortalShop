@@ -21,8 +21,9 @@ starts in a city you're not in, it's ignored, unless you sell pickups.
 Pickups take you to people in other cities and in inn towns like Gadgetzan or Booty Bay. Turn on "Pick up
 people from other cities" and keep a Scroll of Liminal Passage in your bags. They get an offer with your
 pickup price and a whisper to wait in the inn. Once they are in your group, your key uses the scroll on them.
-They trade you there, you open their portal and the key leads you home again, through your own portal or
-with Teleport. While you're away, invites, offers and ads wait until you're back.
+They trade you there and you open their portal. In a city you simply keep selling from there: ads, invites
+and offers go on as soon as you arrive. From an inn town the key leads you home again, through your own
+portal or with Teleport, and invites, offers and ads wait until you're back.
 
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
