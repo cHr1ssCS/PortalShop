@@ -130,6 +130,7 @@ local function target()
 end
 
 local function start(customer, home)
+  if not Pickup:On() then return end
   if not trip then
     local started = { home = home, at = time(), since = GetTime() }
     trip = started
