@@ -119,7 +119,8 @@ function Pickup:GoingHome()
 end
 
 local function finish(here)
-  ns.Log.Add("pickup", L["you"], "", string.format(L["back in %s"], cityName(here) or here))
+  local text = here == trip.home and L["back in %s"] or L["selling in %s now"]
+  ns.Log.Add("pickup", L["you"], "", string.format(text, cityName(here) or here))
   trip = nil
   save()
   ns.Changed()
@@ -164,7 +165,7 @@ function Pickup:OnPlace()
     save()
   end
   if not trip.left or not here then return end
-  if here == trip.home or not trip.home then finish(here) end
+  finish(here)
 end
 
 function Pickup:OnOpenChanged(_, open)

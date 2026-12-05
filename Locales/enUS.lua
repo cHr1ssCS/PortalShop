@@ -120,6 +120,7 @@ L["in another zone, removed"] = true
 L["still in another group, dropped"] = true
 L["no answer, dropped"] = true
 L["back in %s"] = true
+L["selling in %s now"] = true
 L["the scroll did not take you away, trip over"] = true
 L["scroll used, on the way"] = true
 L["answered, try the scroll again"] = true
