@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.2.1
 
 - A pickup trip ends as soon as you arrive in another city. Ads, invites and chat offers go on from there right away, so you can keep selling where you are. A trip to an inn town like Gadgetzan still ends once you are back in your city.
 - With Pick up people from other cities off, using a Scroll of Liminal Passage starts no trip and holds nothing back. Turning it off during a trip ends the trip.
