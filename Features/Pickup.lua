@@ -173,6 +173,12 @@ function Pickup:OnOpenChanged(_, open)
   save()
 end
 
+function Pickup:OnSettingsChanged()
+  if not trip or self:On() then return end
+  trip = nil
+  save()
+end
+
 function Pickup:Heard(customer)
   if not customer.restAsked or not customer.pickup or customer.status ~= "joined" then return end
   customer.restAsked = nil
@@ -278,4 +284,5 @@ function Pickup:OnEnable()
   self:RegisterEvent("PLAYER_UPDATE_RESTING", ns.Changed)
   self:RegisterMessage(ns.PORTALS_CHANGED, "OnPlace")
   self:RegisterMessage(ns.OPEN_CHANGED, "OnOpenChanged")
+  self:RegisterMessage(ns.SETTINGS_CHANGED, "OnSettingsChanged")
 end
