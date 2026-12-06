@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Mark yourself no longer leaves you running. A key you hold down while the mark is armed, like W, keeps walking and only marks you once you let go of it. Before, letting go went to the mark and your character kept moving until a reload.
+
 ## 4.2.1
 
 - A pickup trip ends as soon as you arrive in another city. Ads, invites and chat offers go on from there right away, so you can keep selling where you are. A trip to an inn town like Gadgetzan still ends once you are back in your city.
