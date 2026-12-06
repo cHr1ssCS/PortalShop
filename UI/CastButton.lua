@@ -21,7 +21,6 @@ local CAST_NAME = "PortalShopCastButton"
 local MARK_NAME = "PortalShopMarkButton"
 local MARK_MACRO = "/tm [@player] "
 local USE_SCROLL = "/use [@%s] item:%d"
-local HELD_RETRY = 0.2
 
 local KEEP_KEYS = { PRINTSCREEN = true, BUTTON1 = true, BUTTON2 = true }
 local PLAIN_KEYS = {
@@ -38,7 +37,6 @@ for f = 1, 12 do PLAIN_KEYS[#PLAIN_KEYS + 1] = "F" .. f end
 
 local owner, button, markButton
 local appliedCast, armedMark, castMarks, castPickup
-local heldKeys, retryQueued
 
 local function markMacro()
   return MARK_MACRO .. ns.db.profile.markIcon
@@ -117,40 +115,6 @@ local function markKeys()
   return keys
 end
 
-local function keyHeld(key)
-  if not IsKeyDown then return false end
-  local ok, down = pcall(IsKeyDown, string.match(key, "[^-]+$") or key)
-  return ok and not ns.IsSecret(down) and down == true
-end
-
-local function bindMark(key)
-  SetOverrideBindingClick(markButton, true, key, MARK_NAME, "LeftButton")
-end
-
-local bindReleased
-
-local function retryHeld()
-  if retryQueued then return end
-  retryQueued = true
-  C_Timer.After(HELD_RETRY, function()
-    retryQueued = false
-    bindReleased()
-  end)
-end
-
-bindReleased = function()
-  if not heldKeys then return end
-  ns.Secure.Run("markHeld", function()
-    if not heldKeys then return end
-    local still = {}
-    for _, key in ipairs(heldKeys) do
-      if keyHeld(key) then still[#still + 1] = key else bindMark(key) end
-    end
-    heldKeys = #still > 0 and still or nil
-    if heldKeys then retryHeld() end
-  end)
-end
-
 local function applyMarkKeys()
   if not markButton then return end
   local wanted = ns.Group:NeedsMark() and ns.db.profile.markIcon or nil
@@ -158,15 +122,12 @@ local function applyMarkKeys()
   ns.Secure.Run("mark", function()
     ClearOverrideBindings(markButton)
     markButton:SetAttribute("macrotext", wanted and (MARK_MACRO .. wanted) or nil)
-    local held = {}
     if wanted then
       for _, key in ipairs(markKeys()) do
-        if keyHeld(key) then held[#held + 1] = key else bindMark(key) end
+        SetOverrideBindingClick(markButton, true, key, MARK_NAME, "LeftButton")
       end
     end
-    heldKeys = #held > 0 and held or nil
     armedMark = wanted
-    if heldKeys then retryHeld() end
   end)
 end
 
