@@ -70,6 +70,7 @@ read_globals = {
   "IsInGroup",
   "IsInGuild",
   "IsInRaid",
+  "IsKeyDown",
   "IsPlayerSpell",
   "issecretvalue",
   "IsShiftKeyDown",
