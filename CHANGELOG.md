@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.2.2
 
 - Mark yourself no longer leaves you running. A key you hold down while the mark is armed, like W, keeps walking and only marks you once you let go of it. Before, letting go went to the mark and your character kept moving until a reload.
 
