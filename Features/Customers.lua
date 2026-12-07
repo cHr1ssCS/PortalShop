@@ -55,6 +55,7 @@ function Customers:Price(customer)
 end
 
 function Customers:HasPaid(customer)
+  if ns.TipsOnly() and customer.pickup and customer.unit and ns.IsGone(customer.unit) then return false end
   return customer.paid >= self:Price(customer)
 end
 

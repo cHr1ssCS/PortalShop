@@ -300,7 +300,10 @@ local function age(customer, now)
     complete(customer, true)
     return true
   elseif status == "joined" then
-    return wrongCity(customer)
+    if wrongCity(customer) then return true end
+    if not customer.unit or not Customers:HasPaid(customer) then return false end
+    Customers:SetStatus(customer, "paid")
+    return true
   end
   return false
 end
