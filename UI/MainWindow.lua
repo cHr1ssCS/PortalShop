@@ -195,7 +195,10 @@ local STATUS = {
   end,
   payfirst = function() return L["Reported, pays first"], C.bad end,
   busy = function() return L["In another group"], C.dim end,
-  left = function() return L["Paid, left the group"], C.gold end,
+  left = function(customer)
+    if customer.paid == 0 then return L["Left the group"], C.dim end
+    return L["Paid, left the group"], C.gold
+  end,
   unpaid = function() return L["Left without paying"], C.bad end,
   ported = function() return L["Portal open"], C.accent end,
   paid = function(customer)

@@ -265,7 +265,7 @@ local function settle(customer, present)
   elseif status == "ported" then
     complete(customer, false)
   elseif status == "joined" or status == "paid" then
-    Customers:SetStatus(customer, customer.paid > 0 and "left" or "unpaid")
+    Customers:SetStatus(customer, (customer.paid > 0 or ns.TipsOnly()) and "left" or "unpaid")
   end
 end
 

@@ -247,6 +247,7 @@ L["Invited, in %s"] = true
 L["Invited"] = true
 L["Reported, pays first"] = true
 L["In another group"] = true
+L["Left the group"] = true
 L["Paid, left the group"] = true
 L["Left without paying"] = true
 L["Portal open"] = true
