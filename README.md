@@ -28,6 +28,10 @@ portal or with Teleport, and invites, offers and ads wait until you're back.
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
 
+Rather let people tip what they like? Turn on "Tips only, no prices". Portals, pickups, food and water are
+free then, and whispers and ads say "free, tips welcome". Anyone who joins is ready for their portal right
+away, a tip gets a thank you, and nobody is blocked or reported for not paying. Your prices stay saved.
+
 Once someone has paid, the button switches to their portal. Click it or press the key you bound. Your
 portals sit in a row above the customer list with how many people wait for each, and a click on one opens
 that portal.

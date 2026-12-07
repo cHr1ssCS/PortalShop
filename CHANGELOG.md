@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New switch on the Shop page under Customers: Tips only, no prices. Portals, pickups, food and water are free, and whatever people trade you counts as a tip. Whispers and ads say "free, tips welcome", and your own ad line fills {price} the same way. Your prices stay saved for when you turn it off.
+- With tips only, anyone who joins is ready for their portal right away. Someone in another city is picked up first. A tip gets a coin sound and a thank you, a new whisper on the Whispers page. Nobody is blocked or reported for leaving without paying.
+
 ## 4.2.3
 
 - Mark yourself no longer leaves you running. A key you hold down while the mark is armed, like W, keeps walking and only marks you once you let go of it. Before, letting go went to the mark and your character kept moving until a reload.
