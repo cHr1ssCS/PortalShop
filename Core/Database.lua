@@ -11,6 +11,7 @@ local DEFAULT_MINIMAP_ANGLE = 200
 local DEFAULTS = {
   profile = {
     price = 4000,
+    tipsOnly = false,
     supplies = false,
     supplyPrice = 3000,
     supplyFill = true,

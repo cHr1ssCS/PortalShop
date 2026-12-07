@@ -5,6 +5,10 @@ local NOTICE_SECONDS = 12
 local pending = false
 local notice
 
+function ns.TipsOnly()
+  return ns.db.profile.tipsOnly == true
+end
+
 function ns.Changed()
   if pending then return end
   pending = true

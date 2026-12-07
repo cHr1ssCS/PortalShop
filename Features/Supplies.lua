@@ -86,6 +86,11 @@ function Supplies:Clear()
   orders, byKey = {}, {}
 end
 
+function Supplies:Price()
+  if ns.TipsOnly() then return 0 end
+  return ns.db.profile.supplyPrice
+end
+
 function Supplies:Stacks(order)
   local total = 0
   for _, kind in ipairs(ns.Conjured.KINDS) do total = total + (order[kind] or 0) end
@@ -116,7 +121,7 @@ function Supplies:Sold(name, goods, gold, value, withPortal)
     self:Deliver(order, goods)
     if not withPortal and gold >= value then ns.Messages:Reply(delivered(order, goods), "supplyThanks", 30) end
   end
-  if not withPortal and gold >= value and ns.db.profile.paidSound then ns.PlayCoins() end
+  if not withPortal and gold > 0 and gold >= value and ns.db.profile.paidSound then ns.PlayCoins() end
   ns.Changed()
 end
 

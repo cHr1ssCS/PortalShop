@@ -95,7 +95,7 @@ end
 
 function Freeload:OnPortalOpened(_, key)
   local portal = ns.PortalByKey(key)
-  if not portal or ns.Demo:Active() or not sold(portal) then return end
+  if not portal or ns.Demo:Active() or ns.TipsOnly() or not sold(portal) then return end
   local ends = GetTime() + WATCH_SECONDS
   local spot = ns.Position("player")
   for _, customer in ipairs(ns.Customers:All()) do

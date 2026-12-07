@@ -81,7 +81,7 @@ function Trade.Items(goods)
 end
 
 function Trade.Value(goods)
-  return ns.Conjured.Value(Trade.Items(goods), ns.db.profile.supplyPrice)
+  return ns.Conjured.Value(Trade.Items(goods), ns.Supplies:Price())
 end
 
 function Trade:TRADE_SHOW()
@@ -156,8 +156,8 @@ local function owedFor(trade, customer)
   if customer then return ns.Customers:Owed(customer) + value end
   if value > 0 then return value end
   local order = ns.Supplies:Find(ns.Key(trade.name))
-  if order then return ns.Supplies:Stacks(order) * ns.db.profile.supplyPrice end
-  return ns.db.profile.price
+  if order then return ns.Supplies:Stacks(order) * ns.Supplies:Price() end
+  return Customers:Price({})
 end
 
 local function tooHigh(trade)

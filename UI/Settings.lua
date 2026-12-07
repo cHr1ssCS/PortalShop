@@ -151,6 +151,10 @@ Settings.CUSTOMERS = {
     hint = L["Every whisper stays off, the price and short payments too. Your texts on the Whispers page are kept."],
   },
   {
+    key = "tipsOnly", text = L["Tips only, no prices"],
+    hint = L["Portals, pickups, food and water are free. What they trade you counts as a tip, nobody is blocked for it."],
+  },
+  {
     key = "holdWhileOpen", text = L["Pause while a portal is open"],
     hint = L["No invites, ads or offers until it closes."],
   },

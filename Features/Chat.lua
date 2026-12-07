@@ -67,7 +67,7 @@ end
 local function confirm(customer, before)
   if not Customers:HasPaid(customer) then
     reply(customer, "confirm", 1)
-  elseif before == nil and (ns.Messages:IsOn("thanks") or ns.Portals:IsOpen(customer.dest)) then
+  elseif before == nil and customer.paid > 0 and (ns.Messages:IsOn("thanks") or ns.Portals:IsOpen(customer.dest)) then
     ns.Group:Thank(customer)
   else
     reply(customer, "confirmPaid", 1)

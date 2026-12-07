@@ -49,6 +49,7 @@ function Customers:SetStatus(customer, status)
 end
 
 function Customers:Price(customer)
+  if ns.TipsOnly() then return 0 end
   local profile = ns.db.profile
   return customer.pickup and profile.pickupPrice or profile.price
 end
@@ -66,7 +67,7 @@ function Customers:Tip(customer)
 end
 
 function Customers:Held(customer)
-  return (ns.Portals:Paused() or ns.Pickup:OnTrip()) and not self:HasPaid(customer)
+  return (ns.Portals:Paused() or ns.Pickup:OnTrip()) and not (customer.paid > 0 and self:HasPaid(customer))
 end
 
 function Customers:CycleDest(customer)
