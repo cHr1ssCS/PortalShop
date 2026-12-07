@@ -202,6 +202,11 @@ local STATUS = {
   unpaid = function() return L["Left without paying"], C.bad end,
   ported = function() return L["Portal open"], C.accent end,
   paid = function(customer)
+    if ns.TipsOnly() then
+      if not customer.dest then return L["Needs a city"], C.gold end
+      if customer.paid > 0 then return string.format(L["Tipped %s"], UI.Coins(customer.paid)), C.text end
+      return L["Ready"], C.text
+    end
     if not customer.dest then return L["Paid, needs a city"], C.gold end
     local tip = Customers:Tip(customer)
     if tip > 0 then return string.format(L["Paid +%s tip"], UI.Coins(tip)), C.text end
@@ -212,6 +217,7 @@ local STATUS = {
       if customer.restAsked then return L["Asked to go into the inn"], C.gold end
       return string.format(L["In %s"], place(customer)), C.accent
     end
+    if Customers:Owed(customer) <= 0 then return L["Joined"], C.soft end
     local owed = UI.Coins(Customers:Owed(customer))
     if customer.paid > 0 then return string.format(L["%s short"], owed), C.bad end
     return string.format(L["Owes %s"], owed), C.soft
@@ -232,9 +238,10 @@ end
 
 local function paidShare(customer)
   if ns.Flow.Is(customer.status, "settled") then return 1 end
-  local paid = customer.paid or 0
+  local paid, owed = customer.paid or 0, Customers:Owed(customer)
+  if owed <= 0 then return 1 end
   if paid <= 0 then return 0 end
-  return paid / (paid + Customers:Owed(customer))
+  return paid / (paid + owed)
 end
 
 local function removeClicked(row)

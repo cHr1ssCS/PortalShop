@@ -234,6 +234,12 @@ local function paidLine(portal)
   for _, customer in ipairs(Customers:WithStatus("paid", portal.key)) do
     names[#names + 1] = Templates.FirstName(customer.name)
   end
+  if ns.TipsOnly() then
+    if #names == 1 then return string.format(L["%s is ready"], names[1]) end
+    if #names == 2 then return string.format(L["%s and %s are ready"], names[1], names[2]) end
+    if #names > 2 then return string.format(L["%s, %s and %d more are ready"], names[1], names[2], #names - 2) end
+    return ""
+  end
   if #names == 1 then return string.format(L["%s has paid"], names[1]) end
   if #names == 2 then return string.format(L["%s and %s have paid"], names[1], names[2]) end
   if #names > 2 then return string.format(L["%s, %s and %d more have paid"], names[1], names[2], #names - 2) end
@@ -247,7 +253,7 @@ local function idleLine()
       L["No Scroll of Liminal Passage in your bags"]
   end
   local owing = Customers:WithStatus("joined")[1]
-  if owing then
+  if owing and Customers:Owed(owing) > 0 then
     return L["Waiting for payment"],
       string.format(L["%s owes %s"], Templates.FirstName(owing.name), UI.Coins(Customers:Owed(owing)))
   end
@@ -257,6 +263,7 @@ local function idleLine()
     return L["Shop is closed"], L["Open it to answer requests"]
   end
   if not ns.Portals:Any() then return L["Food and water only"], L["You know no portal spell yet"] end
+  if ns.TipsOnly() then return L["No portal due"], L["Lights up once someone joins"] end
   return L["No portal due"], L["Lights up once someone pays"]
 end
 
