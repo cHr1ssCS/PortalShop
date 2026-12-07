@@ -77,6 +77,21 @@ local WHISPERS = {
   supplyThanks = { L["Thanks! Enjoy your {goods}."] },
 }
 
+local TIP_WHISPERS = {
+  quote = {
+    L["Sure! Inviting you to {city}, it's free - tips welcome."],
+    L["{city} is on me, invite is on the way. Tips welcome!"],
+  },
+  confirm = { L["{city} it is! Tips are welcome."] },
+  pickup = {
+    L["You're in {zone}, so I'll come to you. Go into the inn and stay there. It's free, tips welcome."],
+  },
+  pickupQuote = {
+    L["Sure! I'll pick you up in {zone} and port you to {city}, free - tips welcome. Inviting you, wait in the inn."],
+  },
+  supplyAdded = { L["I add {goods} too. It goes into the same trade."] },
+}
+
 local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
   short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
@@ -108,6 +123,34 @@ local ADS_SUPPLIES_ONLY = {
   L["WTS {supplies}, {supplyPrice} a stack. Whisper me and trade me, lower levels too."],
   L["WTS Conjured {supplies}, {supplyPrice} per stack of 20. /w me and trade me."],
 }
+
+local PRICED_ADS = {
+  one = ADS_ONE, many = ADS_MANY, suppliesOnly = ADS_SUPPLIES_ONLY, supplies = AD_SUPPLIES, pickup = AD_PICKUP,
+}
+
+local TIP_ADS = {
+  one = {
+    L["Free portal from {where} to {city}, tips welcome. Whisper me \"inv\" for an instant invite."],
+    L["Mage portal from {where} to {city} for free, tips welcome. /w me \"inv\", the invite is instant."],
+    L["Free portal {where} > {city}, tip what you like. Whisper me \"inv\" and I'll invite you right away."],
+  },
+  many = {
+    L["Free portals from {where} to {cities}, tips welcome. Whisper me the city for an instant invite."],
+    L["Mage portals from {where} to {cities} for free, tips welcome. /w me the city, the invite is instant."],
+    L["Free portals out of {where}: {cities}, tip what you like. Whisper me the city and I'll invite you."],
+  },
+  suppliesOnly = {
+    L["Free {supplies}, tips welcome. Whisper me and trade me, lower levels too."],
+    L["Conjured {supplies} for free, tip what you like. /w me and trade me."],
+  },
+  supplies = L["Free {supplies} too."],
+  pickup = L["Somewhere else? I pick you up from any inn too."],
+}
+
+local function priceText(copper)
+  if ns.TipsOnly() then return L["free, tips welcome"] end
+  return ns.Money.Text(copper)
+end
 
 local repliedAt = {}
 local outbox = {}
@@ -145,11 +188,11 @@ end
 local function addSupply(out, customer)
   local own = customer.water or customer.food
   local order = (not own and ns.Supplies:Find(customer.key)) or customer
-  local each = ns.db.profile.supplyPrice
+  local each = ns.Supplies:Price()
   out.goods = goodsText(order)
-  out.supplyPrice = ns.Money.Text(each)
+  out.supplyPrice = priceText(each)
   out.supplies = supplies()
-  out.supplyTotal = ns.Money.Text(ns.Supplies:Stacks(order) * each)
+  out.supplyTotal = priceText(ns.Supplies:Stacks(order) * each)
   return out
 end
 
@@ -158,7 +201,7 @@ local function values(customer)
   local portal = customer.dest and ns.PortalByKey(customer.dest)
   local reach = ns.Pickup:Menu(customer)
   return addSupply({
-    price = ns.Money.Text(price),
+    price = priceText(price),
     city = portal and portal.name or "",
     cities = ns.Portals:Cities(reach),
     options = ns.Portals:Choices(reach),
@@ -175,7 +218,8 @@ local function custom()
 end
 
 function Messages:Default(key)
-  return WHISPERS[key] and table.concat(WHISPERS[key], "\n")
+  local lines = ns.TipsOnly() and TIP_WHISPERS[key] or WHISPERS[key]
+  return lines and table.concat(lines, "\n")
 end
 
 function Messages:Text(key)
@@ -275,8 +319,8 @@ function Messages:Reply(customer, template, window)
   if line then self:Whisper(customer.name, ns.Templates.ChatLine(line, values(customer))) end
 end
 
-local function withPickup(template, filled)
-  local longer = template .. " " .. AD_PICKUP
+local function withPickup(template, pickup, filled)
+  local longer = template .. " " .. pickup
   if #ns.Templates.Fill(longer, filled) <= AD_LIMIT then return longer end
   return template
 end
@@ -285,21 +329,22 @@ function Messages:Ad(index)
   local profile = ns.db.profile
   local first = ns.Portals:First()
   local filled = {
-    price = ns.Money.Text(profile.price),
+    price = priceText(profile.price),
     city = first and first.name or "",
     cities = ns.Portals:Cities(),
     where = ns.Portals:Where(),
-    supplyPrice = ns.Money.Text(profile.supplyPrice),
+    supplyPrice = priceText(profile.supplyPrice),
     supplies = supplies(),
-    pickupPrice = ns.Money.Text(profile.pickupPrice),
+    pickupPrice = priceText(profile.pickupPrice),
   }
   local template = profile.adText
   if ns.Templates.IsBlank(template) then
+    local ads = ns.TipsOnly() and TIP_ADS or PRICED_ADS
     local count = ns.Portals:Count()
-    local lines = count == 0 and ADS_SUPPLIES_ONLY or count == 1 and ADS_ONE or ADS_MANY
+    local lines = count == 0 and ads.suppliesOnly or count == 1 and ads.one or ads.many
     template = lines[index % #lines + 1]
-    if count > 0 and profile.supplies and profile.adSupplies then template = template .. " " .. AD_SUPPLIES end
-    if count > 0 and profile.adPickup and ns.Pickup:Ready() then template = withPickup(template, filled) end
+    if count > 0 and profile.supplies and profile.adSupplies then template = template .. " " .. ads.supplies end
+    if count > 0 and profile.adPickup and ns.Pickup:Ready() then template = withPickup(template, ads.pickup, filled) end
   end
   return ns.Templates.ChatLine(template, filled)
 end
