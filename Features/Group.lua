@@ -257,8 +257,9 @@ local function settle(customer, present)
   if customer.unit then
     customer.busySince = nil
     local waiting = not ns.Flow.Is(status, "grouped")
+    if wrongCity(customer) then return end
     local paid = Customers:HasPaid(customer)
-    if not wrongCity(customer) and (waiting or (status == "joined" and paid)) then
+    if waiting or (status == "joined" and paid) then
       Customers:SetStatus(customer, paid and "paid" or "joined")
     end
   elseif status == "ported" then
