@@ -38,6 +38,7 @@ local WHISPERS = {
     L["Thanks! {city} is coming right up."],
   },
   thanksOpen = { L["Thanks! {city} is open, just click it."] },
+  tipThanks = { L["Thanks a lot for the tip!"] },
   open = {
     L["Portal to {city} is open. Safe travels!"],
     L["{city} is open - have a good trip!"],
@@ -94,6 +95,7 @@ local TIP_WHISPERS = {
 
 local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
+  tipThanks = true,
   short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
   pickupComing = true,
 }

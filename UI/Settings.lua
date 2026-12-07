@@ -275,6 +275,7 @@ Settings.MESSAGES = {
     { key = "payFirst", text = L["Pay first"], hint = L["Other mages reported them. They pay before the invite."] },
     { key = "thanksOpen", text = L["Thanks, portal open"], hint = L["They paid while their portal is already open."] },
     { key = "open", text = L["Portal open"], hint = L["You opened the portal they paid for."] },
+    { key = "tipThanks", text = L["Thanks for a tip"], hint = L["Tips only is on and they traded you some gold."] },
   },
   {
     title = L["Chat offers"],

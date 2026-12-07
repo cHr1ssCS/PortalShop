@@ -11,7 +11,18 @@ local MONEY_SETTLE = 0.5
 
 local current
 
+local function thankForTip(customer)
+  if ns.db.profile.paidSound then ns.PlayCoins() end
+  if customer.dest then
+    ns.Messages:Reply(customer, "tipThanks", 30)
+    return
+  end
+  customer.asked = true
+  ns.Messages:Reply(customer, "askPaid", 30)
+end
+
 local function settlePayment(customer, wasPaid)
+  if ns.TipsOnly() then return thankForTip(customer) end
   if not Customers:HasPaid(customer) then
     ns.Messages:Reply(customer, "short", 5)
     return
@@ -39,7 +50,7 @@ local function credit(name, amount)
   ns.Group:UpdateRoster()
   local paid = Customers:HasPaid(customer)
   if not customer.unit and paid then ns.Group:Invite(customer) end
-  if not wasPaid and customer.dest and paid then ns.Group:Thank(customer) end
+  if not wasPaid and customer.dest and paid and not ns.TipsOnly() then ns.Group:Thank(customer) end
 end
 
 local function readGoods()
