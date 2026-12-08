@@ -145,6 +145,7 @@ function Settings.ResetSettings()
   if ns.Session:IsOpen() and not ns.Session:CanOpen() then ns.Session:SetOpen(false) end
   ns.Print(L["Settings are back to the start. Earnings and the block list are kept."])
   Settings.Changed()
+  ns.Setup:Show()
 end
 
 function Settings.ClearBlocked()

@@ -10,6 +10,7 @@ ns.Options = Options
 local SAVED = L["Changes save right away."]
 local FOOT_PAD = 14
 local RESET_WIDTH = 130
+local SETUP_WIDTH = 110
 
 local function shopFooter(holder)
   local reset = ns.UI.ShiftButton(holder, L["Reset settings"], RESET_WIDTH, ns.UI.C.bad,
@@ -18,7 +19,11 @@ local function shopFooter(holder)
   ns.UI.Tooltip(reset, L["Reset settings"],
     L["Prices, switches, whispers, ads and your key go back to the start. Earnings, block list and log stay."],
     L["Shift-click to reset."])
-  return FOOT_PAD + RESET_WIDTH + FOOT_PAD
+  local setup = ns.UI.Button(holder, L["Run setup"], SETUP_WIDTH, 30, ns.UI.C.surface, ns.UI.C.text)
+  setup:SetPoint("LEFT", reset, "RIGHT", 8, 0)
+  setup:SetScript("OnClick", function() ns.Setup:Show() end)
+  ns.UI.Tooltip(setup, L["Run setup"], L["Price, key, food and water, pickups and your mark, one step at a time."])
+  return FOOT_PAD + RESET_WIDTH + 8 + SETUP_WIDTH + FOOT_PAD
 end
 
 local function shopPage(page)
