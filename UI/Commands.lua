@@ -16,6 +16,7 @@ local HELP = {
   L["/ps stats - earnings in chat"],
   L["/ps minimap - show or hide the minimap button"],
   L["/ps log - what was done with each message, ready to copy"],
+  L["/ps reset - every setting back to the start, earnings stay"],
 }
 
 local function printHelp()
@@ -67,6 +68,14 @@ local function unblock(name)
   ns.Print(string.format(L["%s is no longer blocked."], name))
 end
 
+local function reset(rest)
+  if string.lower(rest) ~= "yes" then
+    ns.Print(L["This sets prices, switches, whispers, ads and your key back to the start. Type /ps reset yes"])
+    return
+  end
+  Settings.ResetSettings()
+end
+
 local COMMANDS = {
   [""] = function() ns.MainWindow:Toggle() end,
   open = function() ns.Session:SetOpen(true) end,
@@ -79,6 +88,7 @@ local COMMANDS = {
   earnings = function() ns.Earnings:Toggle() end,
   minimap = function() ns.Broker:ToggleIcon() end,
   log = function() ns.LogWindow:Show() end,
+  reset = reset,
   demo = function() ns.Demo:Toggle() end,
 }
 

@@ -137,6 +137,16 @@ function Settings.ResetEarnings()
   Settings.Changed()
 end
 
+function Settings.ResetSettings()
+  ns.Database.ResetSettings()
+  ns.CastButton:ApplyKey()
+  ns.Sync:Apply()
+  if not profile().supplies then ns.Supplies:Clear() end
+  if ns.Session:IsOpen() and not ns.Session:CanOpen() then ns.Session:SetOpen(false) end
+  ns.Print(L["Settings are back to the start. Earnings and the block list are kept."])
+  Settings.Changed()
+end
+
 function Settings.ClearBlocked()
   ns.Database.ClearBlocked()
   ns.Reports.ForgetAll()

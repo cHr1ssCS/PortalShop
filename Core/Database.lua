@@ -134,6 +134,16 @@ function Database.Today(create)
   return day
 end
 
+local KEPT_ON_RESET = { "position", "hubPosition", "shown", "minimap" }
+
+function Database.ResetSettings()
+  local profile = ns.db.profile
+  local kept = {}
+  for _, key in ipairs(KEPT_ON_RESET) do kept[key] = rawget(profile, key) end
+  ns.db:ResetProfile(true, true)
+  for key, value in pairs(kept) do profile[key] = value end
+end
+
 function Database.ResetStats()
   ns.db.global.stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} }
 end

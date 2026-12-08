@@ -8,6 +8,18 @@ local Options = ns.addon:NewModule("Options", "AceEvent-3.0")
 ns.Options = Options
 
 local SAVED = L["Changes save right away."]
+local FOOT_PAD = 14
+local RESET_WIDTH = 130
+
+local function shopFooter(holder)
+  local reset = ns.UI.ShiftButton(holder, L["Reset settings"], RESET_WIDTH, ns.UI.C.bad,
+    L["Shift-click Reset settings to set everything back to the start."], Settings.ResetSettings)
+  reset:SetPoint("LEFT", FOOT_PAD, 0)
+  ns.UI.Tooltip(reset, L["Reset settings"],
+    L["Prices, switches, whispers, ads and your key go back to the start. Earnings, block list and log stay."],
+    L["Shift-click to reset."])
+  return FOOT_PAD + RESET_WIDTH + FOOT_PAD
+end
 
 local function shopPage(page)
   local left = Kit.Column(page, Kit.LEFT, Kit.TOP)
@@ -39,7 +51,7 @@ end
 
 ns.Hub:AddPage({
   key = "shop", name = L["Shop"], subtitle = L["Your price, your portal key and who gets invited."],
-  note = SAVED, build = shopPage, show = Kit.RefreshAll,
+  note = SAVED, build = shopPage, show = Kit.RefreshAll, footer = shopFooter,
 })
 ns.Hub:AddPage({
   key = "whispers", name = L["Whispers"], subtitle = L["What customers read from you. Turn one off or write your own."],
