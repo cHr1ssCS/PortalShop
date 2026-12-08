@@ -17,6 +17,7 @@ local HELP = {
   L["/ps minimap - show or hide the minimap button"],
   L["/ps log - what was done with each message, ready to copy"],
   L["/ps reset - every setting back to the start, earnings stay"],
+  L["/ps setup - the first steps again: price, key, food and water, pickups"],
 }
 
 local function printHelp()
@@ -89,6 +90,7 @@ local COMMANDS = {
   minimap = function() ns.Broker:ToggleIcon() end,
   log = function() ns.LogWindow:Show() end,
   reset = reset,
+  setup = function() ns.Setup:Show() end,
   demo = function() ns.Demo:Toggle() end,
 }
 

@@ -112,3 +112,4 @@ read_globals = {
 
 files["Locales/"] = { ignore = { "631" } }
 files["Features/Messages.lua"] = { ignore = { "631" } }
+files["UI/Setup.lua"] = { ignore = { "631" } }

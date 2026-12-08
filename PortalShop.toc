@@ -113,4 +113,5 @@ UI\Earnings\Window.lua
 UI\LogWindow.lua
 UI\Blocked.lua
 UI\Broker.lua
+UI\Setup.lua
 UI\Commands.lua

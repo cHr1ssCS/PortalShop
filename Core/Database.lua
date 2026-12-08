@@ -102,6 +102,7 @@ function Database.Upgrade(profile)
 end
 
 function Database.Open()
+  Database.fresh = PortalShopDB == nil
   PortalShopDB = Database.Migrate(PortalShopDB)
   local db = LibStub("AceDB-3.0"):New("PortalShopDB", DEFAULTS, true)
   db.global.schema = SCHEMA
