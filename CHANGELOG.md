@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New setup for a fresh install. It walks you through your price or tips only, your portal key, food and water, pickups and your mark, one step at a time, and opens the shop at the end. Run it again with /ps setup or Run setup at the bottom of the Shop page.
+- New Reset settings at the bottom of the Shop page (shift-click), also /ps reset yes. Prices, switches, whispers, ads and your key go back to the start. Earnings, block list, log and window spots stay. Uninstalling an addon keeps its settings, so this is the way to start clean.
+
 ## 4.3.0
 
 - New switch on the Shop page under Customers: Tips only, no prices. Portals, pickups, food and water are free, and whatever people trade you counts as a tip. Whispers and ads say "free, tips welcome", and your own ad line fills {price} the same way. Your prices stay saved for when you turn it off.

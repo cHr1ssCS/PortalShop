@@ -105,6 +105,12 @@ Conjuring needs a click too, so a missing rank gets its own button in the window
 | `/ps stats` | earnings in chat |
 | `/ps minimap` | show or hide the minimap button |
 | `/ps log` | the last messages and what was done with each |
+| `/ps setup` | the first steps again: price, key, food and water, pickups, mark |
+| `/ps reset yes` | every setting back to the start, earnings and block list stay |
+
+On a fresh install a short setup walks you through your price, your key, food and water, pickups and your
+mark. Uninstalling an addon keeps its settings, so if yours got mixed up, use "Reset settings" at the
+bottom of the Shop page (shift-click) or `/ps reset yes`. Window spots stay, and the setup starts again.
 
 Everything else is under Options in the window, and in the game options under AddOns > PortalShop.
 
