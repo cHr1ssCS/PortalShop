@@ -10,17 +10,60 @@ local function set(list)
 end
 
 local PORTAL = set({ "port", "ports", "portal", "portals", "porting", "teleport", "tele", "tp" })
-local BUY_STRONG = set({ "wtb", "lf", "need", "looking", "buying" })
+local PORTAL_TYPO = set({ "prot", "prots", "potr", "poart", "prt", "portt", "poort", "pport", "portl", "portla",
+  "protal", "protals", "potal", "portel", "portale", "portin", "portn" })
+local MAGE = set({ "mage", "mages" })
+local BUY_STRONG = set({ "wtb", "lf", "need", "looking", "buying", "buy" })
 local BUY_WEAK = set({ "any", "anyone", "anybody", "someone", "can", "could", "pls", "plz", "please", "pay", "paying",
   "tip", "tipping", "want", "get" })
-local SELL_HARD = set({ "wts", "selling", "sell", "sells", "offering", "service", "services", "customers" })
+local ASK = set({ "any", "anyone", "anybody", "any1", "someone", "somebody", "can", "could", "want", "able" })
+local TIP = set({ "tip", "tipping", "pay", "paying" })
+local SELL_HARD = set({ "wts", "selling", "sell", "sells", "offering", "service", "services", "customers", "lfw" })
 local SELL_SOFT = set({ "available", "cheap", "free", "pst", "whisper", "w", "pm", "taxi", "open", "bank", "standing",
-  "tips" })
+  "tips", "making", "opening", "fee", "fees", "appreciated", "welcome", "reagent", "reagents", "instant", "each",
+  "msg" })
 local SUMMON = set({ "summon", "summons", "summoning", "summoner", "summoners" })
 local COIN = set({ "s", "g", "silver", "gold" })
 local INVITE = set({ "inv", "invite", "invites" })
 local AFFIRM = set({ "yes", "y", "ye", "yea", "yeah", "yep", "yup", "ok", "okay", "k", "sure", "pls", "plz", "please" })
-local POLITE = set({ "pls", "plz", "please" })
+local POLITE = set({ "pls", "plz", "please", "plx", "plox", "plez" })
+local GROUP = set({ "lfm", "lfg", "tank", "tanks", "heal", "heals", "healer", "healers", "dps", "recruiting", "group",
+  "grp", "raid", "guild", "carry", "boost", "boosting", "farm", "farming", "aoe", "run", "runs", "spot" })
+local DUNGEON = set({ "rfc", "wc", "vc", "deadmines", "sfk", "bfd", "stocks", "stockade", "stockades", "gnomer",
+  "gnomeregan", "rfk", "sm", "gy", "cath", "cathedral", "lib", "library", "armory", "rfd", "ulda", "uldaman", "zf",
+  "mara", "maraudon", "st", "sunken", "brd", "lbrs", "ubrs", "dme", "dmw", "dmn", "strat", "stratholme", "scholo",
+  "scholomance", "ony", "onyxia", "mc", "bwl", "zg", "aq", "aq20", "aq40", "naxx", "kara", "ramps", "dungeon",
+  "dungeons", "instance" })
+local CHATTER = set({ "is", "was", "were", "are", "am", "lol", "lmao", "haha", "hahaha", "xd", "why", "how", "where",
+  "when", "what", "whats", "know", "does", "did", "my", "cheaper", "than", "wrong", "yesterday", "tomorrow", "tonight",
+  "later", "brb", "omw", "heading", "going", "imagine" })
+local TOPIC = set({ "trainer", "trainers", "train", "training", "learn", "learned", "spell", "spells", "bugged",
+  "broken", "zep", "zeppelin", "zeppelins", "boat", "flight", "tome", "rune", "runes", "reagent", "reagents" })
+local ASK_PHRASES = {
+  { " how much ", { how = true, is = true }, "price" },
+  { " whats the price ", { whats = true }, "price" },
+  { " what is the price ", { what = true, is = true }, "price" },
+  { " price for ", {}, "price" },
+  { " is there ", { is = true }, "ask" },
+  { " are there ", { are = true }, "ask" },
+  { " is anyone ", { is = true }, "ask" },
+  { " is any ", { is = true }, "ask" },
+  { " who is ", { is = true }, "ask" },
+  { " my friend", { my = true } },
+  { " my friends", { my = true } },
+  { " my buddy", { my = true } },
+  { " my mate", { my = true } },
+  { " my wife", { my = true } },
+  { " my gf", { my = true } },
+  { " my bf", { my = true } },
+  { " my bro", { my = true } },
+  { " my alt", { my = true } },
+}
+local SELLER_HOOKS = {
+  "need%s+an?%s+port%a*%s*%?", "need%s+port%a*%s*%?", "^%W*ports?%s+anyone", "^%W*portals?%s+anyone",
+  "any[o1b][a-z]*%s+needs?%s+an?%s+port", "who%s+needs?%s+an?%s+port", "who%s+needs?%s+port",
+}
+local INVITE_TYPO = "^i[nm]+[vb]+[itevs]*$"
 local LEAD_IN = set({ "to", "2" })
 local ORIGIN = set({ "from", "in", "at" })
 local NEGATE = set({ "not", "dont", "except", "without" })
@@ -36,7 +79,7 @@ local ROLL = set({ "roll", "rolls" })
 local SWEET_ROLL = 45
 local NOT_SUPPLY = set({ "breathing", "breath", "walking", "walk", "elemental", "elementals", "ele", "elixir", "potion",
   "pot", "totem", "shield", "flask", "essence", "globe" })
-local THANKS = set({ "ty", "thx", "thanks", "thank" })
+local THANKS = set({ "ty", "thx", "thanks", "thank", "tyvm", "thnx", "thanx", "tyty" })
 local LFG = set({ "tank", "heal", "heals", "healer", "healers", "dps", "lfm", "lfg", "group", "grp", "raid", "guild" })
 local LEVEL_WORD = set({ "lvl", "lv", "level", "l" })
 local TOP = set({ "top", "best", "highest", "max" })
@@ -104,6 +147,7 @@ local function tokens(message)
   local text = string.lower(message)
   text = string.gsub(text, "'", "")
   text = string.gsub(text, "[%-=]*>+", " to ")
+  text = string.gsub(text, "@", " at ")
   text = string.gsub(text, "\226\128[\147\148]", " to ")
   text = string.gsub(text, "%s*%-+%s*", " to ")
   text = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
@@ -224,13 +268,61 @@ local function readSupply(words)
   return supply
 end
 
+local function phrases(result, text)
+  local spared = {}
+  for _, phrase in ipairs(ASK_PHRASES) do
+    if string.find(text, phrase[1], 1, true) then
+      if phrase[3] == "price" then result.priceAsk = true elseif phrase[3] == "ask" then result.ask = true end
+      for word in pairs(phrase[2]) do spared[word] = true end
+    end
+  end
+  return spared
+end
+
+local function hooked(message)
+  local lower = string.lower(message)
+  for _, pattern in ipairs(SELLER_HOOKS) do
+    if string.find(lower, pattern) then return true end
+  end
+  return false
+end
+
+local function thanked(words, i, named)
+  local after = words[i + 1]
+  return after == "for" or after == "4" or not named
+end
+
+local function readSignals(result, words, text, message)
+  local spared = phrases(result, text)
+  result.question = string.find(message, "?", 1, true) ~= nil or nil
+  result.hook = hooked(message) or nil
+  local named = result.dest ~= nil or result.town ~= nil
+  local chatter = 0
+  for i, word in ipairs(words) do
+    local contact = word == "dm" and words[i + 1] == "me"
+    if MAGE[word] then result.mage = true end
+    if ASK[word] then result.ask = true end
+    if TIP[word] then result.tip = true end
+    if POLITE[word] then result.polite = true end
+    if THANKS[word] and thanked(words, i, named) then result.thanks = true end
+    if TOPIC[word] then result.topic = true end
+    if word == "me" then result.me = true end
+    if GROUP[word] or string.find(word, "^lf%d+m$") then result.group = true end
+    if DUNGEON[word] or (word == "dm" and not contact) then result.dungeon = true end
+    if contact then result.sellSoft = true end
+    if CHATTER[word] and not spared[word] then chatter = chatter + 1 end
+    if not INVITE[word] and string.find(word, INVITE_TYPO) then result.invite = true end
+  end
+  result.chatter = chatter
+end
+
 function Parser.Parse(message)
   local words, text = tokens(message)
   local result = { words = #words, tokens = words, dests = 0, list = {}, supply = readSupply(words) }
   local seen, cities = {}, {}
   local townIndex, townKey
   for i, word in ipairs(words) do
-    if PORTAL[word] then result.portal = true end
+    if PORTAL[word] or PORTAL_TYPO[word] then result.portal = true end
     if BUY_STRONG[word] then result.buyStrong = true end
     if BUY_WEAK[word] then result.buyWeak = true end
     if SELL_HARD[word] then result.sellHard = true end
@@ -238,12 +330,11 @@ function Parser.Parse(message)
     if INVITE[word] then result.invite = true end
     if SUMMON[word] then result.summon = true end
     if AFFIRM[word] then result.affirm = true end
-    if word == "mage" then result.mage = true end
     if string.find(word, "^%d+[sg]$") or (tonumber(word) and COIN[words[i + 1]]) then result.price = true end
     local key = ALIAS[word]
     if not key and WEAK[word] then
       local before, after = words[i - 1], words[i + 1]
-      if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] then key = WEAK[word] end
+      if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] or PORTAL[after] then key = WEAK[word] end
     end
     local town = townAt(words, i)
     if town then
@@ -287,14 +378,15 @@ function Parser.Parse(message)
     result.town = townKey
     if LEAD_IN[words[townIndex + 1]] and cities[townIndex + 2] then result.portal = true end
   end
+  readSignals(result, words, text, message)
   if string.find(text, " i can ", 1, true) or string.find(text, " can port you ", 1, true) then
     result.sellSoft = true
-    result.buyWeak = nil
+    result.buyWeak, result.ask = nil, nil
   end
   return result
 end
 
-local KEYWORDS = { PORTAL, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, TOWN,
+local KEYWORDS = { PORTAL, MAGE, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, TOWN,
   TOWN_WEAK, WATER, FOOD, LFG }
 
 function Parser.IsKeyword(word)

@@ -27,7 +27,7 @@ ns.PORTALS = {
   },
   {
     key = "undercity", spell = 11418, teleport = 3563, name = "Undercity", short = "UC",
-    around = "Tirisfal Glades", words = { "undercity", "uc" },
+    around = "Tirisfal Glades", words = { "undercity", "uc" }, weak = { "ud" },
   },
   {
     key = "thunderbluff", spell = 11420, teleport = 3566, name = "Thunder Bluff", short = "TB",
