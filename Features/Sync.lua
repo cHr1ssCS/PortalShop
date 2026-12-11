@@ -19,7 +19,9 @@ local HEARTBEAT = 300
 local HELLO_GAP = 10
 local JOIN_DELAY = 2
 local SETTLE_DELAY = 15
-local JITTER = 1.5
+local JITTER = 0.6
+local FIRST_WAIT = 1.2
+local RANK_MOD = 2147483647
 local SUPPLY_PREFIX = "supply:"
 local CATCH_UP_GAP = 3600
 local REPORT_LIMIT = 5
@@ -377,9 +379,25 @@ function Sync:PeersHere()
   return count
 end
 
-function Sync:Jitter()
-  if self:PeersHere() == 0 then return 0 end
-  return math.random() * JITTER
+local function rank(customerKey, mageKey)
+  local text, hash = customerKey .. "\n" .. mageKey, 5381
+  for i = 1, #text do hash = (hash * 33 + string.byte(text, i)) % RANK_MOD end
+  return hash
+end
+
+function Sync:AnswersFirst(customerKey)
+  local here = city()
+  if not here or not wanted or type(customerKey) ~= "string" then return true end
+  local now, mine = GetTime(), rank(customerKey, ns.playerKey or "")
+  for key, peer in pairs(peers) do
+    if now - peer.at <= PEER_TTL and openHere(peer, here) and rank(customerKey, key) < mine then return false end
+  end
+  return true
+end
+
+function Sync:Jitter(customerKey)
+  if self:AnswersFirst(customerKey) then return 0 end
+  return FIRST_WAIT + math.random() * JITTER
 end
 
 function Sync:OnPortalsChanged()

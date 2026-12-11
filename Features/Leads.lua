@@ -92,7 +92,7 @@ local function take(request)
 end
 
 local function later(fn, request)
-  local delay = ns.Sync:Jitter()
+  local delay = ns.Sync:Jitter(request.claim or request.key)
   if delay == 0 then
     fn(request)
   else
@@ -144,6 +144,7 @@ local function supplyRequest(parsed, msg)
   elseif not ns.Supplies:Find(msg.key) then
     later(takeSupply, {
       message = msg.text, sender = msg.sender, key = msg.key, supply = parsed.supply, class = msg.class,
+      claim = ns.Sync.SupplyKey(msg.key),
     })
   end
 end
