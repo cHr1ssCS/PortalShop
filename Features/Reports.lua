@@ -307,8 +307,7 @@ function Reports:Withdraw(mageKey, keys, mageName)
   for i = 1, math.min(#keys, PER_MAGE) do
     local key = keys[i]
     if type(key) == "string" and #key <= KEY_MAX then
-      drop(key, mageKey)
-      if mageName then tombstone(mageKey, mageName, key, time()) end
+      if drop(key, mageKey) and mageName then tombstone(mageKey, mageName, key, time()) end
     end
   end
   ns.Changed()
@@ -330,8 +329,10 @@ local function applyTombs(viaKey, tombs)
       local entry = others()[tomb.key]
       local report = entry and entry.by[origin]
       local mayDrop = report ~= nil and (origin == viaKey or report.via ~= nil) and report.at <= tomb.at
-      if mayDrop and drop(tomb.key, origin) then removed = removed + 1 end
-      if mayDrop or origin == viaKey then tombstone(origin, by, tomb.key, tomb.at) end
+      if mayDrop and drop(tomb.key, origin) then
+        removed = removed + 1
+        tombstone(origin, by, tomb.key, tomb.at)
+      end
     end
   end
   return removed
