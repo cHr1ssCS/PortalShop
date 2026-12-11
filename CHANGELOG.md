@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.6.0
 
 - Chat reading rebuilt. "port?", "lf mage uc", "wtb uc", "mage tb", "how much is a port", "ud port" and typos like "prot uc" get picked up now. Ads, group searches and small talk are skipped better.
 - Clear requests get invited right away, Trade included. Unclear ones like "port" get an offer first. On by default, unless you had chat offers turned off.
