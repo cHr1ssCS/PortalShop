@@ -103,8 +103,9 @@ function Database.Upgrade(profile)
   profile.thank = nil
   profile.sync, profile.shareReports, profile.netBlock, profile.payFirst = nil, nil, nil, nil
   if (rawget(profile, "upgraded") or 0) < PROFILE_VERSION then
-    if rawget(profile, "inviteChat") == false and rawget(profile, "autoOffer") == nil then profile.autoOffer = false end
-    if rawget(profile, "autoOffer") == false and rawget(profile, "inviteChat") == nil then profile.inviteChat = false end
+    local offers, invites = rawget(profile, "autoOffer"), rawget(profile, "inviteChat")
+    if invites == false and offers == nil then profile.autoOffer = false end
+    if offers == false and invites == nil then profile.inviteChat = false end
   end
   profile.upgraded = PROFILE_VERSION
 end
