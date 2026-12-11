@@ -94,6 +94,15 @@ function Trust.Heard(key, name, faction, layer)
   if label(layer) then mage.layer = layer end
 end
 
+function Trust.Told(key, name, faction, layer, at)
+  if not key or key == ns.playerKey or not label(faction) then return end
+  local mage = mages()[key]
+  if mage and type(mage.heard) == "number" and mage.heard >= at then return end
+  mage = record(key, name)
+  mage.heard, mage.faction = at, faction
+  if label(layer) then mage.layer = layer end
+end
+
 function Trust.Faction(key)
   local mage = mages()[key]
   return mage and mage.faction

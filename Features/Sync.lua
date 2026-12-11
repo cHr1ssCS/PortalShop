@@ -277,11 +277,11 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   elseif kind == "reports" or kind == "unreport" then
     onReports(sender, key, kind, a, distribution)
   elseif kind == "want" and distribution == "WHISPER" then
-    ns.Relay:OnWant(sender, key, a, b, c)
+    ns.Relay:OnWant(sender, key, a, b, c, d)
   elseif kind == "want" and distribution == "CHANNEL" then
     ns.Relay:OnChannelWant(sender, key, a)
   elseif kind == "relay" and distribution == "WHISPER" then
-    ns.Relay:OnRelay(sender, key, a, b, c)
+    ns.Relay:OnRelay(sender, key, a, b, c, d)
   elseif kind == "relay" and distribution == "CHANNEL" then
     ns.Relay:OnChannelRelay(sender, key, a, b, c, d)
   end

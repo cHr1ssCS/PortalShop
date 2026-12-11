@@ -26,6 +26,10 @@ local HOUR = 3600
 local PULL_WAIT = 120
 local PASS_LIMIT = 5
 local PASS_WINDOW = 60
+local GOSSIP_MAX = 10
+local GOSSIP_FRESH = 86400
+local NAME_MAX = 64
+local FUTURE_SLACK = 3600
 
 local pending = {}
 local pulledAt = {}
@@ -132,10 +136,39 @@ local function targets(now)
   return list
 end
 
+local function sample(exceptKey)
+  local side, list = ns.Faction(), {}
+  if not side then return list end
+  for key, mage in pairs(ns.Trust.Book()) do
+    local fresh = type(mage.heard) == "number" and time() - mage.heard <= GOSSIP_FRESH
+    if key ~= exceptKey and fresh and mage.faction == side and type(mage.name) == "string"
+      and not ns.Trust.Banned(key) and not ns.Trust.Away(key) then
+      list[#list + 1] = { name = mage.name, faction = mage.faction, layer = mage.layer, at = mage.heard }
+    end
+  end
+  table.sort(list, function(a, b) return a.at > b.at end)
+  for i = #list, GOSSIP_MAX + 1, -1 do list[i] = nil end
+  return list
+end
+
+local function learn(list)
+  local side = ns.Faction()
+  if type(list) ~= "table" or not side then return end
+  local now = time()
+  for i = 1, math.min(#list, GOSSIP_MAX) do
+    local item = list[i]
+    local name = type(item) == "table" and item.name
+    local named = type(name) == "string" and #name > 0 and #name <= NAME_MAX and not string.find(name, "|", 1, true)
+    local at = named and item.at
+    local dated = type(at) == "number" and at <= now + FUTURE_SLACK and now - at <= BOOK_SECONDS
+    if dated and item.faction == side then ns.Trust.Told(ns.Key(name), name, item.faction, item.layer, at) end
+  end
+end
+
 local function pull(key, name)
   local now = GetTime()
   local since = ns.db.global.pulled[key] or 0
-  if ns.Sync.Send("WHISPER", name, "NORMAL", "want", since, ns.Faction(), ns.Layer.Current()) then
+  if ns.Sync.Send("WHISPER", name, "NORMAL", "want", since, ns.Faction(), ns.Layer.Current(), sample(key)) then
     pending[key], pulledAt[key] = now, now
   end
 end
@@ -225,20 +258,22 @@ function Relay:Gone(key)
   pending[key] = nil
 end
 
-function Relay:OnWant(sender, key, since, faction, layer)
+function Relay:OnWant(sender, key, since, faction, layer, told)
   local now = GetTime()
   if faction ~= nil then ns.Trust.Heard(key, sender, faction, layer) end
   if wantAnswered[key] and now - wantAnswered[key] < ANSWER_GAP then return end
   wantAnswered[key] = now
+  learn(told)
   local items, tombs, upto = ns.Reports.Relay(since)
-  ns.Sync.Send("WHISPER", sender, "BULK", "relay", upto, items, tombs)
+  ns.Sync.Send("WHISPER", sender, "BULK", "relay", upto, items, tombs, sample(key))
   local side = ns.Faction()
   if side and ns.Trust.Faction(key) == side and rested(key, now) and not ns.Trust.Banned(key) then pull(key, sender) end
 end
 
-function Relay:OnRelay(sender, key, upto, items, tombs)
+function Relay:OnRelay(sender, key, upto, items, tombs, told)
   if not pending[key] then return end
   pending[key] = nil
+  learn(told)
   local _, news, dropped = ns.Reports:ReceiveRelay(key, sender, items, tombs)
   if type(upto) == "number" then ns.db.global.pulled[key] = upto end
   passOn(news, dropped)
