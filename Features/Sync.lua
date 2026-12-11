@@ -85,10 +85,10 @@ local function hello(distribution, target, open, priority)
   send(distribution, target, priority or "NORMAL", "hello", ns.AddonVersion(), city(), open == true)
 end
 
-local function helloChannel(open)
+local function helloChannel()
   local id = channelId()
   if not id then return end
-  if open == nil then open = ns.Session:IsOpen() end
+  local open = ns.Session:IsOpen()
   greeted, helloAt, helloCity = true, GetTime(), city()
   hello("CHANNEL", id, open, open and "NORMAL" or "ALERT")
 end
