@@ -15,6 +15,8 @@ local CLASS_CACHE = 200
 local AWAY_FIRST = 3600
 local AWAY_MAX = DAY_SECONDS
 local AWAY_STEPS = 5
+local BOOK_SECONDS = 7 * DAY_SECONDS
+local LABEL_MAX = 16
 local MAGE = "MAGE"
 
 Trust.TRUST_DAYS = TRUST_DAYS
@@ -78,6 +80,28 @@ function Trust.SawClass(key, class)
     cached = cached + 1
   end
   classes[key] = class
+end
+
+local function label(value)
+  return type(value) == "string" and #value > 0 and #value <= LABEL_MAX and value or nil
+end
+
+function Trust.Heard(key, name, faction, layer)
+  if not key or key == ns.playerKey then return end
+  local mage = record(key, name)
+  mage.heard = time()
+  mage.faction = label(faction) or mage.faction
+  if label(layer) then mage.layer = layer end
+end
+
+function Trust.Faction(key)
+  local mage = mages()[key]
+  return mage and mage.faction
+end
+
+function Trust.Layer(key)
+  local mage = mages()[key]
+  return mage and mage.layer
 end
 
 function Trust.Gone(key, name)
@@ -162,10 +186,11 @@ end
 function Trust.Prune()
   local list = {}
   for key, mage in pairs(mages()) do
-    if not recent(mage.seen, FORGET_SECONDS) and Trust.Strikes(key) == 0 then
+    local kept = recent(mage.seen, FORGET_SECONDS) or recent(mage.heard, BOOK_SECONDS)
+    if not kept and Trust.Strikes(key) == 0 then
       mages()[key] = nil
     else
-      list[#list + 1] = { key = key, seen = mage.seen or 0 }
+      list[#list + 1] = { key = key, seen = math.max(mage.seen or 0, mage.heard or 0) }
     end
   end
   if #list <= MAX_MAGES then return end

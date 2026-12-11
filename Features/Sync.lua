@@ -111,7 +111,8 @@ local function channelId()
 end
 
 local function hello(distribution, target, open, priority)
-  send(distribution, target, priority or "NORMAL", "hello", ns.AddonVersion(), city(), open == true)
+  local faction, layer = ns.Faction(), ns.Layer.Current()
+  send(distribution, target, priority or "NORMAL", "hello", ns.AddonVersion(), city(), open == true, faction, layer)
 end
 
 local function helloChannel()
@@ -230,8 +231,12 @@ local function noteVersion(theirs)
   ns.Print(string.format(text, Version.Label(theirs), Version.Label(mine)))
 end
 
+local function sameSide(peer)
+  return peer.faction == nil or peer.faction == ns.Faction()
+end
+
 local function openHere(peer, where)
-  return peer ~= nil and peer.open and where ~= nil and peer.city == where
+  return peer ~= nil and peer.open and where ~= nil and peer.city == where and sameSide(peer)
 end
 
 local function answerGreeting(sender, key, version)
@@ -249,8 +254,9 @@ local function catchUp(sender, key)
   send("WHISPER", sender, "BULK", "reports", list)
 end
 
-local function onHello(sender, key, distribution, version, where, open)
+local function onHello(sender, key, distribution, version, where, open, faction, layer)
   noteVersion(version)
+  ns.Trust.Heard(key, sender, faction, layer)
   catchUp(sender, key)
   if relays(version) then relayPeers[key] = { name = sender, at = GetTime() } end
   if distribution ~= "CHANNEL" then
@@ -260,7 +266,10 @@ local function onHello(sender, key, distribution, version, where, open)
   if type(where) ~= "string" then where = nil end
   if open == true and where then ns.Trust.SawShop(key, sender) end
   local fresh = open == true and where == city() and not openHere(peers[key], where)
-  peers[key] = { name = sender, city = where, open = open == true, at = GetTime() }
+  peers[key] = {
+    name = sender, city = where, open = open == true, at = GetTime(), faction = ns.Trust.Faction(key),
+    layer = ns.Trust.Layer(key),
+  }
   if fresh and GetTime() - helloAt > HELLO_GAP then helloChannel() end
 end
 
@@ -340,7 +349,7 @@ end
 function Sync:OnCommReceived(_, text, distribution, sender)
   sender = ns.Text(sender)
   if not sender or type(text) ~= "string" then return end
-  local ok, kind, protocol, session, a, b, c = self:Deserialize(text)
+  local ok, kind, protocol, session, a, b, c, d, e = self:Deserialize(text)
   if not ok or type(protocol) ~= "number" or type(session) ~= "string" or session == SESSION then return end
   if distribution == "CHANNEL" and not wanted then return end
   local key = ns.Key(sender)
@@ -349,7 +358,7 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   ns.Trust.Back(key)
   if distribution == "GUILD" then ns.Trust.SawGuild(key, sender) end
   if kind == "hello" then
-    onHello(sender, key, distribution, a, b, c)
+    onHello(sender, key, distribution, a, b, c, d, e)
   elseif kind == "claim" and protocol == PROTOCOL then
     onClaim(sender, key, a, b)
   elseif kind == "reports" or kind == "unreport" then
@@ -434,6 +443,10 @@ function Sync:OnPortalsChanged()
   if greeted and city() ~= helloCity then helloChannel() end
 end
 
+function Sync:OnLayerChanged()
+  if greeted then helloChannel() end
+end
+
 function Sync:CHAT_MSG_CHANNEL_NOTICE(_, ...)
   if wanted and JOIN_NOTICES[(...)] and self:FromOwnChannel(...) then ns.HideChannel(ns.SYNC_CHANNEL) end
 end
@@ -466,6 +479,7 @@ function Sync:OnEnable()
   self:RegisterEvent("CHAT_MSG_SYSTEM")
   self:RegisterMessage(ns.OPEN_CHANGED, "OnOpenChanged")
   self:RegisterMessage(ns.PORTALS_CHANGED, "OnPortalsChanged")
+  self:RegisterMessage(ns.LAYER_CHANGED, "OnLayerChanged")
   for _, event in ipairs(HIDDEN_EVENTS) do ns.AddChatFilter(event, hideOwnChannel) end
   ns.AddChatFilter("CHAT_MSG_SYSTEM", hideNotFound)
   self:ScheduleTimer("Settle", SETTLE_DELAY)

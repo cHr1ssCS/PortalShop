@@ -404,6 +404,12 @@ function ns.InGuild()
   return IsInGuild() == true
 end
 
+function ns.Faction()
+  if not UnitFactionGroup then return nil end
+  local ok, faction = pcall(UnitFactionGroup, "player")
+  return ok and ns.Text(faction) or nil
+end
+
 function ns.AddChatFilter(event, filter)
   pcall(ChatFrame_AddMessageEventFilter, event, filter)
 end
