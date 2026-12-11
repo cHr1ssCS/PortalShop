@@ -161,6 +161,7 @@ function Group:Block(name, reason, city, later)
   local key = ns.Key(name)
   ns.db.global.blocked[key] = name
   ns.Reports.Note(key, reason, city)
+  ns.Reports.Disallow(key)
   local customer = Customers:Find(key)
   if customer then
     if customer.unit then queueKick(customer) end
@@ -174,8 +175,12 @@ end
 
 function Group:Unblock(name)
   local key = ns.Key(name)
-  ns.db.global.blocked[key] = nil
-  ns.Reports.Forget(key)
+  if ns.db.global.blocked[key] or not self:BlockedByNetwork(key) then
+    ns.db.global.blocked[key] = nil
+    ns.Reports.Forget(key)
+    return
+  end
+  ns.Reports.Allow(key)
 end
 
 function Group:BlockedByNetwork(key)

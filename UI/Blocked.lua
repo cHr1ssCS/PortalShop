@@ -7,6 +7,7 @@ local C = UI.C
 local INSET = 14
 local ROW_HEIGHT = 46
 local HEADER_HEIGHT = 40
+local STATUS_HEIGHT = 30
 local DATE_FORMAT = "%d %b"
 local SCROLL_STEP = ROW_HEIGHT * 2
 local BUTTON_WIDTH = 80
@@ -14,7 +15,8 @@ local BUTTON_ROOM = BUTTON_WIDTH * 2 + 36
 local CLEAR_WIDTH = 140
 local WIDTH = ns.Hub.BODY_WIDTH - INSET * 2
 
-local child, empty, header
+local child, empty, status
+local headers = {}
 local rows = {}
 
 local function names()
@@ -57,7 +59,7 @@ local function textButton(row, x, onClick)
 end
 
 local function primaryClicked(row)
-  if row.kind == "mine" then ns.Group:Unblock(row.who) else ns.Group:Block(row.who) end
+  if row.kind == "theirs" then ns.Group:Block(row.who) else ns.Group:Unblock(row.who) end
 end
 
 local function shareClicked(row)
@@ -106,37 +108,71 @@ local function placeMine(index, entry, y)
   return after
 end
 
-local function placeTheirs(index, entry, y)
+local function placeTheirs(index, entry, y, kind)
   local row, after = place(index, y)
-  row.kind, row.key, row.who = "theirs", entry.key, entry.name
+  row.kind, row.key, row.who = kind, entry.key, entry.name
   row.name:SetText(entry.name)
   row.reason:SetText(reportText(entry))
-  row.primary.label:SetText(L["Block"])
+  row.primary.label:SetText(kind == "net" and L["Unblock"] or L["Block"])
   row.share:Hide()
   return after
 end
 
+local function split()
+  local net, suspects = {}, {}
+  local blocking = ns.db.profile.netBlock
+  for _, entry in ipairs(ns.Reports.Listed()) do
+    if blocking and entry.verdict == ns.Reports.BLOCK then
+      net[#net + 1] = entry
+    else
+      suspects[#suspects + 1] = entry
+    end
+  end
+  return net, suspects
+end
+
+local function section(which, list, index, y)
+  local header = headers[which]
+  header:SetShown(#list > 0)
+  if #list == 0 then return index, y end
+  header:ClearAllPoints()
+  header:SetPoint("TOPLEFT", 14, -(y + 16))
+  y = y + HEADER_HEIGHT
+  for _, entry in ipairs(list) do
+    index = index + 1
+    y = placeTheirs(index, entry, y, which)
+  end
+  return index, y
+end
+
+local function statusText(reported)
+  local seen, trusted = ns.Trust.Counts()
+  return string.format(L["Network: %d PortalShop mages seen this month, %d trusted. %d players reported."],
+    seen, trusted, reported)
+end
+
 local function refresh()
   if not child then return end
-  local mine, theirs = names(), ns.Reports.Listed()
-  local y, index = 0, 0
+  local mine = names()
+  local net, suspects = split()
+  status:SetText(statusText(#net + #suspects))
+  local y, index = STATUS_HEIGHT, 0
   for _, entry in ipairs(mine) do
     index = index + 1
     y = placeMine(index, entry, y)
   end
-  header:SetShown(#theirs > 0)
-  if #theirs > 0 then
-    header:ClearAllPoints()
-    header:SetPoint("TOPLEFT", 14, -(y + 16))
-    y = y + HEADER_HEIGHT
-  end
-  for _, entry in ipairs(theirs) do
-    index = index + 1
-    y = placeTheirs(index, entry, y)
-  end
+  index, y = section("net", net, index, y)
+  index, y = section("theirs", suspects, index, y)
   for i = index + 1, #rows do rows[i]:Hide() end
   child:SetHeight(math.max(1, y))
-  empty:SetShown(#mine == 0 and #theirs == 0)
+  empty:SetShown(#mine == 0 and #net == 0 and #suspects == 0)
+end
+
+local function headerLabel(text)
+  local label = UI.Title(child, 13, C.bad)
+  label:SetText(text)
+  label:Hide()
+  return label
 end
 
 local function build(page)
@@ -151,11 +187,12 @@ local function build(page)
   child = CreateFrame("Frame", nil, scroll)
   child:SetSize(WIDTH, 1)
   scroll:SetScrollChild(child)
-  header = UI.Title(child, 13, C.bad)
-  header:SetText(L["Reported by other mages"])
-  header:Hide()
+  status = UI.Wrapped(UI.Label(child, 12, C.dim), WIDTH - 28)
+  status:SetPoint("TOPLEFT", 14, -10)
+  headers.net = headerLabel(L["Blocked by the network"])
+  headers.theirs = headerLabel(L["Reported by other mages, they pay first"])
   empty = UI.Wrapped(UI.Label(card, 14, C.dim), WIDTH - 28)
-  empty:SetPoint("TOPLEFT", 14, -14)
+  empty:SetPoint("TOPLEFT", 14, -(STATUS_HEIGHT + 8))
   empty:SetText(L["Nobody is blocked. Shift-click the X next to a customer to block them."])
 end
 
@@ -167,7 +204,7 @@ local function clearButton(holder)
 end
 
 local function count()
-  local total = 0
+  local total = #(split())
   for _ in pairs(ns.db.global.blocked) do total = total + 1 end
   return total > 0 and tostring(total) or ""
 end

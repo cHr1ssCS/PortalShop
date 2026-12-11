@@ -173,6 +173,9 @@ function Reports:Prune()
     end
     if not next(entry.by) then others()[key] = nil end
   end
+  for key, at in pairs(allowed()) do
+    if now - at > KEEP_SECONDS then allowed()[key] = nil end
+  end
 end
 
 local function usedToday(voucher)
@@ -259,6 +262,16 @@ function Reports.Verdict(key)
     end
   end
   return distinct >= 2 and Reports.BLOCK or Reports.SUSPECT
+end
+
+function Reports.Allow(key)
+  for _, found in ipairs(counted(key)) do ns.Trust.Strike(found.voucher) end
+  allowed()[key] = time()
+  ns.Changed()
+end
+
+function Reports.Disallow(key)
+  allowed()[key] = nil
 end
 
 function Reports.Of(key)
