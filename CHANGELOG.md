@@ -2,14 +2,12 @@
 
 ## Unreleased
 
-- New way to read chat. Every line gets points for a port word, "mage", a city, "wtb", "lf", "need", "pls", a question mark or "tip", and loses points for ads, group searches, dungeons, thank yous and small talk. A lot more gets through now, like "port?", "lf mage uc", "wtb uc", "mage tb", "any port to uc", "how much is a port", "ud port" and typos like "prot uc".
-- Clear asks are invited right away from every channel, Trade too, with a whisper that has your price and asks where to if they named no city. Unsure ones like "port" or "lf mage" get the offer first, or the invite right away when they're near you. The switch is now called Invite people who ask in chat right away and is on for everyone, except those who had chat offers turned off.
-- With other PortalShop mages in your city, one of them is picked for each customer and invites at once while the others wait a moment. Before, everyone waited up to 1.5 seconds, so mages without PortalShop were faster.
-- Typos of inv like "invv" get the invite, and a thank you after "where to?" is no longer asked again.
-- Ads like "need a port? w me" or "ports anyone?", LFW posts and fees for reagents are known as ads now.
-- The mage network knows about layers and factions now. Each layer catches up through its own channel, one mage per channel trades reports with mages of your faction on other layers, and mages pass on the names of other mages they know. Mages of the other faction are never written to.
-- The "No player named ... is currently playing" lines from the network are gone. They came from asking mages who had just logged off or belong to the other faction. Mages who are offline are now left alone for an hour, longer if they stay away.
-- Nothing is sent while the game holds addon messages back.
+- Chat reading rebuilt. "port?", "lf mage uc", "wtb uc", "mage tb", "how much is a port", "ud port" and typos like "prot uc" get picked up now. Ads, group searches and small talk are skipped better.
+- Clear requests get invited right away, Trade included. Unclear ones like "port" get an offer first. On by default, unless you had chat offers turned off.
+- With several PortalShop mages in one city, one of them takes each customer right away and the rest hold back. No more losing customers to mages without the addon.
+- "invv" and other inv typos work, and a "ty" after "where to?" isn't asked again.
+- The mage network knows about layers and factions now. Reports reach other layers, and Horde and Alliance no longer message each other.
+- No more "No player named ... is currently playing" spam from the network.
 
 ## 4.5.0
 
