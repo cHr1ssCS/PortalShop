@@ -146,13 +146,21 @@ Ads can go out every 30 seconds at the fastest. Two or three minutes is nicer fo
 It only reads English, and it knows which city you're in by the English name.
 
 While you're online PortalShop sits in a hidden channel, PortalShopSync, to talk to other PortalShop
-mages, with the shop open or closed. It sends your PortalShop version, the city you're in, whether your
-shop is open, and the names of the customers you invite or send an offer to. Mages in the same city then
-leave those customers alone. Once after login it also tells your guild which version you run, so you hear
-about updates. Players you report for not paying go to that channel and your guild, with the reason, the
-city and the time. A few minutes after login it asks up to three other mages for the reports they know,
-by whisper, and answers the same question from them, so reports reach mages who were not online at the
-time. A report passed on that way only blocks if you trust both the mage who made it and the one who
+mages, with the shop open or closed. It sends your PortalShop version, your faction, the layer you're on,
+the city you're in, whether your shop is open, and the names of the customers you invite or send an offer
+to. Mages in the same city then leave those customers alone. Once after login it also tells your guild
+which version you run, so you hear about updates. Players you report for not paying go to that channel and
+your guild, with the reason, the city and the time.
+
+The channel only reaches mages on your layer. Right after login PortalShop asks it for the reports you
+missed, and one mage there answers for everyone. To reach the other layers, one mage per channel is picked
+each hour. Every few minutes that mage asks a few mages of your faction on other layers what they know, by
+hidden addon message, and passes anything new on to its own channel. Along with the reports, the mages
+swap the names of other PortalShop mages they know and where they last saw them, so the network finds the
+other layers by itself. Mages of the other faction are never asked. If one of them is offline, the game's
+"No player named" line is hidden, and that mage is left alone for an hour, then longer each time.
+
+A report passed on from another mage only blocks if you trust both the mage who made it and the one who
 passed it on. Nothing else is sent, and nothing of it shows in public chat. This is always on: the more
 mages share, the fewer freeloaders get a free portal. To keep someone off it for yourself, unblock them.
 

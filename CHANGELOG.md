@@ -7,6 +7,9 @@
 - With other PortalShop mages in your city, one of them is picked for each customer and invites at once while the others wait a moment. Before, everyone waited up to 1.5 seconds, so mages without PortalShop were faster.
 - Typos of inv like "invv" get the invite, and a thank you after "where to?" is no longer asked again.
 - Ads like "need a port? w me" or "ports anyone?", LFW posts and fees for reagents are known as ads now.
+- The mage network knows about layers and factions now. Each layer catches up through its own channel, one mage per channel trades reports with mages of your faction on other layers, and mages pass on the names of other mages they know. Mages of the other faction are never written to.
+- The "No player named ... is currently playing" lines from the network are gone. They came from asking mages who had just logged off or belong to the other faction. Mages who are offline are now left alone for an hour, longer if they stay away.
+- Nothing is sent while the game holds addon messages back.
 
 ## 4.5.0
 
