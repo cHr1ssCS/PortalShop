@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.5.0
 
 - Players another PortalShop mage caught taking a portal without paying are now blocked for you too, if you trust that mage. They get no answer and no invite, and if they're already in your group without paying they're removed. Someone only reported for a scam needs reports from two mages you trust.
 - A mage you trust is in your guild, or you saw their shop open on three different days. Reports from mages you don't trust yet still make the player pay before the invite.
