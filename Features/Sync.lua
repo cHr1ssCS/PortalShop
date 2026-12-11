@@ -129,7 +129,12 @@ local function leave()
 end
 
 function Sync:Apply()
-  if active() and ns.Session:IsOpen() then join() else leave() end
+  if active() then join() else leave() end
+end
+
+function Sync:OnOpenChanged()
+  self:Apply()
+  if greeted then helloChannel() end
 end
 
 local function noteVersion(theirs)
@@ -330,7 +335,7 @@ end
 function Sync:OnEnable()
   self:RegisterComm(PREFIX)
   self:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE")
-  self:RegisterMessage(ns.OPEN_CHANGED, "Apply")
+  self:RegisterMessage(ns.OPEN_CHANGED, "OnOpenChanged")
   self:RegisterMessage(ns.PORTALS_CHANGED, "OnPortalsChanged")
   for _, event in ipairs(HIDDEN_EVENTS) do ns.AddChatFilter(event, hideOwnChannel) end
   self:ScheduleTimer("Settle", SETTLE_DELAY)
