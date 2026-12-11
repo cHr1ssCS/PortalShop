@@ -225,6 +225,24 @@ function Group:TellBlocked(name, key)
   reply(note, template, TELL_GAP)
 end
 
+function Group:Redeem(name, amount)
+  local key = ns.Key(name)
+  local info = ns.db.global.blocked[key] and ns.Reports.InfoOf(key)
+  if not info or info.reason ~= ns.Reports.UNPAID then return false end
+  ns.Session:Earn(amount)
+  local price = ns.db.profile.price
+  if amount < price then
+    ns.Log.Add("trade", name, "", string.format(L["paid %s of the %s they owe, still blocked"],
+      ns.Money.Text(amount), ns.Money.Text(price)))
+    return true
+  end
+  self:Unblock(name)
+  ns.Log.Add("trade", name, "", string.format(L["paid %s they owed, unblocked"], ns.Money.Text(amount)))
+  ns.Notify(string.format(L["%s paid what they owed and is no longer blocked."], name), "good")
+  reply({ name = name, key = key, paid = amount }, "cleared", 60)
+  return true
+end
+
 function Group:EnforceReports()
   local dropped = false
   local queue = Customers:All()

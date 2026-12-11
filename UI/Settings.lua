@@ -320,6 +320,10 @@ Settings.MESSAGES = {
       key = "reported", text = L["Blocked by the network"],
       hint = L["Someone a trusted mage caught whispers or invites you. Once a day."],
     },
+    {
+      key = "cleared", text = L["Paid what they owed"],
+      hint = L["Someone you caught trades you the price. Their block and your report are lifted."],
+    },
   },
   {
     title = L["Pickups"],

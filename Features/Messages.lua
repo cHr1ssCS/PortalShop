@@ -79,6 +79,7 @@ local WHISPERS = {
   reported = {
     L["You were reported for a portal you didn't pay. No PortalShop portals until {until}. Pay {mage} to be cleared."],
   },
+  cleared = { L["Thanks, we're square. You're no longer blocked."] },
   supplyThanks = { L["Thanks! Enjoy your {goods}."] },
 }
 
@@ -101,7 +102,7 @@ local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
   tipThanks = true,
   short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
-  pickupComing = true, caught = true, reported = true,
+  pickupComing = true, caught = true, reported = true, cleared = true,
 }
 
 local ADS_ONE = {

@@ -125,6 +125,7 @@ local function saysTradeComplete(...)
 end
 
 local function settle(trade, amount)
+  if trade.name and amount > 0 and ns.Group:Redeem(trade.name, amount) then return end
   local goods = trade.goods
   if trade.name and ns.Supplies:On() and Trade.Items(goods) > 0 then
     local value = Trade.Value(goods)
