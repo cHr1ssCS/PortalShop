@@ -15,6 +15,7 @@ local NOTICE_SECONDS = 12
 local BUSY_TTL = 120
 local BUSY_WAIT_TTL = 300
 local PORTAL_TTL = 75
+local TELL_GAP = 86400
 
 local invitedAt = {}
 local pendingKicks = {}
@@ -190,6 +191,38 @@ end
 
 function Group:IsBlocked(key)
   return ns.db.global.blocked[key] ~= nil or self:BlockedByNetwork(key)
+end
+
+local function newestCatch(key)
+  local reports = ns.Reports.Of(key)
+  for _, report in ipairs(reports) do
+    if report.reason == ns.Reports.UNPAID then return report, reports[1] end
+  end
+  return reports[1], reports[1]
+end
+
+local function blockedNote(name, key)
+  local note = { name = name, key = key, paid = 0 }
+  if ns.db.global.blocked[key] then
+    local info = ns.Reports.InfoOf(key)
+    if not info or info.reason ~= ns.Reports.UNPAID then return nil end
+    note.dest = info.city
+    return note, "caught"
+  end
+  if not Group:BlockedByNetwork(key) then return nil end
+  local catch, newest = newestCatch(key)
+  note.mage, note.untilText = catch.mage, ns.Reports.Until(newest.at)
+  return note, "reported"
+end
+
+function Group:TellBlocked(name, key)
+  if not ns.Session:IsOpen() then return end
+  local told = ns.db.global.told
+  if told[key] and time() - told[key] < TELL_GAP then return end
+  local note, template = blockedNote(name, key)
+  if not note or not ns.Messages:IsOn(template) then return end
+  told[key] = time()
+  reply(note, template, TELL_GAP)
 end
 
 function Group:EnforceReports()
@@ -369,6 +402,10 @@ function Group:GROUP_ROSTER_UPDATE()
 end
 
 function Group:OnEnable()
+  local told = ns.db.global.told
+  for key, at in pairs(told) do
+    if time() - at >= TELL_GAP then told[key] = nil end
+  end
   self:RegisterEvent("GROUP_ROSTER_UPDATE")
   self:RegisterEvent("RAID_TARGET_UPDATE", ns.Changed)
   self:RegisterMessage(ns.PORTAL_OPENED, "OnPortalOpened")

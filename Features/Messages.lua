@@ -75,6 +75,10 @@ local WHISPERS = {
   },
   supplyAdded = { L["I add {goods} for {supplyTotal} too. It goes into the same trade."] },
   supplyOffer = { L["Hi! I have {goods} for {supplyTotal}. Trade me and it goes right in."] },
+  caught = { L["You took my portal to {city} without paying. Trade me {price} and you're cleared."] },
+  reported = {
+    L["You were reported for a portal you didn't pay. No PortalShop portals until {until}. Pay {mage} to be cleared."],
+  },
   supplyThanks = { L["Thanks! Enjoy your {goods}."] },
 }
 
@@ -97,7 +101,7 @@ local OPTIONAL = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
   tipThanks = true,
   short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
-  pickupComing = true,
+  pickupComing = true, caught = true, reported = true,
 }
 
 local ADS_ONE = {
@@ -212,6 +216,8 @@ local function values(customer)
     zone = customer.zone or "",
     paid = ns.Money.Text(customer.paid),
     missing = ns.Money.Text(price - customer.paid),
+    mage = customer.mage or "",
+    ["until"] = customer.untilText or "",
   }, customer)
 end
 
@@ -258,6 +264,8 @@ function Messages:Preview(key)
     zone = L["another zone"],
     water = 2,
     pickup = string.find(key, "^pickup") ~= nil,
+    mage = L["another mage"],
+    untilText = ns.Reports.Until(time()),
   }
   local lines = {}
   for i, line in ipairs(ns.Templates.Lines(self:Text(key))) do

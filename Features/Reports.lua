@@ -107,6 +107,7 @@ local FUTURE_SLACK = 3600
 local MAX_REPORTS = 1000
 local PER_MAGE = 50
 local DAILY_CAP = 10
+local UNTIL_FORMAT = "%b %d"
 local KEY_MAX = 64
 local WIRE = { unpaid = true, scam = true }
 
@@ -262,6 +263,10 @@ function Reports.Verdict(key)
     end
   end
   return distinct >= 2 and Reports.BLOCK or Reports.SUSPECT
+end
+
+function Reports.Until(at)
+  return date(UNTIL_FORMAT, at + KEEP_SECONDS)
 end
 
 function Reports.Allow(key)

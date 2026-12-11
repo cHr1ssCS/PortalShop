@@ -311,6 +311,17 @@ Settings.MESSAGES = {
     { key = "wrongCity", text = L["Wrong city"], hint = L["They joined from another zone and are removed."] },
   },
   {
+    title = L["Blocked players"],
+    {
+      key = "caught", text = L["Caught by you"],
+      hint = L["Someone you caught taking a portal unpaid whispers or invites you. Once a day."],
+    },
+    {
+      key = "reported", text = L["Blocked by the network"],
+      hint = L["Someone a trusted mage caught whispers or invites you. Once a day."],
+    },
+  },
+  {
     title = L["Pickups"],
     {
       key = "pickup", text = L["Pickup"],

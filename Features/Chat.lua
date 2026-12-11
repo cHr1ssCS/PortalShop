@@ -229,7 +229,8 @@ local function answerInvite(sender)
     log("invite", sender, "", string.format(L["ignored: %s"], L["seller ad"]))
     return
   end
-  if ns.Group:IsBlocked(key) or not ns.Portals:CanPort() then return end
+  if ns.Group:IsBlocked(key) then return ns.Group:TellBlocked(sender, key) end
+  if not ns.Portals:CanPort() then return end
   local customer = Customers:Find(key) or Customers:Add(sender, "invite")
   if customer.unit then return end
   if ns.Group:MustPayFirst(customer) then return ns.Group:AskPayFirst(customer) end
