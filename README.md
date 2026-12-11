@@ -66,9 +66,8 @@ hear once a day what they owe. When they trade you your price, the block and the
 Reports from other mages work by trust. A mage you trust is in your guild, or you saw their shop open on
 three different days. A player a trusted mage caught taking a portal unpaid, or two trusted mages
 reported, is blocked for you too: no answer, no invite, and once a day a whisper why. Everyone else other
-mages reported gets a mark in your window and a whisper to trade you before the invite. One mage blocks at
-most ten players a day this way, and a report runs out after 30 days. Reports from someone the game shows
-as another class count for nothing.
+mages reported gets a mark in your window and a whisper to trade you before the invite. A report runs out
+after 30 days, and reports from someone the game shows as another class count for nothing.
 
 The Blocked players page lists your own blocks with why and when, the players the network blocked, the
 players who only pay first, and how many PortalShop mages you saw this month. Unblock someone the network
