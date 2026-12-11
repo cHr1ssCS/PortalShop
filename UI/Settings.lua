@@ -214,7 +214,7 @@ Settings.WINDOW = {
 Settings.MAGES = {
   {
     key = "sync", text = L["Work together with other PortalShop mages"],
-    hint = L["Mages in the same city skip a customer one of them already has. Needs a hidden channel while open."],
+    hint = L["Mages in the same city skip a customer one of them already has. Uses a hidden channel while online."],
     set = function(on)
       profile().sync = on
       ns.Sync:Apply()
