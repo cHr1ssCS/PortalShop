@@ -20,7 +20,7 @@ local ASK = set({ "any", "anyone", "anybody", "any1", "someone", "somebody", "ca
 local TIP = set({ "tip", "tipping", "pay", "paying" })
 local SELL_HARD = set({ "wts", "selling", "sell", "sells", "offering", "service", "services", "customers", "lfw" })
 local SELL_SOFT = set({ "available", "cheap", "free", "pst", "whisper", "w", "pm", "taxi", "open", "bank", "standing",
-  "tips", "making", "opening", "fee", "fees", "appreciated", "welcome", "reagent", "reagents", "instant", "each",
+  "tips", "making", "opening", "fee", "fees", "appreciated", "welcome", "reagent", "reagents", "instant",
   "msg" })
 local SUMMON = set({ "summon", "summons", "summoning", "summoner", "summoners" })
 local COIN = set({ "s", "g", "silver", "gold" })
