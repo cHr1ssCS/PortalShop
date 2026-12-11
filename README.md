@@ -145,8 +145,8 @@ about updates. Players you report for not paying go to that channel and your gui
 city and the time. A few minutes after login it asks up to three other mages for the reports they know,
 by whisper, and answers the same question from them, so reports reach mages who were not online at the
 time. A report passed on that way only blocks if you trust both the mage who made it and the one who
-passed it on. Nothing else is sent, and nothing of it shows in public chat. Turn reports or the network
-block off, or all of it, on the Shop page under Other mages.
+passed it on. Nothing else is sent, and nothing of it shows in public chat. This is always on: the more
+mages share, the fewer freeloaders get a free portal. To keep someone off it for yourself, unblock them.
 
 `/ps log` keeps the last 300 messages it looked at, what it decided and why, and what became of each
 customer: joined, paid, declined, in another group. The same line from the same player within ten
