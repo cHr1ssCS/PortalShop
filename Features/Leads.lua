@@ -52,15 +52,15 @@ local function offerTemplate(customer)
   return customer.dest and "offer" or "offerAny"
 end
 
-local function approach(customer, key, nearby)
+local function approach(customer, key, nearby, sure)
   local profile = ns.db.profile
   local now = GetTime()
-  if profile.inviteChat and nearby and ns.Portals:CanPort() then
+  if profile.inviteChat and (sure or nearby) and ns.Portals:CanPort() then
     ns.Chat.Welcome(customer, customer.dest and "set" or "none")
     return L["invited"]
   end
   if ns.Portals:Paused() or ns.Pickup:OnTrip() then
-    customer.offerWaits, customer.nearby = true, nearby
+    customer.offerWaits, customer.nearby, customer.sure = true, nearby, sure
     if ns.Pickup:OnTrip() then return L["listed, offer waits: you are on a pickup"] end
     return L["listed, offer waits: a portal is open"]
   end
@@ -87,7 +87,7 @@ local function take(request)
   if request.place then ns.Pickup:Mark(customer, request.place, request.origin) end
   customer.dest = request.dest or customer.dest
   if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
-  log(sender, message, ns.Chat.OutcomeText(approach(customer, key, request.nearby), customer))
+  log(sender, message, ns.Chat.OutcomeText(approach(customer, key, request.nearby, request.sure), customer))
   ns.Changed()
 end
 
@@ -148,7 +148,7 @@ local function supplyRequest(parsed, msg)
   end
 end
 
-local function portalRequest(parsed, msg)
+local function portalRequest(parsed, msg, sure)
   local place, origin = ns.Pickup:Place(parsed)
   local skip = skipReason(parsed, msg, place)
   if skip then
@@ -158,7 +158,7 @@ local function portalRequest(parsed, msg)
   later(take, {
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
     nearby = msg.nearby or (parsed.origin ~= nil and not place), supply = parsed.supply, place = place,
-    origin = origin,
+    origin = origin, sure = sure,
   })
 end
 
@@ -170,7 +170,8 @@ function Leads:SendWaiting()
       if customer.pickup and not ns.Pickup:Ready() then
         Customers:Drop(customer, L["no scroll left, dropped"])
       else
-        log(customer.name, "", ns.Chat.OutcomeText(approach(customer, customer.key, customer.nearby), customer))
+        local outcome = approach(customer, customer.key, customer.nearby, customer.sure)
+        log(customer.name, "", ns.Chat.OutcomeText(outcome, customer))
       end
       ns.Changed()
     end
@@ -186,13 +187,13 @@ function Leads:OnPublic(msg)
   end
   if not ns.db.profile.readChannels then return end
   local parsed = Parser.Parse(msg.text)
-  local kind, reason = Intent.Portal(parsed, ns.Sellers.Names())
+  local kind, reason, sure = Intent.Portal(parsed, ns.Sellers.Names())
   if kind == Intent.SELL then ns.Sellers.Seen(msg) end
   if portals and kind == Intent.BUY then
-    portalRequest(parsed, msg)
+    portalRequest(parsed, msg, sure)
   elseif Intent.Supply(parsed) == Intent.SUPPLY then
     supplyRequest(parsed, msg)
-  elseif portals and parsed.portal then
+  elseif portals and (parsed.portal or (parsed.mage and kind ~= Intent.GROUP)) then
     log(msg.sender, msg.text, string.format(L["ignored: %s"], reason))
   end
 end
