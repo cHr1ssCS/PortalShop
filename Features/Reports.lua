@@ -118,7 +118,6 @@ local KEEP_SECONDS = 30 * 86400
 local FUTURE_SLACK = 3600
 local MAX_REPORTS = 1000
 local PER_MAGE = 50
-local DAILY_CAP = 10
 local RELAY_MAX = 300
 local RELAY_PER_MAGE = 300
 local SINCE_SLACK = 60
@@ -127,7 +126,6 @@ local KEY_MAX = 64
 local WIRE = { unpaid = true, scam = true }
 
 Reports.PER_MAGE = PER_MAGE
-Reports.DAILY_CAP = DAILY_CAP
 Reports.KEEP_SECONDS = KEEP_SECONDS
 Reports.BLOCK = "block"
 Reports.SUSPECT = "suspect"
@@ -230,30 +228,12 @@ function Reports:Prune()
   end
 end
 
-local function dayCounts(mageKey)
-  local counts = {}
-  for _, entry in pairs(others()) do
-    local report = entry.by[mageKey]
-    if report then
-      local day = ns.Database.DayKey(report.at)
-      counts[day] = (counts[day] or 0) + 1
-    end
-  end
-  return counts
-end
-
-local function store(mageKey, mageName, item, counts, via, viaName)
+local function store(mageKey, mageName, item, via, viaName)
   local entry = others()[item.key] or { name = item.name, by = {} }
   local old = entry.by[mageKey]
   local report = { mage = mageName, at = item.at, reason = item.reason, city = item.city, via = via, viaName = viaName }
-  if old and old.at == item.at and old.via == via then
-    report.got, report.capped = old.got, old.capped
-  else
-    local day = ns.Database.DayKey(item.at)
-    local used = counts[day] or 0
-    report.got, report.capped = time(), used >= DAILY_CAP
-    counts[day] = used + 1
-  end
+  local same = old and old.at == item.at and old.via == via
+  report.got = same and old.got or time()
   entry.by[mageKey] = report
   others()[item.key] = entry
 end
@@ -280,11 +260,11 @@ end
 function Reports:Receive(mageKey, mageName, list, complete)
   if type(list) ~= "table" then return 0 end
   local removed = complete and crossCheck(mageKey, list) or 0
-  local now, added, counts = time(), 0, dayCounts(mageKey)
+  local now, added = time(), 0
   for i = 1, math.min(#list, PER_MAGE) do
     local item = list[i]
     if valid(item, now) and item.key ~= mageKey and item.key ~= ns.playerKey then
-      store(mageKey, mageName, item, counts)
+      store(mageKey, mageName, item)
       added = added + 1
     end
   end
@@ -339,7 +319,7 @@ end
 
 function Reports:ReceiveRelay(viaKey, viaName, items, tombs)
   if type(items) ~= "table" then items = {} end
-  local now, added, own, counts = time(), 0, {}, {}
+  local now, added, own = time(), 0, {}
   for i = 1, math.min(#items, RELAY_MAX) do
     local item = items[i]
     local origin, by = originOf(item)
@@ -347,8 +327,7 @@ function Reports:ReceiveRelay(viaKey, viaName, items, tombs)
       if origin == viaKey then
         own[#own + 1] = item
       elseif relayable(origin, item) then
-        counts[origin] = counts[origin] or dayCounts(origin)
-        store(origin, by, item, counts[origin], viaKey, viaName)
+        store(origin, by, item, viaKey, viaName)
         added = added + 1
       end
     end
@@ -417,7 +396,7 @@ function Reports.Verdict(key)
   if #list == 0 then return nil end
   local distinct = 0
   for _, found in ipairs(list) do
-    if not found.report.capped and trusted(found.mage, found.report) then
+    if trusted(found.mage, found.report) then
       if found.report.reason == Reports.UNPAID then return Reports.BLOCK end
       distinct = distinct + 1
     end
