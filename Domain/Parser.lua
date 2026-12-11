@@ -94,10 +94,11 @@ local JOINED = {
   { " silver moon ", " silvermoon " },
 }
 
-local ALIAS, WEAK = {}, {}
+local ALIAS, WEAK, NEAR = {}, {}, {}
 for _, portal in ipairs(ns.PORTALS) do
   for _, word in ipairs(portal.words) do ALIAS[word] = portal.key end
   for _, word in ipairs(portal.weak or {}) do WEAK[word] = portal.key end
+  for _, word in ipairs(portal.near or {}) do NEAR[word] = portal.key end
 end
 
 local TOWN, TOWN_WEAK = {}, {}
@@ -334,7 +335,10 @@ function Parser.Parse(message)
     local key = ALIAS[word]
     if not key and WEAK[word] then
       local before, after = words[i - 1], words[i + 1]
-      if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] or PORTAL[after] then key = WEAK[word] end
+      if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] then key = WEAK[word] end
+    elseif not key and NEAR[word] then
+      local before, after = words[i - 1], words[i + 1]
+      if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] or PORTAL[after] then key = NEAR[word] end
     end
     local town = townAt(words, i)
     if town then
@@ -386,8 +390,8 @@ function Parser.Parse(message)
   return result
 end
 
-local KEYWORDS = { PORTAL, MAGE, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, TOWN,
-  TOWN_WEAK, WATER, FOOD, LFG }
+local KEYWORDS = { PORTAL, MAGE, BUY_STRONG, BUY_WEAK, SELL_HARD, SELL_SOFT, INVITE, SUMMON, AFFIRM, ALIAS, WEAK, NEAR,
+  TOWN, TOWN_WEAK, WATER, FOOD, LFG }
 
 function Parser.IsKeyword(word)
   for _, words in ipairs(KEYWORDS) do
