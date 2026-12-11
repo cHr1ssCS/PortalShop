@@ -20,6 +20,24 @@ end
 
 Reports.Sharing = sharing
 
+local function withdrawn()
+  return ns.db.global.withdrawn
+end
+
+local function tombstone(mageKey, mageName, key, at)
+  local list = withdrawn()[key] or {}
+  local old = list[mageKey]
+  if old and old.at >= at then return end
+  list[mageKey] = { at = at, got = time(), by = mageName }
+  withdrawn()[key] = list
+end
+
+local function isWithdrawn(mageKey, key, at)
+  local list = withdrawn()[key]
+  local tomb = list and list[mageKey]
+  return tomb ~= nil and tomb.at >= at
+end
+
 function Reports.Note(key, reason, city)
   reason = reason or Reports.MANUAL
   mine()[key] = {
@@ -33,6 +51,7 @@ function Reports.InfoOf(key)
 end
 
 local function withdraw(keys)
+  for _, key in ipairs(keys) do tombstone(ns.playerKey, ns.playerName, key, time()) end
   for first = 1, #keys, BATCH do
     local part = {}
     for i = first, math.min(#keys, first + BATCH - 1) do part[#part + 1] = keys[i] end
@@ -89,7 +108,7 @@ function Reports:Tick()
     end
   end
   if #list == 0 or not ns.Sync:SendReports(list) then return end
-  for _, key in ipairs(keys) do mine()[key].sent = true end
+  for _, key in ipairs(keys) do mine()[key].sent, mine()[key].sentAt = true, time() end
 end
 
 function Reports.Shared()
@@ -107,6 +126,9 @@ local FUTURE_SLACK = 3600
 local MAX_REPORTS = 1000
 local PER_MAGE = 50
 local DAILY_CAP = 10
+local RELAY_MAX = 300
+local RELAY_PER_MAGE = 300
+local SINCE_SLACK = 60
 local UNTIL_FORMAT = "%b %d"
 local KEY_MAX = 64
 local WIRE = { unpaid = true, scam = true }
@@ -125,8 +147,14 @@ local function allowed()
   return ns.db.global.allowed
 end
 
-local function voucherOf(mageKey, report)
-  return report.via or mageKey
+local function usable(mageKey, report)
+  if ns.Trust.Banned(mageKey) then return false end
+  return not report.via or not ns.Trust.Banned(report.via)
+end
+
+local function trusted(mageKey, report)
+  if not ns.Trust.Trusted(mageKey) then return false end
+  return not report.via or ns.Trust.Trusted(report.via)
 end
 
 local function valid(item, now)
@@ -145,24 +173,45 @@ local function latest(entry)
   return newest
 end
 
-local function trimMage(mageKey)
-  local theirs = {}
+local function drop(key, mageKey)
+  local entry = others()[key]
+  if not entry or not entry.by[mageKey] then return false end
+  entry.by[mageKey] = nil
+  if not next(entry.by) then others()[key] = nil end
+  return true
+end
+
+local function trim(belongs, cap)
+  local found = {}
   for key, entry in pairs(others()) do
-    if entry.by[mageKey] then theirs[#theirs + 1] = { key = key, at = entry.by[mageKey].at } end
+    for mageKey, report in pairs(entry.by) do
+      if belongs(mageKey, report) then found[#found + 1] = { key = key, mage = mageKey, at = report.at } end
+    end
   end
-  table.sort(theirs, function(a, b) return a.at > b.at end)
-  for i = PER_MAGE + 1, #theirs do
-    local entry = others()[theirs[i].key]
-    entry.by[mageKey] = nil
-    if not next(entry.by) then others()[theirs[i].key] = nil end
+  if #found <= cap then return end
+  table.sort(found, function(a, b) return a.at > b.at end)
+  for i = cap + 1, #found do drop(found[i].key, found[i].mage) end
+end
+
+local function backed(entry)
+  for mageKey, report in pairs(entry.by) do
+    if trusted(mageKey, report) then return true end
   end
+  return false
 end
 
 local function trimAll()
+  local total = 0
+  for _ in pairs(others()) do total = total + 1 end
+  if total <= MAX_REPORTS then return end
   local list = {}
-  for key, entry in pairs(others()) do list[#list + 1] = { key = key, at = latest(entry).at } end
-  if #list <= MAX_REPORTS then return end
-  table.sort(list, function(a, b) return a.at > b.at end)
+  for key, entry in pairs(others()) do
+    list[#list + 1] = { key = key, at = latest(entry).at, backed = backed(entry) }
+  end
+  table.sort(list, function(a, b)
+    if a.backed ~= b.backed then return a.backed end
+    return a.at > b.at
+  end)
   for i = MAX_REPORTS + 1, #list do others()[list[i].key] = nil end
 end
 
@@ -177,64 +226,185 @@ function Reports:Prune()
   for key, at in pairs(allowed()) do
     if now - at > KEEP_SECONDS then allowed()[key] = nil end
   end
+  for key, list in pairs(withdrawn()) do
+    for mage, tomb in pairs(list) do
+      if now - tomb.at > KEEP_SECONDS then list[mage] = nil end
+    end
+    if not next(list) then withdrawn()[key] = nil end
+  end
+  for key, upto in pairs(ns.db.global.pulled) do
+    if now - upto > KEEP_SECONDS then ns.db.global.pulled[key] = nil end
+  end
 end
 
-local function usedToday(voucher)
-  local today, count = ns.Database.DayKey(time()), 0
+local function dayCounts(mageKey)
+  local counts = {}
   for _, entry in pairs(others()) do
-    for mageKey, report in pairs(entry.by) do
-      if voucherOf(mageKey, report) == voucher and ns.Database.DayKey(report.got or report.at) == today then
-        count = count + 1
-      end
+    local report = entry.by[mageKey]
+    if report then
+      local day = ns.Database.DayKey(report.at)
+      counts[day] = (counts[day] or 0) + 1
     end
   end
-  return count
+  return counts
 end
 
-local function store(mageKey, mageName, item, used)
+local function store(mageKey, mageName, item, counts, via, viaName)
   local entry = others()[item.key] or { name = item.name, by = {} }
   local old = entry.by[mageKey]
-  local report = { mage = mageName, at = item.at, reason = item.reason, city = item.city }
-  if old and not old.via then
+  local report = { mage = mageName, at = item.at, reason = item.reason, city = item.city, via = via, viaName = viaName }
+  if old and old.at == item.at and old.via == via then
     report.got, report.capped = old.got, old.capped
   else
+    local day = ns.Database.DayKey(item.at)
+    local used = counts[day] or 0
     report.got, report.capped = time(), used >= DAILY_CAP
-    used = used + 1
+    counts[day] = used + 1
   end
   entry.by[mageKey] = report
   others()[item.key] = entry
-  return used
 end
 
-function Reports:Receive(mageKey, mageName, list)
+local function crossCheck(mageKey, list)
+  local listed, oldest, count = {}, nil, 0
+  for _, item in ipairs(list) do
+    if type(item) == "table" and type(item.key) == "string" and type(item.at) == "number" then
+      listed[item.key] = true
+      count = count + 1
+      if not oldest or item.at < oldest then oldest = item.at end
+    end
+  end
+  if count == 0 then return 0 end
+  local full, stale = #list >= BATCH, {}
+  for key, entry in pairs(others()) do
+    local report = entry.by[mageKey]
+    if report and not listed[key] and (not full or report.at >= oldest) then stale[#stale + 1] = key end
+  end
+  for _, key in ipairs(stale) do drop(key, mageKey) end
+  return #stale
+end
+
+function Reports:Receive(mageKey, mageName, list, complete)
   if type(list) ~= "table" then return 0 end
-  local now, added, used = time(), 0, usedToday(mageKey)
+  local removed = complete and crossCheck(mageKey, list) or 0
+  local now, added, counts = time(), 0, dayCounts(mageKey)
   for i = 1, math.min(#list, PER_MAGE) do
     local item = list[i]
     if valid(item, now) and item.key ~= mageKey and item.key ~= ns.playerKey then
-      used = store(mageKey, mageName, item, used)
+      store(mageKey, mageName, item, counts)
       added = added + 1
     end
   end
-  trimMage(mageKey)
+  trim(function(mage, report) return mage == mageKey and not report.via end, PER_MAGE)
   trimAll()
-  if added > 0 then
-    ns.Group:EnforceReports()
-    ns.Changed()
-  end
+  if added > 0 then ns.Group:EnforceReports() end
+  if added > 0 or removed > 0 then ns.Changed() end
   return added
 end
 
-function Reports:Withdraw(mageKey, keys)
+function Reports:Withdraw(mageKey, keys, mageName)
   if type(keys) ~= "table" then return end
   for i = 1, math.min(#keys, PER_MAGE) do
-    local entry = type(keys[i]) == "string" and others()[keys[i]]
-    if entry and entry.by[mageKey] then
-      entry.by[mageKey] = nil
-      if not next(entry.by) then others()[keys[i]] = nil end
+    local key = keys[i]
+    if type(key) == "string" and #key <= KEY_MAX then
+      drop(key, mageKey)
+      if mageName then tombstone(mageKey, mageName, key, time()) end
     end
   end
   ns.Changed()
+end
+
+local function originOf(item)
+  local by = type(item) == "table" and item.by
+  if type(by) ~= "string" or #by == 0 or #by > KEY_MAX or string.find(by, "|", 1, true) then return nil end
+  return ns.Key(by), by
+end
+
+local function applyTombs(viaKey, tombs)
+  if type(tombs) ~= "table" then return 0 end
+  local now, removed = time(), 0
+  for i = 1, math.min(#tombs, RELAY_MAX) do
+    local tomb = tombs[i]
+    local origin, by = originOf(tomb)
+    if origin and type(tomb.key) == "string" and type(tomb.at) == "number" and tomb.at <= now + FUTURE_SLACK then
+      local entry = others()[tomb.key]
+      local report = entry and entry.by[origin]
+      local mayDrop = report ~= nil and (origin == viaKey or report.via ~= nil) and report.at <= tomb.at
+      if mayDrop and drop(tomb.key, origin) then removed = removed + 1 end
+      if mayDrop or origin == viaKey then tombstone(origin, by, tomb.key, tomb.at) end
+    end
+  end
+  return removed
+end
+
+local function relayable(origin, item)
+  if origin == ns.playerKey or item.key == origin or isWithdrawn(origin, item.key, item.at) then return false end
+  local entry = others()[item.key]
+  return not (entry and entry.by[origin])
+end
+
+function Reports:ReceiveRelay(viaKey, viaName, items, tombs)
+  if type(items) ~= "table" then items = {} end
+  local now, added, own, counts = time(), 0, {}, {}
+  for i = 1, math.min(#items, RELAY_MAX) do
+    local item = items[i]
+    local origin, by = originOf(item)
+    if origin and valid(item, now) and item.key ~= ns.playerKey then
+      if origin == viaKey then
+        own[#own + 1] = item
+      elseif relayable(origin, item) then
+        counts[origin] = counts[origin] or dayCounts(origin)
+        store(origin, by, item, counts[origin], viaKey, viaName)
+        added = added + 1
+      end
+    end
+  end
+  local removed = applyTombs(viaKey, tombs)
+  trim(function(_, report) return report.via == viaKey end, RELAY_PER_MAGE)
+  if #own > 0 then added = added + self:Receive(viaKey, viaName, own) end
+  trimAll()
+  if added > 0 then ns.Group:EnforceReports() end
+  if added > 0 or removed > 0 then ns.Changed() end
+  return added
+end
+
+function Reports.Relay(since)
+  since = (type(since) == "number" and since or 0) - SINCE_SLACK
+  local now, found, tombs = time(), {}, {}
+  for key, info in pairs(mine()) do
+    local got = info.sentAt or info.at
+    if info.sent and now - info.at <= KEEP_SECONDS and got >= since then
+      local item = wire(key, info)
+      item.by = ns.playerName
+      found[#found + 1] = { item = item, got = got }
+    end
+  end
+  for key, entry in pairs(others()) do
+    for mageKey, report in pairs(entry.by) do
+      local got = report.got or report.at
+      if got >= since and now - report.at <= KEEP_SECONDS and usable(mageKey, report) then
+        local item = { key = key, name = entry.name, at = report.at, reason = report.reason, city = report.city }
+        item.by = report.mage
+        found[#found + 1] = { item = item, got = got }
+      end
+    end
+  end
+  for key, list in pairs(withdrawn()) do
+    for _, tomb in pairs(list) do
+      if tomb.by and tomb.got >= since then
+        tombs[#tombs + 1] = { item = { key = key, by = tomb.by, at = tomb.at }, got = tomb.got }
+      end
+    end
+  end
+  local upto = now
+  local function oldestFirst(list)
+    table.sort(list, function(a, b) return a.got < b.got end)
+    local out = {}
+    for i = 1, math.min(#list, RELAY_MAX) do out[i] = list[i].item end
+    if #list > RELAY_MAX then upto = math.min(upto, list[RELAY_MAX].got) end
+    return out
+  end
+  return oldestFirst(found), oldestFirst(tombs), upto
 end
 
 local function counted(key)
@@ -242,9 +412,8 @@ local function counted(key)
   if not entry then return {} end
   local since, now, list = allowed()[key], time(), {}
   for mageKey, report in pairs(entry.by) do
-    local voucher = voucherOf(mageKey, report)
     local fresh = now - report.at <= KEEP_SECONDS and not (since and (report.got or report.at) <= since)
-    if fresh and not ns.Trust.Banned(voucher) then list[#list + 1] = { report = report, voucher = voucher } end
+    if fresh and usable(mageKey, report) then list[#list + 1] = { report = report, mage = mageKey } end
   end
   return list
 end
@@ -252,14 +421,11 @@ end
 function Reports.Verdict(key)
   local list = counted(key)
   if #list == 0 then return nil end
-  local trusted, distinct = {}, 0
+  local distinct = 0
   for _, found in ipairs(list) do
-    if not found.report.capped and ns.Trust.Trusted(found.voucher) then
+    if not found.report.capped and trusted(found.mage, found.report) then
       if found.report.reason == Reports.UNPAID then return Reports.BLOCK end
-      if not trusted[found.voucher] then
-        trusted[found.voucher] = true
-        distinct = distinct + 1
-      end
+      distinct = distinct + 1
     end
   end
   return distinct >= 2 and Reports.BLOCK or Reports.SUSPECT
@@ -270,7 +436,10 @@ function Reports.Until(at)
 end
 
 function Reports.Allow(key)
-  for _, found in ipairs(counted(key)) do ns.Trust.Strike(found.voucher) end
+  for _, found in ipairs(counted(key)) do
+    ns.Trust.Strike(found.mage, found.report.mage)
+    if found.report.via then ns.Trust.Strike(found.report.via, found.report.viaName) end
+  end
   allowed()[key] = time()
   ns.Changed()
 end
