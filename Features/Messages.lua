@@ -77,7 +77,7 @@ local WHISPERS = {
   supplyOffer = { L["Hi! I have {goods} for {supplyTotal}. Trade me and it goes right in."] },
   caught = { L["You took my portal to {city} without paying. Trade me {price} and you're cleared."] },
   reported = {
-    L["You were reported for a portal you didn't pay. No PortalShop portals until {until}. Pay {mage} to be cleared."],
+    L["You took a portal without paying and were reported. No portals for you until {until}. Pay {mage} to be cleared."],
   },
   cleared = { L["Thanks, we're square. You're no longer blocked."] },
   supplyThanks = { L["Thanks! Enjoy your {goods}."] },
