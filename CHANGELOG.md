@@ -2,17 +2,14 @@
 
 ## Unreleased
 
-PortalShop mages now protect each other. Someone who takes a portal without paying is blocked by every PortalShop mage who trusts the one who caught them, not only by that one mage. This is always on, for everyone.
-
-- Who you trust: a mage in your guild, or a mage whose shop you saw open on three different days. Every PortalShop mage you trust counts, wherever they caught the player.
-- Network block: a player a trusted mage caught taking a portal unpaid, or two trusted mages reported, gets no answer and no invite from you, and once a day a whisper why and until when. If they are already in your queue or group and have not paid, they are dropped. Everyone else other mages reported pays before the invite, like before.
-- Against false reports: a report runs out after 30 days, and reports from someone the game shows as another class count for nothing.
-- Your call stays yours: Unblock on a player the network blocked frees them for you, and every mage who reported them gets a strike. With two strikes in 30 days a mage's reports no longer count for you. Block on a player who only pays first blocks them for good.
-- Paying makes it right: someone you caught hears once a day what they owe. When they trade you your price they are unblocked, your report is taken back from every other mage, and they get a thank you. Less than the price counts as earnings and keeps the block. Only the mage they took the portal from can lift it.
-- Reports reach more mages: PortalShop stays in its hidden channel while you're online, shop open or closed. A few minutes after login it asks up to three other mages for the reports they know, and every hour after that for new ones, so reports from mages who are offline now reach you too. A report passed on only blocks if you trust both the mage who made it and the one who passed it on. Taken back reports are passed on as well, and a report the named mage never made is dropped as soon as they show up.
-- New whispers on the Whispers page under Blocked players: what they owe, why they are blocked and until when, and the thank you when they pay. Each can be changed or turned off.
-- The Blocked players page shows your own blocks, the players the network blocked (Unblock), the players who only pay first (Block), and how many PortalShop mages you saw this month and how many of them you trust.
-- The Other mages switches are gone from the Shop page. Working together, sharing reports, the network block and pay first are always on.
+- Players another PortalShop mage caught taking a portal without paying are now blocked for you too, if you trust that mage. They get no answer and no invite, and if they're already in your group without paying they're removed. Someone only reported for a scam needs reports from two mages you trust.
+- A mage you trust is in your guild, or you saw their shop open on three different days. Reports from mages you don't trust yet still make the player pay before the invite.
+- Unblock a player the network blocked and they're free for you. Every mage who reported them gets a strike, and after two strikes in 30 days their reports stop counting for you. Reports run out after 30 days, and reports from someone the game shows as another class don't count.
+- Someone you caught can still pay up. When they trade you your price they're unblocked and your report is taken back from all other mages. Less than your price counts as earnings and keeps the block. Only the mage they didn't pay can lift it.
+- Blocked players who whisper you or ask you for a portal get one whisper a day: what they owe, or why they're blocked and until when. They get a thank you when they pay. Change or turn these off on the Whispers page under Blocked players.
+- PortalShop now stays in its hidden channel while you're online, even with the shop closed. After login it asks up to three other mages for the reports they have, then once an hour for new ones, so you also get reports from mages who aren't online right now. A passed on report only blocks if you trust both the mage who made it and the one who passed it on.
+- The Blocked players page now has three lists: your own blocks, players the network blocked, and players who only pay first. The top shows how many PortalShop mages you saw this month and how many of them you trust.
+- The Other mages switches on the Shop page are gone. All of this is always on.
 
 ## 4.4.0
 
