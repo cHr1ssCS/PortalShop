@@ -106,7 +106,8 @@ function Chat.Welcome(customer, outcome)
 end
 
 local function wantsPortal(parsed, customer, wanted)
-  if customer ~= nil and customer.asked == true then return true end
+  local thanks = parsed.thanks and not parsed.dest
+  if customer ~= nil and customer.asked == true and not thanks then return true end
   local advertised = GetTime() - ns.Ads:LastPostedAt() < AD_CONTEXT
   return ns.Intent.Whisper(parsed, customer ~= nil, advertised, #wanted)
 end
