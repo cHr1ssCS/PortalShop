@@ -173,6 +173,7 @@ local function onHello(sender, key, distribution, version, where, open)
     return
   end
   if type(where) ~= "string" then where = nil end
+  if open == true and where then ns.Trust.SawShop(key, sender) end
   local fresh = open == true and where == city() and not openHere(peers[key], where)
   peers[key] = { name = sender, city = where, open = open == true, at = GetTime() }
   if fresh and GetTime() - helloAt > HELLO_GAP then helloChannel() end
@@ -245,6 +246,7 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   if distribution == "CHANNEL" and not wanted then return end
   local key = ns.Key(sender)
   if key == ns.playerKey then return end
+  if distribution == "GUILD" then ns.Trust.SawGuild(key, sender) end
   if kind == "hello" then
     onHello(sender, key, distribution, a, b, c)
   elseif kind == "claim" and protocol == PROTOCOL then

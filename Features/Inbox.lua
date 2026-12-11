@@ -38,14 +38,16 @@ local function repeated(msg)
 end
 
 function Inbox.Read(source, message, sender, ...)
-  if not ns.Session:IsOpen() then return nil end
   message, sender = ns.Text(message), ns.Text(sender)
   if not message or not sender then return nil end
   local key = ns.Key(sender)
-  if key == ns.playerKey or ns.Group:IsBlocked(key) then return nil end
   local guid = select(GUID_ARG, ...)
   if ns.IsSecret(guid) then guid = nil end
-  return { source = source, text = message, sender = sender, key = key, guid = guid, class = ns.ClassOf(guid) }
+  local class = ns.ClassOf(guid)
+  ns.Trust.SawClass(key, class)
+  if not ns.Session:IsOpen() then return nil end
+  if key == ns.playerKey or ns.Group:IsBlocked(key) then return nil end
+  return { source = source, text = message, sender = sender, key = key, guid = guid, class = class }
 end
 
 local function public(msg)

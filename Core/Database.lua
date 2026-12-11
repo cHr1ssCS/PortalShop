@@ -57,6 +57,7 @@ local DEFAULTS = {
     blocked = {},
     blockInfo = {},
     reports = {},
+    mages = {},
     log = {},
     stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} },
   },

@@ -1,0 +1,157 @@
+local _, ns = ...
+
+local Trust = ns.addon:NewModule("Trust")
+ns.Trust = Trust
+
+local DAY_SECONDS = 86400
+local TRUST_DAYS = 3
+local STRIKES_OUT = 2
+local STRIKE_SECONDS = 30 * DAY_SECONDS
+local GUILD_SECONDS = 30 * DAY_SECONDS
+local FORGET_SECONDS = 60 * DAY_SECONDS
+local KEEP_DAYS = 10
+local MAX_MAGES = 500
+local CLASS_CACHE = 200
+local MAGE = "MAGE"
+
+Trust.TRUST_DAYS = TRUST_DAYS
+Trust.STRIKES_OUT = STRIKES_OUT
+
+local classes, cached = {}, 0
+
+local function mages()
+  return ns.db.global.mages
+end
+
+local function recent(stamp, window)
+  return type(stamp) == "number" and time() - stamp <= window
+end
+
+local function record(key, name)
+  local mage = mages()[key]
+  if not mage then
+    mage = { days = {}, strikes = {} }
+    mages()[key] = mage
+  end
+  mage.name = name or mage.name
+  mage.class = mage.class or classes[key]
+  return mage
+end
+
+local function trimDays(days)
+  local list = {}
+  for day in pairs(days) do list[#list + 1] = day end
+  if #list <= KEEP_DAYS then return end
+  table.sort(list)
+  for i = 1, #list - KEEP_DAYS do days[list[i]] = nil end
+end
+
+function Trust.SawShop(key, name)
+  if key == ns.playerKey then return end
+  local mage = record(key, name)
+  mage.seen = time()
+  mage.days[ns.Database.DayKey(time())] = true
+  trimDays(mage.days)
+end
+
+function Trust.SawGuild(key, name)
+  if key == ns.playerKey then return end
+  local mage = record(key, name)
+  mage.seen, mage.guild = time(), time()
+end
+
+function Trust.SawClass(key, class)
+  if not key or not class then return end
+  local mage = mages()[key]
+  if mage then
+    mage.class = class
+    return
+  end
+  if not classes[key] then
+    if cached >= CLASS_CACHE then
+      wipe(classes)
+      cached = 0
+    end
+    cached = cached + 1
+  end
+  classes[key] = class
+end
+
+function Trust.Strike(key, name)
+  if not key or key == ns.playerKey then return end
+  local strikes = record(key, name).strikes
+  strikes[#strikes + 1] = time()
+end
+
+function Trust.Strikes(key)
+  local mage = mages()[key]
+  if not mage then return 0 end
+  local count = 0
+  for _, at in ipairs(mage.strikes) do
+    if recent(at, STRIKE_SECONDS) then count = count + 1 end
+  end
+  return count
+end
+
+local function notMage(key)
+  local mage = mages()[key]
+  local class = mage and mage.class or classes[key]
+  return class ~= nil and class ~= MAGE
+end
+
+function Trust.Banned(key)
+  return notMage(key) or Trust.Strikes(key) >= STRIKES_OUT
+end
+
+function Trust.Days(key)
+  local mage = mages()[key]
+  local count = 0
+  if mage then
+    for _ in pairs(mage.days) do count = count + 1 end
+  end
+  return count
+end
+
+function Trust.InGuild(key)
+  local mage = mages()[key]
+  return mage ~= nil and recent(mage.guild, GUILD_SECONDS)
+end
+
+function Trust.Trusted(key)
+  if Trust.Banned(key) then return false end
+  return Trust.InGuild(key) or Trust.Days(key) >= TRUST_DAYS
+end
+
+function Trust.Name(key)
+  local mage = mages()[key]
+  return mage and mage.name or key
+end
+
+function Trust.Counts()
+  local seen, trusted = 0, 0
+  for key, mage in pairs(mages()) do
+    if recent(mage.seen, STRIKE_SECONDS) then
+      seen = seen + 1
+      if Trust.Trusted(key) then trusted = trusted + 1 end
+    end
+  end
+  return seen, trusted
+end
+
+function Trust.Prune()
+  local list = {}
+  for key, mage in pairs(mages()) do
+    if not recent(mage.seen, FORGET_SECONDS) and Trust.Strikes(key) == 0 then
+      mages()[key] = nil
+    else
+      list[#list + 1] = { key = key, seen = mage.seen or 0 }
+    end
+  end
+  if #list <= MAX_MAGES then return end
+  table.sort(list, function(a, b) return a.seen > b.seen end)
+  for i = MAX_MAGES + 1, #list do mages()[list[i].key] = nil end
+end
+
+function Trust:OnEnable()
+  Trust.Prune()
+end

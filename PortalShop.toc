@@ -78,6 +78,7 @@ Features\Stock.lua
 Features\Messages.lua
 Features\Group.lua
 Features\Pickup.lua
+Features\Trust.lua
 Features\Reports.lua
 Features\Freeload.lua
 Features\Sync.lua
