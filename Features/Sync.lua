@@ -26,12 +26,6 @@ local SUPPLY_PREFIX = "supply:"
 local CATCH_UP_GAP = 3600
 local REPORT_LIMIT = 5
 local REPORT_WINDOW = 60
-local RELAY_VERSION = "4.5.0"
-local PULL_CHECK = 60
-local PULL_PEERS = 3
-local PULL_EVERY = 3600
-local PULL_WAIT = 120
-local ANSWER_GAP = 600
 local CHANNEL_NAME_ARG = 4
 local CHANNEL_BASE_ARG = 9
 local GONE_WAIT = 30
@@ -54,13 +48,8 @@ local helloCity
 local announced = false
 local caughtUp = {}
 local reportCounts = {}
-local relayPeers = {}
-local pending = {}
-local pulledFrom = {}
 local whispered = {}
 local goneAt = {}
-local wantAnswered = {}
-local roundAt = -PULL_EVERY
 
 local PICKUP_CLAIM = "*pickup"
 
@@ -110,6 +99,10 @@ local function channelId()
   return wanted and ns.ChannelId(ns.SYNC_CHANNEL) or nil
 end
 
+Sync.Send = send
+Sync.ChannelId = channelId
+Sync.PEER_TTL = PEER_TTL
+
 local function hello(distribution, target, open, priority)
   local faction, layer = ns.Faction(), ns.Layer.Current()
   send(distribution, target, priority or "NORMAL", "hello", ns.AddonVersion(), city(), open == true, faction, layer)
@@ -143,63 +136,11 @@ local function sweep()
   for key, peer in pairs(peers) do
     if now - peer.at > PEER_TTL then peers[key] = nil end
   end
-  for key, peer in pairs(relayPeers) do
-    if now - peer.at > PEER_TTL then relayPeers[key] = nil end
-  end
-  for key, at in pairs(wantAnswered) do
-    if now - at > ANSWER_GAP then wantAnswered[key] = nil end
-  end
 end
 
 local function beat()
   sweep()
   helloChannel()
-end
-
-local function relays(version)
-  if type(version) ~= "string" then return false end
-  local parsed = Version.Parse(version)
-  return parsed == nil or parsed >= Version.Parse(RELAY_VERSION)
-end
-
-local function size(set)
-  local total = 0
-  for _ in pairs(set) do total = total + 1 end
-  return total
-end
-
-local function pullCandidates(now)
-  local list = {}
-  for key, peer in pairs(relayPeers) do
-    local fresh = now - peer.at <= PEER_TTL and not pending[key] and not pulledFrom[key]
-    if fresh and not ns.Trust.Banned(key) and not ns.Trust.Away(key) then
-      list[#list + 1] = { key = key, name = peer.name, trusted = ns.Trust.Trusted(key), days = ns.Trust.Days(key) }
-    end
-  end
-  table.sort(list, function(a, b)
-    if a.trusted ~= b.trusted then return a.trusted end
-    if a.days ~= b.days then return a.days > b.days end
-    return a.key < b.key
-  end)
-  return list
-end
-
-local function pullRound()
-  local now = GetTime()
-  for key, at in pairs(pending) do
-    if now - at > PULL_WAIT then pending[key] = nil end
-  end
-  if now - roundAt >= PULL_EVERY then
-    wipe(pulledFrom)
-    roundAt = now
-  end
-  local asked = size(pulledFrom) + size(pending)
-  if asked >= PULL_PEERS then return end
-  local list = pullCandidates(now)
-  for i = 1, math.min(#list, PULL_PEERS - asked) do
-    pending[list[i].key] = now
-    send("WHISPER", list[i].name, "NORMAL", "want", ns.db.global.pulled[list[i].key] or 0)
-  end
 end
 
 local function join()
@@ -211,7 +152,7 @@ local function join()
   end
   Sync:ScheduleTimer(helloChannel, JOIN_DELAY)
   Sync:ScheduleRepeatingTimer(beat, HEARTBEAT)
-  Sync:ScheduleRepeatingTimer(pullRound, PULL_CHECK)
+  ns.Relay:Start()
 end
 
 function Sync:Apply()
@@ -258,7 +199,7 @@ local function onHello(sender, key, distribution, version, where, open, faction,
   noteVersion(version)
   ns.Trust.Heard(key, sender, faction, layer)
   catchUp(sender, key)
-  if relays(version) then relayPeers[key] = { name = sender, at = GetTime() } end
+  ns.Relay:Heard(key, sender, version)
   if distribution ~= "CHANNEL" then
     answerGreeting(sender, key, version)
     return
@@ -331,21 +272,6 @@ local function onReports(sender, key, kind, list, distribution)
   end
 end
 
-local function onWant(sender, key, since)
-  local now = GetTime()
-  if wantAnswered[key] and now - wantAnswered[key] < ANSWER_GAP then return end
-  wantAnswered[key] = now
-  local items, tombs, upto = ns.Reports.Relay(since)
-  send("WHISPER", sender, "BULK", "relay", upto, items, tombs)
-end
-
-local function onRelay(sender, key, upto, items, tombs)
-  if not pending[key] then return end
-  pending[key], pulledFrom[key] = nil, true
-  ns.Reports:ReceiveRelay(key, sender, items, tombs)
-  if type(upto) == "number" then ns.db.global.pulled[key] = upto end
-end
-
 function Sync:OnCommReceived(_, text, distribution, sender)
   sender = ns.Text(sender)
   if not sender or type(text) ~= "string" then return end
@@ -364,9 +290,9 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   elseif kind == "reports" or kind == "unreport" then
     onReports(sender, key, kind, a, distribution)
   elseif kind == "want" and distribution == "WHISPER" then
-    onWant(sender, key, a)
+    ns.Relay:OnWant(sender, key, a)
   elseif kind == "relay" and distribution == "WHISPER" then
-    onRelay(sender, key, a, b, c)
+    ns.Relay:OnRelay(sender, key, a, b, c)
   end
 end
 
@@ -460,7 +386,8 @@ function Sync:CHAT_MSG_SYSTEM(_, message)
   local key, name = notFound(message)
   if not key or goneAt[key] then return end
   goneAt[key] = GetTime()
-  pending[key], relayPeers[key], peers[key] = nil, nil, nil
+  peers[key] = nil
+  ns.Relay:Gone(key)
   ns.Trust.Gone(key, name)
 end
 

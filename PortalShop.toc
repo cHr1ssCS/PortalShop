@@ -83,6 +83,7 @@ Features\Reports.lua
 Features\Freeload.lua
 Features\Layer.lua
 Features\Sync.lua
+Features\Relay.lua
 Features\Chat.lua
 Features\Leads.lua
 Features\Sellers.lua
