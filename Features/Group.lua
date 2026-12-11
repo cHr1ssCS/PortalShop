@@ -178,8 +178,34 @@ function Group:Unblock(name)
   ns.Reports.Forget(key)
 end
 
+function Group:BlockedByNetwork(key)
+  if ns.db.global.blocked[key] or not ns.db.profile.netBlock then return false end
+  return ns.Reports.Verdict(key) == ns.Reports.BLOCK
+end
+
 function Group:IsBlocked(key)
-  return ns.db.global.blocked[key] ~= nil
+  return ns.db.global.blocked[key] ~= nil or self:BlockedByNetwork(key)
+end
+
+function Group:EnforceReports()
+  local dropped = false
+  local queue = Customers:All()
+  for i = #queue, 1, -1 do
+    local customer = queue[i]
+    if not customer.demo and customer.paid == 0 and self:BlockedByNetwork(customer.key) then
+      if customer.unit then queueKick(customer) end
+      Customers:Drop(customer, L["reported by other mages, removed"])
+      dropped = true
+    end
+  end
+  local orders = ns.Supplies:All()
+  for i = #orders, 1, -1 do
+    if self:BlockedByNetwork(orders[i].key) then
+      ns.Supplies:Drop(orders[i])
+      dropped = true
+    end
+  end
+  if dropped then ns.Changed() end
 end
 
 local function roster()

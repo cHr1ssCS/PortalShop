@@ -106,14 +106,26 @@ local KEEP_SECONDS = 30 * 86400
 local FUTURE_SLACK = 3600
 local MAX_REPORTS = 1000
 local PER_MAGE = 50
+local DAILY_CAP = 10
 local KEY_MAX = 64
 local WIRE = { unpaid = true, scam = true }
 
 Reports.PER_MAGE = PER_MAGE
+Reports.DAILY_CAP = DAILY_CAP
 Reports.KEEP_SECONDS = KEEP_SECONDS
+Reports.BLOCK = "block"
+Reports.SUSPECT = "suspect"
 
 local function others()
   return ns.db.global.reports
+end
+
+local function allowed()
+  return ns.db.global.allowed
+end
+
+local function voucherOf(mageKey, report)
+  return report.via or mageKey
 end
 
 local function valid(item, now)
@@ -163,25 +175,49 @@ function Reports:Prune()
   end
 end
 
-local function store(mageKey, mageName, item)
+local function usedToday(voucher)
+  local today, count = ns.Database.DayKey(time()), 0
+  for _, entry in pairs(others()) do
+    for mageKey, report in pairs(entry.by) do
+      if voucherOf(mageKey, report) == voucher and ns.Database.DayKey(report.got or report.at) == today then
+        count = count + 1
+      end
+    end
+  end
+  return count
+end
+
+local function store(mageKey, mageName, item, used)
   local entry = others()[item.key] or { name = item.name, by = {} }
-  entry.by[mageKey] = { mage = mageName, at = item.at, reason = item.reason, city = item.city }
+  local old = entry.by[mageKey]
+  local report = { mage = mageName, at = item.at, reason = item.reason, city = item.city }
+  if old and not old.via then
+    report.got, report.capped = old.got, old.capped
+  else
+    report.got, report.capped = time(), used >= DAILY_CAP
+    used = used + 1
+  end
+  entry.by[mageKey] = report
   others()[item.key] = entry
+  return used
 end
 
 function Reports:Receive(mageKey, mageName, list)
   if type(list) ~= "table" then return 0 end
-  local now, added = time(), 0
+  local now, added, used = time(), 0, usedToday(mageKey)
   for i = 1, math.min(#list, PER_MAGE) do
     local item = list[i]
     if valid(item, now) and item.key ~= mageKey and item.key ~= ns.playerKey then
-      store(mageKey, mageName, item)
+      used = store(mageKey, mageName, item, used)
       added = added + 1
     end
   end
   trimMage(mageKey)
   trimAll()
-  if added > 0 then ns.Changed() end
+  if added > 0 then
+    ns.Group:EnforceReports()
+    ns.Changed()
+  end
   return added
 end
 
@@ -197,26 +233,53 @@ function Reports:Withdraw(mageKey, keys)
   ns.Changed()
 end
 
-function Reports.Of(key)
+local function counted(key)
   local entry = key and others()[key]
   if not entry then return {} end
-  local list, now = {}, time()
-  for _, report in pairs(entry.by) do
-    if now - report.at <= KEEP_SECONDS then list[#list + 1] = report end
+  local since, now, list = allowed()[key], time(), {}
+  for mageKey, report in pairs(entry.by) do
+    local voucher = voucherOf(mageKey, report)
+    local fresh = now - report.at <= KEEP_SECONDS and not (since and (report.got or report.at) <= since)
+    if fresh and not ns.Trust.Banned(voucher) then list[#list + 1] = { report = report, voucher = voucher } end
   end
+  return list
+end
+
+function Reports.Verdict(key)
+  local list = counted(key)
+  if #list == 0 then return nil end
+  local trusted, distinct = {}, 0
+  for _, found in ipairs(list) do
+    if not found.report.capped and ns.Trust.Trusted(found.voucher) then
+      if found.report.reason == Reports.UNPAID then return Reports.BLOCK end
+      if not trusted[found.voucher] then
+        trusted[found.voucher] = true
+        distinct = distinct + 1
+      end
+    end
+  end
+  return distinct >= 2 and Reports.BLOCK or Reports.SUSPECT
+end
+
+function Reports.Of(key)
+  local list = {}
+  for _, found in ipairs(counted(key)) do list[#list + 1] = found.report end
   table.sort(list, function(a, b) return a.at > b.at end)
   return list
 end
 
 function Reports.Count(key)
-  return #Reports.Of(key)
+  return #counted(key)
 end
 
 function Reports.Listed()
   local list = {}
   for key, entry in pairs(others()) do
-    if not ns.db.global.blocked[key] then
-      list[#list + 1] = { key = key, name = entry.name, count = #Reports.Of(key), latest = latest(entry) }
+    local reports = not ns.db.global.blocked[key] and Reports.Of(key) or {}
+    if #reports > 0 then
+      list[#list + 1] = {
+        key = key, name = entry.name, count = #reports, latest = reports[1], verdict = Reports.Verdict(key),
+      }
     end
   end
   table.sort(list, function(a, b) return a.latest.at > b.latest.at end)

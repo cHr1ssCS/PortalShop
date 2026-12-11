@@ -225,6 +225,10 @@ Settings.MAGES = {
     hint = L["Name, reason and time of players who took a portal unpaid. Never in public chat."],
   },
   {
+    key = "netBlock", text = L["Block players a trusted mage caught"],
+    hint = L["Trusted: in your guild, or you saw their shop open on 3 days. No answer, no invite for them."],
+  },
+  {
     key = "payFirst", text = L["Reported players pay before the invite"],
     hint = L["Players other mages reported get a whisper to trade you first."],
   },
