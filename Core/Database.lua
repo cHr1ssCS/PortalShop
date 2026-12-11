@@ -4,6 +4,7 @@ local Database = {}
 ns.Database = Database
 
 local SCHEMA = 2
+local PROFILE_VERSION = 1
 local KEEP_SALES_DAYS = 400
 local DAY_SECONDS = 86400
 local DEFAULT_MINIMAP_ANGLE = 200
@@ -101,7 +102,11 @@ function Database.Upgrade(profile)
   end
   profile.thank = nil
   profile.sync, profile.shareReports, profile.netBlock, profile.payFirst = nil, nil, nil, nil
-  if rawget(profile, "inviteChat") == false and rawget(profile, "autoOffer") == nil then profile.autoOffer = false end
+  if (rawget(profile, "upgraded") or 0) < PROFILE_VERSION then
+    if rawget(profile, "inviteChat") == false and rawget(profile, "autoOffer") == nil then profile.autoOffer = false end
+    if rawget(profile, "autoOffer") == false and rawget(profile, "inviteChat") == nil then profile.inviteChat = false end
+  end
+  profile.upgraded = PROFILE_VERSION
 end
 
 function Database.Open()
