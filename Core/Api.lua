@@ -386,10 +386,6 @@ function ns.JoinHiddenChannel(name)
   return ok
 end
 
-function ns.LeaveChannel(name)
-  pcall(LeaveChannelByName, name)
-end
-
 function ns.InGuild()
   return IsInGuild() == true
 end

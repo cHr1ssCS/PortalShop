@@ -211,7 +211,6 @@ local function shop()
       customers = section(L["Customers"], 10, switches(Settings.CUSTOMERS, {}, 0)),
       group = group(),
       runes = section(L["Runes"], 25, switches(Settings.RUNES, {}, 0)),
-      mages = section(L["Other mages"], 30, switches(Settings.MAGES, {}, 0)),
       window = section(L["Window"], 40, switches(Settings.WINDOW, {}, 0)),
       data = data(),
     }),

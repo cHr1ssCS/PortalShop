@@ -44,10 +44,6 @@ local DEFAULTS = {
     runesFree = false,
     castKey = "",
     shown = true,
-    sync = true,
-    shareReports = true,
-    netBlock = true,
-    payFirst = true,
     adChannels = {},
     whisperText = {},
     whisperOff = {},
@@ -104,6 +100,7 @@ function Database.Upgrade(profile)
     profile.whisperOff.open = true
   end
   profile.thank = nil
+  profile.sync, profile.shareReports, profile.netBlock, profile.payFirst = nil, nil, nil, nil
   if rawget(profile, "inviteChat") == false and rawget(profile, "autoOffer") == nil then profile.autoOffer = false end
 end
 

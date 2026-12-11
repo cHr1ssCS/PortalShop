@@ -103,7 +103,7 @@ local function placeMine(index, entry, y)
   row.reason:SetText(reasonText(entry.key))
   row.primary.label:SetText(L["Unblock"])
   local info = ns.Reports.InfoOf(entry.key)
-  row.share:SetShown(ns.Reports.Sharing())
+  row.share:Show()
   row.share.label:SetText(info and info.share and L["Reported"] or L["Report"])
   return after
 end
@@ -120,9 +120,8 @@ end
 
 local function split()
   local net, suspects = {}, {}
-  local blocking = ns.db.profile.netBlock
   for _, entry in ipairs(ns.Reports.Listed()) do
-    if blocking and entry.verdict == ns.Reports.BLOCK then
+    if entry.verdict == ns.Reports.BLOCK then
       net[#net + 1] = entry
     else
       suspects[#suspects + 1] = entry

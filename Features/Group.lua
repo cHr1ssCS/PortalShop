@@ -67,7 +67,7 @@ local function noRoom(customer, state)
 end
 
 function Group:MustPayFirst(customer)
-  if not ns.db.profile.payFirst or customer.unit or customer.demo then return false end
+  if customer.unit or customer.demo then return false end
   return ns.Reports.Count(customer.key) > 0 and not Customers:HasPaid(customer)
 end
 
@@ -185,7 +185,7 @@ function Group:Unblock(name)
 end
 
 function Group:BlockedByNetwork(key)
-  if ns.db.global.blocked[key] or not ns.db.profile.netBlock then return false end
+  if ns.db.global.blocked[key] then return false end
   return ns.Reports.Verdict(key) == ns.Reports.BLOCK
 end
 

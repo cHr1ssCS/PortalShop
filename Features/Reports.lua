@@ -14,12 +14,6 @@ local function mine()
   return ns.db.global.blockInfo
 end
 
-local function sharing()
-  return ns.db.profile.sync == true and ns.db.profile.shareReports == true
-end
-
-Reports.Sharing = sharing
-
 local function withdrawn()
   return ns.db.global.withdrawn
 end
@@ -42,7 +36,7 @@ function Reports.Note(key, reason, city)
   reason = reason or Reports.MANUAL
   mine()[key] = {
     reason = reason, city = city, at = time(), since = GetTime(),
-    share = reason == Reports.UNPAID and ns.db.profile.shareReports == true,
+    share = reason == Reports.UNPAID,
   }
 end
 
@@ -99,7 +93,6 @@ local function due(info, now)
 end
 
 function Reports:Tick()
-  if not sharing() then return end
   local now, list, keys = GetTime(), {}, {}
   for key, info in pairs(mine()) do
     if due(info, now) and #list < BATCH then

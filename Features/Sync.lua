@@ -45,7 +45,6 @@ local claimCounts = {}
 local peers = {}
 local answered = {}
 local wanted = false
-local heartbeat
 local greeted = false
 local helloAt = -HELLO_GAP
 local helloCity
@@ -56,12 +55,7 @@ local relayPeers = {}
 local pending = {}
 local pulledFrom = {}
 local wantAnswered = {}
-local puller
 local roundAt = -PULL_EVERY
-
-local function active()
-  return ns.db.profile.sync == true
-end
 
 local PICKUP_CLAIM = "*pickup"
 
@@ -163,7 +157,7 @@ local function pullRound()
     roundAt = now
   end
   local asked = size(pulledFrom) + size(pending)
-  if asked >= PULL_PEERS or not ns.Reports.Sharing() then return end
+  if asked >= PULL_PEERS then return end
   local list = pullCandidates(now)
   for i = 1, math.min(#list, PULL_PEERS - asked) do
     pending[list[i].key] = now
@@ -179,25 +173,12 @@ local function join()
     return
   end
   Sync:ScheduleTimer(helloChannel, JOIN_DELAY)
-  heartbeat = Sync:ScheduleRepeatingTimer(beat, HEARTBEAT)
-  puller = Sync:ScheduleRepeatingTimer(pullRound, PULL_CHECK)
-end
-
-local function leave()
-  if wanted then helloChannel(false) end
-  wanted, greeted = false, false
-  if heartbeat then Sync:CancelTimer(heartbeat) end
-  if puller then Sync:CancelTimer(puller) end
-  heartbeat, puller = nil, nil
-  wipe(peers)
-  wipe(relayPeers)
-  wipe(pending)
-  wipe(pulledFrom)
-  if ns.ChannelId(ns.SYNC_CHANNEL) then ns.LeaveChannel(ns.SYNC_CHANNEL) end
+  Sync:ScheduleRepeatingTimer(beat, HEARTBEAT)
+  Sync:ScheduleRepeatingTimer(pullRound, PULL_CHECK)
 end
 
 function Sync:Apply()
-  if active() then join() else leave() end
+  join()
 end
 
 function Sync:OnOpenChanged()
@@ -224,7 +205,6 @@ local function answerGreeting(sender, key, version)
 end
 
 local function catchUp(sender, key)
-  if not ns.Reports.Sharing() then return end
   local now = GetTime()
   if caughtUp[key] and now - caughtUp[key] < CATCH_UP_GAP then return end
   local list = ns.Reports.Shared()
@@ -287,7 +267,6 @@ local function onClaim(sender, key, customerKey, where)
 end
 
 local function reportsAllowed(key)
-  if not ns.Reports.Sharing() then return false end
   local now = GetTime()
   local count = reportCounts[key]
   if not count or now - count.since > REPORT_WINDOW then
@@ -308,7 +287,6 @@ local function onReports(sender, key, kind, list, distribution)
 end
 
 local function onWant(sender, key, since)
-  if not ns.Reports.Sharing() then return end
   local now = GetTime()
   if wantAnswered[key] and now - wantAnswered[key] < ANSWER_GAP then return end
   wantAnswered[key] = now
@@ -317,7 +295,7 @@ local function onWant(sender, key, since)
 end
 
 local function onRelay(sender, key, upto, items, tombs)
-  if not pending[key] or not ns.Reports.Sharing() then return end
+  if not pending[key] then return end
   pending[key], pulledFrom[key] = nil, true
   ns.Reports:ReceiveRelay(key, sender, items, tombs)
   if type(upto) == "number" then ns.db.global.pulled[key] = upto end
@@ -346,7 +324,6 @@ function Sync:OnCommReceived(_, text, distribution, sender)
 end
 
 local function broadcast(kind, list)
-  if not ns.Reports.Sharing() then return false end
   local sent, id = false, channelId()
   if id then
     send("CHANNEL", id, "BULK", kind, list)
@@ -415,7 +392,7 @@ end
 
 function Sync:Settle()
   self:Apply()
-  if active() and ns.InGuild() then hello("GUILD", nil, ns.Session:IsOpen()) end
+  if ns.InGuild() then hello("GUILD", nil, ns.Session:IsOpen()) end
 end
 
 local function hideOwnChannel(_, event, ...)
