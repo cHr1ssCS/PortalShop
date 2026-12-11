@@ -230,7 +230,7 @@ end
 local function onClaim(sender, key, customerKey, where)
   if type(customerKey) ~= "string" or #customerKey > KEY_MAX then return end
   local peer = peers[key]
-  local anywhere = where == PICKUP_CLAIM and peer ~= nil and peer.open
+  local anywhere = where == PICKUP_CLAIM and peer ~= nil and peer.open and sameSide(peer)
   if not anywhere and (where ~= city() or not openHere(peer, where)) then return end
   if not withinLimit(key) then return end
   peer.at = GetTime()
