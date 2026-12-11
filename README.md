@@ -60,9 +60,20 @@ a button with that water or food shows up next to your portals. Click it to conj
 stacks go straight into the trade. A mage without portals yet can open the shop for food and water alone.
 
 Someone who takes your portal without paying is blocked, and the window tells you so. Click the note to
-undo it. Five minutes later the report goes to other PortalShop mages. Players other mages reported get a
-mark in your window and a whisper to trade you before the invite. Nobody is blocked for a report alone. The
-Blocked players page lists your blocks with why and when, and the players others reported.
+undo it. Five minutes later the report goes to other PortalShop mages. If they whisper you again, they
+hear once a day what they owe. When they trade you your price, the block and the report are lifted.
+
+Reports from other mages work by trust. A mage you trust is in your guild, or you saw their shop open on
+three different days. A player a trusted mage caught taking a portal unpaid, or two trusted mages
+reported, is blocked for you too: no answer, no invite, and once a day a whisper why. Everyone else other
+mages reported gets a mark in your window and a whisper to trade you before the invite. One mage blocks at
+most ten players a day this way, and a report runs out after 30 days. Reports from someone the game shows
+as another class count for nothing.
+
+The Blocked players page lists your own blocks with why and when, the players the network blocked, the
+players who only pay first, and how many PortalShop mages you saw this month. Unblock someone the network
+blocked and they are free for you, and every mage who reported them gets a strike. With two strikes in 30
+days a mage's reports no longer count for you.
 
 It keeps count of gold today, gold per hour, ports sold, tips, sales per city and runes left. The Earnings
 page has a bar for every day of the month. Click a day and you get its total, how long you were open,
@@ -126,13 +137,16 @@ Ads can go out every 30 seconds at the fastest. Two or three minutes is nicer fo
 
 It only reads English, and it knows which city you're in by the English name.
 
-While your shop is open PortalShop joins a hidden channel, PortalShopSync, to talk to other PortalShop
-mages. It sends your PortalShop version, the city you're in, whether your shop is open, and the names of
-the customers you invite or send an offer to. Mages in the same city then leave those customers alone.
-Once after login it also tells your guild which version you run, so you hear about updates. Players you
-report for not paying go to that channel and your guild, with the reason, the city and the time. Only your
-own reports are passed on, never ones you got from others. Nothing else is sent, and nothing of it shows in
-public chat. Turn reports off, or all of it, on the Shop page under Other mages.
+While you're online PortalShop sits in a hidden channel, PortalShopSync, to talk to other PortalShop
+mages, with the shop open or closed. It sends your PortalShop version, the city you're in, whether your
+shop is open, and the names of the customers you invite or send an offer to. Mages in the same city then
+leave those customers alone. Once after login it also tells your guild which version you run, so you hear
+about updates. Players you report for not paying go to that channel and your guild, with the reason, the
+city and the time. A few minutes after login it asks up to three other mages for the reports they know,
+by whisper, and answers the same question from them, so reports reach mages who were not online at the
+time. A report passed on that way only blocks if you trust both the mage who made it and the one who
+passed it on. Nothing else is sent, and nothing of it shows in public chat. Turn reports or the network
+block off, or all of it, on the Shop page under Other mages.
 
 `/ps log` keeps the last 300 messages it looked at, what it decided and why, and what became of each
 customer: joined, paid, declined, in another group. The same line from the same player within ten

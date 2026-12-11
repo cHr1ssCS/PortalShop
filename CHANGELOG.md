@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Reports from other mages now block. A player a mage you trust caught taking a portal unpaid, or two trusted mages reported, gets no answer and no invite from you either, and is dropped from your list if they have not paid yet. A mage you trust is in your guild, or you saw their shop open on three different days. Everyone else other mages reported still pays before the invite. Turn it off on the Shop page under Other mages: Block players a trusted mage caught.
+- Limits against false reports: one mage blocks at most ten players a day, reports from someone the game shows as another class count for nothing, and Unblock on a player the network blocked frees them for you and gives every mage who reported them a strike. Two strikes in 30 days and their reports no longer count for you.
+- PortalShop stays in its hidden channel while you're online, with the shop open or closed, so reports reach you and go out at any time.
+- Reports are passed on. A few minutes after login PortalShop asks up to three other mages for the reports they know, so you also get reports from mages who are not online now. A report passed on only blocks if you trust both the mage who made it and the one who passed it on. Taken back reports are passed on too, and a report the named mage does not have is dropped as soon as they show up.
+- New whispers on the Whispers page under Blocked players: someone you caught hears once a day what they owe, someone the network blocked hears why and until when. Both can be turned off.
+- Someone you caught who trades you your price is unblocked, the report is taken back from the other mages, and they get a thank you. Less than the price is counted as earnings and keeps the block.
+- The Blocked players page shows your own blocks, the players the network blocked with an Unblock button, the players who only pay first with a Block button, and how many PortalShop mages you saw this month.
+
 ## 4.4.0
 
 - New setup for a fresh install. It walks you through your price or tips only, your portal key, food and water, pickups and your mark, one step at a time, and opens the shop at the end. Run it again with /ps setup or Run setup at the bottom of the Shop page.
