@@ -175,8 +175,8 @@ Settings.CUSTOMERS = {
     hint = L["One whisper per player every 30 minutes. They get the invite once they answer."],
   },
   {
-    key = "inviteChat", text = L["Invite people asking near you right away"],
-    hint = L["Say, yell, General and routes from your city. Unasked invites can get you reported."],
+    key = "inviteChat", text = L["Invite people who ask in chat right away"],
+    hint = L["Clear asks from every channel. Unsure ones get the offer, or the invite if they are near you."],
   },
   { key = "declineInvites", text = L["Decline group invites and invite them instead"] },
   {
