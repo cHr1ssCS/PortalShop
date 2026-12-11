@@ -12,18 +12,27 @@ Made for World of Warcraft: Forever (interface 16001), English client. That's th
 Whispers get answered. "port org pls", "uc", "need to go to Thunder Bluff", typos and all caps too. The
 reply has your price in it and the invite goes out right away.
 
-It reads Trade, General, say and yell. Someone writing "WTB port to UC" or "UC > OG" lands on your list
-and gets one whisper with your offer. Once they answer with "inv", "yes" or the city, the invite goes out.
-Nobody is invited unasked, unless you turn on "Invite people asking near you right away". Ads of other
-sellers are skipped, and so is a request that names one of them, like "Kon can you port me". If the route
-starts in a city you're not in, it's ignored, unless you sell pickups.
+It reads Trade, General, say, yell and the other channels you're in. Every line gets points: a port word,
+"mage", a city, "wtb", "lf" or "need", "pls", a question mark, "tip". Ads, group searches, dungeons, thank
+yous and small talk about the zeppelin or the trainer count against it. A clear ask like "WTB port to UC",
+"LF mage UC", "uc port?" or "UC > OG" is invited right away, with a whisper that has your price and asks
+where to if they named no city. An unsure one like "port" or "lf mage" gets one whisper with your offer, or
+the invite right away if they're near you. Once they answer with "inv", "yes" or the city, the invite goes
+out. Ads of other sellers are skipped, and so is a request that names one of them, like "Kon can you port
+me". If the route starts in a city you're not in, it's ignored, unless you sell pickups. Someone invited
+from another city gets a whisper that you're elsewhere and is taken off the list, or offered a pickup if
+you sell them.
+
+When other PortalShop mages are in your city, one of them is picked for each customer and answers at
+once. The others wait a moment and leave the customer alone once that mage has them.
 
 Pickups take you to people in other cities and in inn towns like Gadgetzan or Booty Bay. Turn on "Pick up
-people from other cities" and keep a Scroll of Liminal Passage in your bags. They get an offer with your
-pickup price and a whisper to wait in the inn. Once they are in your group, your key uses the scroll on them.
-They trade you there and you open their portal. In a city you simply keep selling from there: ads, invites
-and offers go on as soon as you arrive. From an inn town the key leads you home again, through your own
-portal or with Teleport, and invites, offers and ads wait until you're back.
+people from other cities" and keep a Scroll of Liminal Passage in your bags. They get your pickup price
+and a whisper to wait in the inn, and the invite right away when they asked clearly. Once they are in your
+group, your key uses the scroll on them. They trade you there and you open their portal. In a city you
+simply keep selling from there: ads, invites and offers go on as soon as you arrive. From an inn town the
+key leads you home again, through your own portal or with Teleport, and invites, offers and ads wait until
+you're back.
 
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
@@ -126,11 +135,11 @@ Everything else is under Options in the window, and in the game options under Ad
 
 ## Good to know
 
-"Whisper an offer to people asking in chat" is on by default. It sends one whisper to a player who asked
-for a portal in a public channel, at most once every 30 minutes per player, and invites them once they
-answer. "Invite people asking near you right away" is off by default. People have been reported for
-unsolicited invites, so only turn it on if you're fine with that. Turn both off and people asking in chat
-only show up in your window.
+"Invite people who ask in chat right away" is on by default. It only invites people who clearly asked for a
+portal. "Whisper an offer to people asking in chat" is on by default too. It sends one whisper to the
+unsure ones, at most once every 30 minutes per player, and invites them once they answer. Turn chat invites
+off and everyone asking in chat gets the offer first. Turn both off and people asking in chat only show up
+in your window. If you turned the offers off before, chat invites start off for you too.
 
 Ads can go out every 30 seconds at the fastest. Two or three minutes is nicer for everyone in the channel.
 

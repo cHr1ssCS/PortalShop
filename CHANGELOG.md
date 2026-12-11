@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- New way to read chat. Every line gets points for a port word, "mage", a city, "wtb", "lf", "need", "pls", a question mark or "tip", and loses points for ads, group searches, dungeons, thank yous and small talk. A lot more gets through now, like "port?", "lf mage uc", "wtb uc", "mage tb", "any port to uc", "how much is a port", "ud port" and typos like "prot uc".
+- Clear asks are invited right away from every channel, Trade too, with a whisper that has your price and asks where to if they named no city. Unsure ones like "port" or "lf mage" get the offer first, or the invite right away when they're near you. The switch is now called Invite people who ask in chat right away and is on for everyone, except those who had chat offers turned off.
+- With other PortalShop mages in your city, one of them is picked for each customer and invites at once while the others wait a moment. Before, everyone waited up to 1.5 seconds, so mages without PortalShop were faster.
+- Typos of inv like "invv" get the invite, and a thank you after "where to?" is no longer asked again.
+- Ads like "need a port? w me" or "ports anyone?", LFW posts and fees for reagents are known as ads now.
+
 ## 4.5.0
 
 - Players another PortalShop mage caught taking a portal without paying are now blocked for you too, if you trust that mage. They get no answer and no invite, and if they're already in your group without paying they're removed. Someone only reported for a scam needs reports from two mages you trust.
