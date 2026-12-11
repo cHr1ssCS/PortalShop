@@ -76,7 +76,9 @@ function Sync:FromOwnChannel(...)
 end
 
 local function send(distribution, target, priority, kind, ...)
+  if ns.AddonMessagesHeld() then return false end
   Sync:SendCommMessage(PREFIX, Sync:Serialize(kind, PROTOCOL, SESSION, ...), distribution, target, priority)
+  return true
 end
 
 local function channelId()
@@ -327,14 +329,8 @@ end
 
 local function broadcast(kind, list)
   local sent, id = false, channelId()
-  if id then
-    send("CHANNEL", id, "BULK", kind, list)
-    sent = true
-  end
-  if ns.InGuild() then
-    send("GUILD", nil, "BULK", kind, list)
-    sent = true
-  end
+  if id and send("CHANNEL", id, "BULK", kind, list) then sent = true end
+  if ns.InGuild() and send("GUILD", nil, "BULK", kind, list) then sent = true end
   return sent
 end
 

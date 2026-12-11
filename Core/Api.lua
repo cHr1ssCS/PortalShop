@@ -356,6 +356,13 @@ function ns.RaidMark(unit)
   return mark, true
 end
 
+function ns.AddonMessagesHeld()
+  local held = C_ChatInfo and C_ChatInfo.AreOutgoingAddonChatMessagesRestricted
+  if type(held) ~= "function" then return false end
+  local ok, on = pcall(held)
+  return ok and not ns.IsSecret(on) and on == true
+end
+
 function ns.InChannel(id)
   local ok, number = pcall(GetChannelName, id)
   return not ok or ns.IsSecret(number) or (tonumber(number) or 0) > 0
