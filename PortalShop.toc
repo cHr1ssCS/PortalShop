@@ -81,6 +81,7 @@ Features\Pickup.lua
 Features\Trust.lua
 Features\Reports.lua
 Features\Freeload.lua
+Features\Layer.lua
 Features\Sync.lua
 Features\Chat.lua
 Features\Leads.lua
