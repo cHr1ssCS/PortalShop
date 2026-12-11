@@ -251,18 +251,11 @@ function Chat:PARTY_INVITE_REQUEST(_, sender)
   C_Timer.After(INVITE_WAIT, function() answerInvite(sender) end)
 end
 
-local function systemPattern(global)
-  local text = _G[global]
-  if type(text) ~= "string" or not string.find(text, "%s", 1, true) then return nil end
-  text = string.gsub(text, "([%^%$%(%)%.%[%]%*%+%-%?])", "%%%1")
-  return "^" .. string.gsub(text, "%%s", "(.+)") .. "$"
-end
-
-local BUSY = systemPattern("ERR_ALREADY_IN_GROUP_S")
+local BUSY = ns.SystemPattern("ERR_ALREADY_IN_GROUP_S")
 local SYSTEM = {
   { pattern = BUSY, outcome = "busy" },
-  { pattern = systemPattern("ERR_DECLINE_GROUP_S"), outcome = "declined" },
-  { pattern = systemPattern("ERR_BAD_PLAYER_NAME_S"), outcome = "declined" },
+  { pattern = ns.SystemPattern("ERR_DECLINE_GROUP_S"), outcome = "declined" },
+  { pattern = ns.SystemPattern("ERR_BAD_PLAYER_NAME_S"), outcome = "declined" },
 }
 
 local function inviteFailed(customer, outcome)

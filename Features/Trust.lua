@@ -12,6 +12,9 @@ local FORGET_SECONDS = 60 * DAY_SECONDS
 local KEEP_DAYS = 10
 local MAX_MAGES = 500
 local CLASS_CACHE = 200
+local AWAY_FIRST = 3600
+local AWAY_MAX = DAY_SECONDS
+local AWAY_STEPS = 5
 local MAGE = "MAGE"
 
 Trust.TRUST_DAYS = TRUST_DAYS
@@ -75,6 +78,24 @@ function Trust.SawClass(key, class)
     cached = cached + 1
   end
   classes[key] = class
+end
+
+function Trust.Gone(key, name)
+  if not key or key == ns.playerKey then return end
+  local mage = record(key, name)
+  local level = math.min(mage.awayLevel or 0, AWAY_STEPS)
+  mage.away = time() + math.min(AWAY_FIRST * 2 ^ level, AWAY_MAX)
+  mage.awayLevel = level + 1
+end
+
+function Trust.Away(key)
+  local mage = mages()[key]
+  return mage ~= nil and type(mage.away) == "number" and mage.away > time()
+end
+
+function Trust.Back(key)
+  local mage = mages()[key]
+  if mage then mage.away, mage.awayLevel = nil, nil end
 end
 
 function Trust.Strike(key, name)

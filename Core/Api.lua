@@ -356,6 +356,13 @@ function ns.RaidMark(unit)
   return mark, true
 end
 
+function ns.SystemPattern(global)
+  local text = _G[global]
+  if type(text) ~= "string" or not string.find(text, "%s", 1, true) then return nil end
+  text = string.gsub(text, "([%^%$%(%)%.%[%]%*%+%-%?])", "%%%1")
+  return "^" .. string.gsub(text, "%%s", "(.+)") .. "$"
+end
+
 function ns.AddonMessagesHeld()
   local held = C_ChatInfo and C_ChatInfo.AreOutgoingAddonChatMessagesRestricted
   if type(held) ~= "function" then return false end

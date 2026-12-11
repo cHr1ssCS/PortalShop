@@ -34,6 +34,7 @@ local PULL_WAIT = 120
 local ANSWER_GAP = 600
 local CHANNEL_NAME_ARG = 4
 local CHANNEL_BASE_ARG = 9
+local GONE_WAIT = 30
 local JOIN_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true }
 local ROUTINE_NOTICES = { YOU_JOINED = true, YOU_CHANGED = true, YOU_LEFT = true }
 local HIDDEN_EVENTS = {
@@ -56,6 +57,8 @@ local reportCounts = {}
 local relayPeers = {}
 local pending = {}
 local pulledFrom = {}
+local whispered = {}
+local goneAt = {}
 local wantAnswered = {}
 local roundAt = -PULL_EVERY
 
@@ -75,10 +78,32 @@ function Sync:FromOwnChannel(...)
   return self:Owns(ns.Text((select(CHANNEL_BASE_ARG, ...)))) or self:Owns(ns.Text((select(CHANNEL_NAME_ARG, ...))))
 end
 
+local function sentPart(key)
+  whispered[key] = GetTime()
+end
+
 local function send(distribution, target, priority, kind, ...)
   if ns.AddonMessagesHeld() then return false end
-  Sync:SendCommMessage(PREFIX, Sync:Serialize(kind, PROTOCOL, SESSION, ...), distribution, target, priority)
+  local text = Sync:Serialize(kind, PROTOCOL, SESSION, ...)
+  if distribution == "WHISPER" then
+    local key = ns.Key(target)
+    sentPart(key)
+    Sync:SendCommMessage(PREFIX, text, distribution, target, priority, sentPart, key)
+  else
+    Sync:SendCommMessage(PREFIX, text, distribution, target, priority)
+  end
   return true
+end
+
+local function notFound(message)
+  message = ns.Text(message)
+  local pattern = ns.SystemPattern("ERR_CHAT_PLAYER_NOT_FOUND_S")
+  local name = message and pattern and string.match(message, pattern)
+  if not name then return nil end
+  local key = ns.Key(name)
+  local at = whispered[key]
+  if at and GetTime() - at <= GONE_WAIT then return key, name end
+  return nil
 end
 
 local function channelId()
@@ -101,6 +126,12 @@ local function sweep()
   local now = GetTime()
   for key, claim in pairs(claims) do
     if now - claim.at > CLAIM_TTL then claims[key] = nil end
+  end
+  for key, at in pairs(whispered) do
+    if now - at > GONE_WAIT then whispered[key] = nil end
+  end
+  for key, at in pairs(goneAt) do
+    if now - at > GONE_WAIT then goneAt[key] = nil end
   end
   for key, at in pairs(sentClaims) do
     if now - at > CLAIM_TTL then sentClaims[key] = nil end
@@ -139,7 +170,8 @@ end
 local function pullCandidates(now)
   local list = {}
   for key, peer in pairs(relayPeers) do
-    if now - peer.at <= PEER_TTL and not pending[key] and not pulledFrom[key] and not ns.Trust.Banned(key) then
+    local fresh = now - peer.at <= PEER_TTL and not pending[key] and not pulledFrom[key]
+    if fresh and not ns.Trust.Banned(key) and not ns.Trust.Away(key) then
       list[#list + 1] = { key = key, name = peer.name, trusted = ns.Trust.Trusted(key), days = ns.Trust.Days(key) }
     end
   end
@@ -313,6 +345,8 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   if distribution == "CHANNEL" and not wanted then return end
   local key = ns.Key(sender)
   if key == ns.playerKey then return end
+  goneAt[key] = nil
+  ns.Trust.Back(key)
   if distribution == "GUILD" then ns.Trust.SawGuild(key, sender) end
   if kind == "hello" then
     onHello(sender, key, distribution, a, b, c)
@@ -409,16 +443,30 @@ function Sync:Settle()
   if ns.InGuild() then hello("GUILD", nil, ns.Session:IsOpen()) end
 end
 
+function Sync:CHAT_MSG_SYSTEM(_, message)
+  local key, name = notFound(message)
+  if not key or goneAt[key] then return end
+  goneAt[key] = GetTime()
+  pending[key], relayPeers[key], peers[key] = nil, nil, nil
+  ns.Trust.Gone(key, name)
+end
+
 local function hideOwnChannel(_, event, ...)
   if event == "CHAT_MSG_CHANNEL_NOTICE" and not ROUTINE_NOTICES[(...)] then return false end
   return Sync:FromOwnChannel(...)
 end
 
+local function hideNotFound(_, _, message)
+  return notFound(message) ~= nil
+end
+
 function Sync:OnEnable()
   self:RegisterComm(PREFIX)
   self:RegisterEvent("CHAT_MSG_CHANNEL_NOTICE")
+  self:RegisterEvent("CHAT_MSG_SYSTEM")
   self:RegisterMessage(ns.OPEN_CHANGED, "OnOpenChanged")
   self:RegisterMessage(ns.PORTALS_CHANGED, "OnPortalsChanged")
   for _, event in ipairs(HIDDEN_EVENTS) do ns.AddChatFilter(event, hideOwnChannel) end
+  ns.AddChatFilter("CHAT_MSG_SYSTEM", hideNotFound)
   self:ScheduleTimer("Settle", SETTLE_DELAY)
 end
