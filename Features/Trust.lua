@@ -104,6 +104,10 @@ function Trust.Layer(key)
   return mage and mage.layer
 end
 
+function Trust.Book()
+  return mages()
+end
+
 function Trust.Gone(key, name)
   if not key or key == ns.playerKey then return end
   local mage = record(key, name)

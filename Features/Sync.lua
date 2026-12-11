@@ -187,7 +187,6 @@ end
 local function onHello(sender, key, distribution, version, where, open, faction, layer)
   noteVersion(version)
   ns.Trust.Heard(key, sender, faction, layer)
-  ns.Relay:Heard(key, sender, version)
   if distribution ~= "CHANNEL" then
     answerGreeting(sender, key, version)
     return
@@ -278,7 +277,7 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   elseif kind == "reports" or kind == "unreport" then
     onReports(sender, key, kind, a, distribution)
   elseif kind == "want" and distribution == "WHISPER" then
-    ns.Relay:OnWant(sender, key, a)
+    ns.Relay:OnWant(sender, key, a, b, c)
   elseif kind == "want" and distribution == "CHANNEL" then
     ns.Relay:OnChannelWant(sender, key, a)
   elseif kind == "relay" and distribution == "WHISPER" then

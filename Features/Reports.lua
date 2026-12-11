@@ -293,8 +293,9 @@ local function originOf(item)
 end
 
 local function applyTombs(viaKey, tombs)
-  if type(tombs) ~= "table" then return 0 end
-  local now, removed = time(), 0
+  local dropped = {}
+  if type(tombs) ~= "table" then return dropped end
+  local now = time()
   for i = 1, math.min(#tombs, RELAY_MAX) do
     local tomb = tombs[i]
     local origin, by = originOf(tomb)
@@ -303,12 +304,12 @@ local function applyTombs(viaKey, tombs)
       local report = entry and entry.by[origin]
       local mayDrop = report ~= nil and (origin == viaKey or report.via ~= nil) and report.at <= tomb.at
       if mayDrop and drop(tomb.key, origin) then
-        removed = removed + 1
+        dropped[#dropped + 1] = { key = tomb.key, by = by, at = tomb.at }
         tombstone(origin, by, tomb.key, tomb.at)
       end
     end
   end
-  return removed
+  return dropped
 end
 
 local function relayable(origin, item)
@@ -317,28 +318,36 @@ local function relayable(origin, item)
   return not (entry and entry.by[origin])
 end
 
+local function fresh(mageKey, item)
+  local entry = others()[item.key]
+  local old = entry and entry.by[mageKey]
+  return not old or old.at < item.at
+end
+
 function Reports:ReceiveRelay(viaKey, viaName, items, tombs)
   if type(items) ~= "table" then items = {} end
-  local now, added, own = time(), 0, {}
+  local now, added, own, news = time(), 0, {}, {}
   for i = 1, math.min(#items, RELAY_MAX) do
     local item = items[i]
     local origin, by = originOf(item)
     if origin and valid(item, now) and item.key ~= ns.playerKey then
       if origin == viaKey then
+        if fresh(origin, item) then news[#news + 1] = item end
         own[#own + 1] = item
       elseif relayable(origin, item) then
         store(origin, by, item, viaKey, viaName)
+        news[#news + 1] = item
         added = added + 1
       end
     end
   end
-  local removed = applyTombs(viaKey, tombs)
+  local dropped = applyTombs(viaKey, tombs)
   trim(function(_, report) return report.via == viaKey end, RELAY_PER_MAGE)
   if #own > 0 then added = added + self:Receive(viaKey, viaName, own) end
   trimAll()
   if added > 0 then ns.Group:EnforceReports() end
-  if added > 0 or removed > 0 then ns.Changed() end
-  return added
+  if added > 0 or #dropped > 0 then ns.Changed() end
+  return added, news, dropped
 end
 
 function Reports.Relay(since)
