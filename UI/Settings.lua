@@ -81,6 +81,10 @@ function Settings.SetAdText(text)
   profile().adText = ns.Templates.IsBlank(text) and "" or text
 end
 
+function Settings.SetIgnoreWords(text)
+  profile().ignoreWords = ns.Templates.IsBlank(text) and "" or text
+end
+
 function Settings.SetMark(index)
   profile().markIcon = (index - 1) % #Settings.MARK_NAMES + 1
 end

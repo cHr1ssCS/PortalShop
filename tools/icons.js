@@ -4,7 +4,7 @@ const path = require("path");
 const CELL = 32;
 const GRID = 24;
 const STROKE = 2.2;
-const SLOTS = 8;
+const SLOTS = 16;
 const SCALE = CELL / GRID;
 
 function arc(cx, cy, r, from, to, steps = 48) {
@@ -47,6 +47,7 @@ const ICONS = [
   [[[5, 6], [19, 6]], [[5, 12], [19, 12]], [[5, 18], [14, 18]]],
   [arc(12, 12, 8, 0, 360), [[6.5, 17.5], [17.5, 6.5]]],
   droplet(),
+  [[[4, 5], [20, 5], [14, 12], [14, 19], [10, 17], [10, 12], [4, 5]]],
 ];
 
 function segmentDistance(px, py, ax, ay, bx, by) {

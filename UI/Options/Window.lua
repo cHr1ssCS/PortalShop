@@ -73,6 +73,11 @@ ns.Hub:AddPage({
   note = SAVED, build = Kit.Supplies.Build, show = Kit.RefreshAll,
 })
 
+ns.Hub:AddPage({
+  key = "chat", name = L["Chat"], subtitle = L["Words that make PortalShop skip a request."],
+  note = L["Saved as you type."], build = Kit.Chat.Build, show = Kit.RefreshAll,
+})
+
 function Options:Toggle()
   ns.Hub:Toggle("shop")
 end
