@@ -38,7 +38,9 @@ local CHATTER = set({ "is", "was", "were", "are", "am", "lol", "lmao", "haha", "
   "when", "what", "whats", "know", "does", "did", "my", "cheaper", "than", "wrong", "yesterday", "tomorrow", "tonight",
   "later", "brb", "omw", "heading", "going", "imagine" })
 local TOPIC = set({ "trainer", "trainers", "train", "training", "learn", "learned", "spell", "spells", "bugged",
-  "broken", "zep", "zeppelin", "zeppelins", "boat", "flight", "tome", "rune", "runes", "reagent", "reagents" })
+  "broken", "zep", "zeppelin", "zeppelins", "boat", "flight", "tome", "rune", "runes", "reagent", "reagents",
+  "lockpick", "lockpicks", "lockpicking", "lockpicker", "lockbox", "lockboxes", "box", "boxes", "rogue", "rogues",
+  "enchant", "enchants", "enchanter", "enchanters", "enchanting", "ench", "chant", "chanter", "chanters" })
 local ASK_PHRASES = {
   { " how much ", { how = true, is = true }, "price" },
   { " whats the price ", { whats = true }, "price" },

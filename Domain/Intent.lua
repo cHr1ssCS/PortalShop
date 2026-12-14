@@ -140,6 +140,7 @@ end
 
 function Intent.Whisper(parsed, known, advertised, offered)
   if not known and sells(parsed) then return false end
+  if not known and parsed.topic and not parsed.portal then return false end
   if parsed.thanks and not buys(parsed) and not parsed.dest then return false end
   if parsed.portal or (offered or 0) > 0 then return true end
   local short = parsed.words <= SHORT
