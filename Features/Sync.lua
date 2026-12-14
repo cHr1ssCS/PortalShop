@@ -212,6 +212,8 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   if distribution == "GUILD" then ns.Trust.SawGuild(key, sender) end
   if kind == "hello" then
     onHello(sender, key, distribution, a, b, c, d, e)
+  elseif not ns.Reports.On() then
+    return
   elseif kind == "reports" or kind == "unreport" then
     onReports(sender, key, kind, a, distribution)
   elseif kind == "want" and distribution == "WHISPER" then

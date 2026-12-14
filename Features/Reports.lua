@@ -10,6 +10,10 @@ local SHARE_DELAY = 300
 local TICK = 30
 local BATCH = 50
 
+function Reports.On()
+  return ns.db.profile.network ~= false
+end
+
 local function mine()
   return ns.db.global.blockInfo
 end
@@ -93,6 +97,7 @@ local function due(info, now)
 end
 
 function Reports:Tick()
+  if not Reports.On() then return end
   local now, list, keys = GetTime(), {}, {}
   for key, info in pairs(mine()) do
     if due(info, now) and #list < BATCH then
@@ -390,7 +395,7 @@ function Reports.Relay(since)
 end
 
 local function counted(key)
-  local entry = key and others()[key]
+  local entry = key and Reports.On() and others()[key]
   if not entry then return {} end
   local since, now, list = allowed()[key], time(), {}
   for mageKey, report in pairs(entry.by) do

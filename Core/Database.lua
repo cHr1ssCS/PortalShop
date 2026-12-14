@@ -38,6 +38,7 @@ local DEFAULTS = {
     declineInvites = true,
     retryBusy = true,
     paidSound = true,
+    network = true,
     adEvery = 60,
     adText = "",
     runeWarn = 5,

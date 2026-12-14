@@ -52,7 +52,7 @@ end
 
 local function askChannel()
   local id, now = ns.Sync.ChannelId(), GetTime()
-  if not id or now - askedAt < ASK_GAP then return end
+  if not id or not ns.Reports.On() or now - askedAt < ASK_GAP then return end
   if ns.Sync.Send("CHANNEL", id, "NORMAL", "want", ns.db.global.pulled[CHANNEL_PULL] or 0) then
     askedAt, askAnswered = now, false
   end
@@ -69,7 +69,7 @@ end
 
 local function answerAsk(askerKey)
   local ask, id = asks[askerKey], ns.Sync.ChannelId()
-  if not ask or ask.answered or not id then return end
+  if not ask or ask.answered or not id or not ns.Reports.On() then return end
   ask.answered = true
   wantAnswered[askerKey] = GetTime()
   local items, tombs, upto = ns.Reports.Relay(ask.since)
@@ -166,6 +166,7 @@ local function learn(list)
 end
 
 local function pull(key, name)
+  if not ns.Reports.On() then return end
   local now = GetTime()
   local since = ns.db.global.pulled[key] or 0
   if ns.Sync.Send("WHISPER", name, "NORMAL", "want", since, ns.Faction(), ns.Layer.Current(), sample(key)) then
@@ -175,7 +176,7 @@ end
 
 local function bridgeRound()
   local now = GetTime()
-  if not ns.Sync.ChannelId() or not isBridge(now) then return end
+  if not ns.Sync.ChannelId() or not ns.Reports.On() or not isBridge(now) then return end
   local list = targets(now)
   for i = 1, math.min(#list, BRIDGE_TARGETS) do
     local target = list[i]
