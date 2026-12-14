@@ -4,6 +4,9 @@
 
 - Other PortalShop mages no longer hold you back. Every mage answers a chat request at once, and the fastest gets the customer. Before, one mage was picked for each customer and the rest waited, so some mages lost almost every customer.
 - New switch on the Shop page under Mage network: Share blocks with other PortalShop mages. It's on and should stay on. Off, reports from other mages count for nothing for you and your own catches aren't passed on. The Blocked players page says so while it's off.
+- Every whisper can be turned off now, "Paid, no city yet" and the offers included. The ones customers rely on say so next to the switch. With the offer whisper off, unsure asks from chat are only listed.
+- Requests for lockpicking, lockboxes, enchants or a rogue are skipped.
+- New Chat page: add your own words, one per line, like "water". Chat and new whispers with one of them are skipped, and the log says which word did it. Customers you already have are never skipped for it.
 
 ## 4.6.0
 
