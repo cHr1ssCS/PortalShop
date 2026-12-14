@@ -9,20 +9,12 @@ ns.Sync = Sync
 local PREFIX = "PortalShop"
 local PROTOCOL = 1
 local SESSION = string.format("%08x", math.random(0, 0x7fffffff))
-local CLAIM_TTL = 120
-local CLAIM_RESEND = 30
-local CLAIM_LIMIT = 10
-local CLAIM_WINDOW = 60
-local KEY_MAX = 64
 local PEER_TTL = 600
 local HEARTBEAT = 300
 local HELLO_GAP = 10
 local JOIN_DELAY = 2
 local SETTLE_DELAY = 15
-local JITTER = 0.6
-local FIRST_WAIT = 1.2
 local RANK_MOD = 2147483647
-local SUPPLY_PREFIX = "supply:"
 local REPORT_LIMIT = 5
 local REPORT_WINDOW = 60
 local CHANNEL_NAME_ARG = 4
@@ -35,9 +27,6 @@ local HIDDEN_EVENTS = {
   "CHAT_MSG_CHANNEL_JOIN", "CHAT_MSG_CHANNEL_LEAVE",
 }
 
-local claims = {}
-local sentClaims = {}
-local claimCounts = {}
 local peers = {}
 local answered = {}
 local wanted = false
@@ -48,8 +37,6 @@ local announced = false
 local reportCounts = {}
 local whispered = {}
 local goneAt = {}
-
-local PICKUP_CLAIM = "*pickup"
 
 local function city()
   return ns.Portals:Here()
@@ -116,20 +103,11 @@ end
 
 local function sweep()
   local now = GetTime()
-  for key, claim in pairs(claims) do
-    if now - claim.at > CLAIM_TTL then claims[key] = nil end
-  end
   for key, at in pairs(whispered) do
     if now - at > GONE_WAIT then whispered[key] = nil end
   end
   for key, at in pairs(goneAt) do
     if now - at > GONE_WAIT then goneAt[key] = nil end
-  end
-  for key, at in pairs(sentClaims) do
-    if now - at > CLAIM_TTL then sentClaims[key] = nil end
-  end
-  for key, count in pairs(claimCounts) do
-    if now - count.since > CLAIM_WINDOW then claimCounts[key] = nil end
   end
   for key, peer in pairs(peers) do
     if now - peer.at > PEER_TTL then peers[key] = nil end
@@ -201,44 +179,6 @@ local function onHello(sender, key, distribution, version, where, open, faction,
   if fresh and GetTime() - helloAt > HELLO_GAP then helloChannel() end
 end
 
-local function withinLimit(key)
-  local now = GetTime()
-  local count = claimCounts[key]
-  if not count or now - count.since > CLAIM_WINDOW then
-    count = { since = now, claims = 0 }
-    claimCounts[key] = count
-  end
-  count.claims = count.claims + 1
-  return count.claims <= CLAIM_LIMIT
-end
-
-local function dropTakenLead(customerKey)
-  local customer = ns.Customers:Find(customerKey)
-  if not customer or customer.offered or customer.paid > 0 then return end
-  if customer.source == "channel" and customer.status == "lead" then
-    ns.Customers:Drop(customer, L["another PortalShop mage has them"])
-    ns.Changed()
-  end
-end
-
-local function dropTakenOrder(customerKey)
-  local key = string.match(customerKey, "^" .. SUPPLY_PREFIX .. "(.+)$")
-  local order = key and ns.Supplies:Find(key)
-  if order and order.source == "channel" and not order.offered then ns.Supplies:Remove(order) end
-end
-
-local function onClaim(sender, key, customerKey, where)
-  if type(customerKey) ~= "string" or #customerKey > KEY_MAX then return end
-  local peer = peers[key]
-  local anywhere = where == PICKUP_CLAIM and peer ~= nil and peer.open and sameSide(peer)
-  if not anywhere and (where ~= city() or not openHere(peer, where)) then return end
-  if not withinLimit(key) then return end
-  peer.at = GetTime()
-  claims[customerKey] = { name = sender, at = GetTime() }
-  dropTakenLead(customerKey)
-  dropTakenOrder(customerKey)
-end
-
 local function reportsAllowed(key)
   local now = GetTime()
   local count = reportCounts[key]
@@ -272,8 +212,6 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   if distribution == "GUILD" then ns.Trust.SawGuild(key, sender) end
   if kind == "hello" then
     onHello(sender, key, distribution, a, b, c, d, e)
-  elseif kind == "claim" and protocol == PROTOCOL then
-    onClaim(sender, key, a, b)
   elseif kind == "reports" or kind == "unreport" then
     onReports(sender, key, kind, a, distribution)
   elseif kind == "want" and distribution == "WHISPER" then
@@ -302,29 +240,6 @@ function Sync:WithdrawReports(keys)
   return broadcast("unreport", keys)
 end
 
-function Sync.SupplyKey(customerKey)
-  return SUPPLY_PREFIX .. customerKey
-end
-
-function Sync:ClaimedBy(customerKey)
-  local claim = claims[customerKey]
-  if not claim or not wanted then return nil end
-  if GetTime() - claim.at > CLAIM_TTL then
-    claims[customerKey] = nil
-    return nil
-  end
-  return claim.name
-end
-
-function Sync:Claim(customerKey, pickup)
-  local id, here = channelId(), pickup and PICKUP_CLAIM or city()
-  if not id or not here then return end
-  local now = GetTime()
-  if sentClaims[customerKey] and now - sentClaims[customerKey] < CLAIM_RESEND then return end
-  sentClaims[customerKey] = now
-  send("CHANNEL", id, "ALERT", "claim", customerKey, here)
-end
-
 function Sync:PeersHere()
   local here = city()
   if not here or not wanted then return 0 end
@@ -335,8 +250,8 @@ function Sync:PeersHere()
   return count
 end
 
-local function rank(customerKey, mageKey)
-  local text, hash = customerKey .. "\n" .. mageKey, 5381
+local function rank(salt, mageKey)
+  local text, hash = salt .. "\n" .. mageKey, 5381
   for i = 1, #text do hash = (hash * 33 + string.byte(text, i)) % RANK_MOD end
   return hash
 end
@@ -346,21 +261,6 @@ Sync.SameSide = sameSide
 
 function Sync.Peers()
   return peers
-end
-
-function Sync:AnswersFirst(customerKey)
-  local here = city()
-  if not here or not wanted or type(customerKey) ~= "string" then return true end
-  local now, mine = GetTime(), rank(customerKey, ns.playerKey or "")
-  for key, peer in pairs(peers) do
-    if now - peer.at <= PEER_TTL and openHere(peer, here) and rank(customerKey, key) < mine then return false end
-  end
-  return true
-end
-
-function Sync:Jitter(customerKey)
-  if self:AnswersFirst(customerKey) then return 0 end
-  return FIRST_WAIT + math.random() * JITTER
 end
 
 function Sync:OnPortalsChanged()

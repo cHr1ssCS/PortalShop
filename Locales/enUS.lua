@@ -164,7 +164,6 @@ L["took the portal without paying"] = true
 L["%s took your portal to %s without paying. Blocked. Click here to undo."] = true
 L["%s is no longer blocked."] = true
 L["PortalShop %s is out, you have %s. Get it from CurseForge."] = true
-L["another PortalShop mage has them"] = true
 L["%s: city unclear. Click the city in the row."] = true
 L["ignored: food and water are off"] = true
 L["food and water order"] = true
