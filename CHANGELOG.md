@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Other PortalShop mages no longer hold you back. Every mage answers a chat request at once, and the fastest gets the customer. Before, one mage was picked for each customer and the rest waited, so some mages lost almost every customer.
+
 ## 4.6.0
 
 - Chat reading rebuilt. "port?", "lf mage uc", "wtb uc", "mage tb", "how much is a port", "ud port" and typos like "prot uc" get picked up now. Ads, group searches and small talk are skipped better.

@@ -23,8 +23,8 @@ me". If the route starts in a city you're not in, it's ignored, unless you sell 
 from another city gets a whisper that you're elsewhere and is taken off the list, or offered a pickup if
 you sell them.
 
-When other PortalShop mages are in your city, one of them is picked for each customer and answers at
-once. The others wait a moment and leave the customer alone once that mage has them.
+Other PortalShop mages in your city don't hold you back. Every mage answers at once, and the fastest
+gets the customer.
 
 Pickups take you to people in other cities and in inn towns like Gadgetzan or Booty Bay. Turn on "Pick up
 people from other cities" and keep a Scroll of Liminal Passage in your bags. They get your pickup price
