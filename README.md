@@ -23,6 +23,10 @@ me". If the route starts in a city you're not in, it's ignored, unless you sell 
 from another city gets a whisper that you're elsewhere and is taken off the list, or offered a pickup if
 you sell them.
 
+Requests for lockpicking, lockboxes or enchants are skipped. Add your own words on the Chat page, one per
+line, like "water" if you can't make the water people ask for. Anyone new whose request has one of them is
+skipped, and the log says which word did it. Customers you already have are never skipped for it.
+
 Other PortalShop mages in your city don't hold you back. Every mage answers at once, and the fastest
 gets the customer.
 
@@ -52,9 +56,9 @@ they're free. Someone from chat who is already in a group most likely got a port
 alone, and so is someone who declined your invite, for 30 minutes.
 
 Every whisper it sends can be rewritten on the Whispers page, where you also see what the customer gets
-with your price and city filled in. Write more than one line and a random one goes out each time. Whispers
-that only confirm or thank can be turned off, down to one whisper per sale. So can the one asking for the
-rest of a short payment.
+with your price and city filled in. Write more than one line and a random one goes out each time. Every
+whisper can be turned off. The ones customers rely on, like the offer or the one asking where to, say so
+next to the switch. With the offer whisper off, unsure asks from chat are only listed in your window.
 
 ![Whispers page](docs/screenshots/whispers.png)
 
