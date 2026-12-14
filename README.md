@@ -147,9 +147,9 @@ It only reads English, and it knows which city you're in by the English name.
 
 While you're online PortalShop sits in a hidden channel, PortalShopSync, to talk to other PortalShop
 mages, with the shop open or closed. It sends your PortalShop version, your faction, the layer you're on,
-the city you're in and whether your shop is open. Once after login it also tells your guild which version
-you run, so you hear about updates. Players you report for not paying go to that channel and
-your guild, with the reason, the city and the time.
+the city you're in, whether your shop is open and whether you share blocks. Once after login it also tells
+your guild which version you run, so you hear about updates. Players you report for not paying go to that
+channel and your guild, with the reason, the city and the time.
 
 The channel only reaches mages on your layer. Right after login PortalShop asks it for the reports you
 missed, and one mage there answers for everyone. To reach the other layers, one mage per channel is picked
@@ -160,8 +160,12 @@ other layers by itself. Mages of the other faction are never asked. If one of th
 "No player named" line is hidden, and that mage is left alone for an hour, then longer each time.
 
 A report passed on from another mage only blocks if you trust both the mage who made it and the one who
-passed it on. Nothing else is sent, and nothing of it shows in public chat. This is always on: the more
+passed it on. Nothing else is sent, and nothing of it shows in public chat. Please keep it on: the more
 mages share, the fewer freeloaders get a free portal. To keep someone off it for yourself, unblock them.
+
+If you want no part in it, turn off Share blocks with other PortalShop mages on the Shop page. Reports
+from other mages then count for nothing for you, your own catches stay with you, and you neither ask nor
+answer other mages. A report you shared before is still taken back when you unblock that player.
 
 `/ps log` keeps the last 300 messages it looked at, what it decided and why, and what became of each
 customer: joined, paid, declined, in another group. The same line from the same player within ten

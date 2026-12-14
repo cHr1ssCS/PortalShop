@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Other PortalShop mages no longer hold you back. Every mage answers a chat request at once, and the fastest gets the customer. Before, one mage was picked for each customer and the rest waited, so some mages lost almost every customer.
+- New switch on the Shop page under Mage network: Share blocks with other PortalShop mages. It's on and should stay on. Off, reports from other mages count for nothing for you and your own catches aren't passed on. The Blocked players page says so while it's off.
 
 ## 4.6.0
 
