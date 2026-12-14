@@ -147,9 +147,8 @@ It only reads English, and it knows which city you're in by the English name.
 
 While you're online PortalShop sits in a hidden channel, PortalShopSync, to talk to other PortalShop
 mages, with the shop open or closed. It sends your PortalShop version, your faction, the layer you're on,
-the city you're in, whether your shop is open, and the names of the customers you invite or send an offer
-to. Mages in the same city then leave those customers alone. Once after login it also tells your guild
-which version you run, so you hear about updates. Players you report for not paying go to that channel and
+the city you're in and whether your shop is open. Once after login it also tells your guild which version
+you run, so you hear about updates. Players you report for not paying go to that channel and
 your guild, with the reason, the city and the time.
 
 The channel only reaches mages on your layer. Right after login PortalShop asks it for the reports you
