@@ -98,7 +98,7 @@ local TIP_WHISPERS = {
   supplyAdded = { L["I add {goods} too. It goes into the same trade."] },
 }
 
-local OPTIONAL = {
+local SPARE = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
   tipThanks = true,
   short = true, supplyAdded = true, supplyThanks = true, wrongCity = true, pickup = true,
@@ -279,16 +279,16 @@ local function silenced()
   return ns.db.profile.whisperOff
 end
 
-function Messages:CanTurnOff(key)
-  return OPTIONAL[key] == true
+function Messages:Needed(key)
+  return WHISPERS[key] ~= nil and not SPARE[key]
 end
 
 function Messages:IsOn(key)
-  return not OPTIONAL[key] or not silenced()[key]
+  return not silenced()[key]
 end
 
 function Messages:Turn(key, on)
-  if OPTIONAL[key] then silenced()[key] = not on or nil end
+  if WHISPERS[key] then silenced()[key] = not on or nil end
 end
 
 function Messages:Pump()

@@ -473,7 +473,7 @@ L["Leave empty for the built-in lines. {cities}, {price}, {where}, {supplies} an
 L["Next ad"] = true
 L["Your own ad line"] = true
 L["Send this whisper"] = true
-L["Always sent. Customers need it to get their portal."] = true
+L["Send this whisper, customers rely on it"] = true
 L["Text"] = true
 L["One wording per line. A random one is sent."] = true
 L["They get"] = true

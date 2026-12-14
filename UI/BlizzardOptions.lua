@@ -161,18 +161,14 @@ local function data()
 end
 
 local function whisperArgs(key, hint)
-  local function optional() return ns.Messages:CanTurnOff(key) end
+  local needed = ns.Messages:Needed(key)
   return {
     hint = { type = "description", order = 1, fontSize = "medium", name = hint },
     on = {
-      type = "toggle", order = 2, width = "full", name = L["Send this whisper"],
-      hidden = function() return not optional() end,
+      type = "toggle", order = 2, width = "full",
+      name = needed and L["Send this whisper, customers rely on it"] or L["Send this whisper"],
       get = function() return ns.Messages:IsOn(key) end,
       set = function(_, on) fromHere(Settings.TurnMessage, key, on) end,
-    },
-    always = {
-      type = "description", order = 3, hidden = optional,
-      name = L["Always sent. Customers need it to get their portal."],
     },
     text = {
       type = "input", order = 4, width = "full", multiline = WHISPER_LINES,

@@ -59,12 +59,11 @@ end
 
 local function showEditor()
   local entry = entryFor(selected)
-  local optional = ns.Messages:CanTurnOff(selected)
+  local needed = ns.Messages:Needed(selected)
   editor.title:SetText(entry.text)
   editor.hint:SetText(entry.hint)
-  editor.switch:SetShown(optional)
-  editor.always:SetShown(not optional)
-  if optional then editor.switch.Set(ns.Messages:IsOn(selected)) end
+  editor.switch.line:SetText(needed and L["Send this whisper, customers rely on it"] or L["Send this whisper"])
+  editor.switch.Set(ns.Messages:IsOn(selected))
   if not editor.box:HasFocus() then editor.box:SetText(ns.Messages:Text(selected)) end
   editor.fills:SetText(Settings.MessageFills(selected))
   showLive()
@@ -140,9 +139,6 @@ local function header(col)
   editor.switch = UI.Switch(col.parent, EDITOR_WIDTH + 12, Kit.SWITCH_HEIGHT, L["Send this whisper"])
   editor.switch:SetPoint("TOPLEFT", col.x - 6, -col.y)
   editor.switch:SetScript("OnClick", function() Settings.TurnMessage(selected, not ns.Messages:IsOn(selected)) end)
-  editor.always = UI.Wrapped(UI.Label(col.parent, 13, C.faint), EDITOR_WIDTH)
-  editor.always:SetPoint("TOPLEFT", col.x, -(col.y + 8))
-  editor.always:SetText(L["Always sent. Customers need it to get their portal."])
   col:Take(Kit.SWITCH_HEIGHT + 12)
 end
 
