@@ -227,12 +227,31 @@ local function supplies()
   return { type = "group", name = L["Food & water"], order = 40, args = args }
 end
 
+local function chat()
+  return {
+    type = "group", name = L["Chat"], order = 50,
+    args = {
+      ignoreWords = {
+        type = "input", order = 1, width = "full", multiline = WHISPER_LINES,
+        name = L["Ignore chat with these words"],
+        desc = L["One word or phrase per line. Chat with one of them is skipped and shows in the log."],
+        get = function() return profile().ignoreWords end,
+        set = function(_, text) Settings.SetIgnoreWords(text) changed() end,
+      },
+      builtIn = {
+        type = "description", order = 2, fontSize = "medium",
+        name = L["Lockpick, lockbox and enchant requests are always skipped, so are trainers, boats and zeppelins."],
+      },
+    },
+  }
+end
+
 local function options()
   return {
     type = "group",
     name = ns.NAME,
     childGroups = "tab",
-    args = { shop = shop(), whispers = whispers(), ads = ads(), supplies = supplies() },
+    args = { shop = shop(), whispers = whispers(), ads = ads(), supplies = supplies(), chat = chat() },
   }
 end
 
