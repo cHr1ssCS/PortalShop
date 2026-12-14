@@ -78,26 +78,12 @@ end
 local function take(request)
   local key, sender, message = request.key, request.sender, request.message
   if not ns.Session:IsOpen() or Customers:Find(key) then return end
-  local claimer = ns.Sync:ClaimedBy(key)
-  if claimer then
-    log(sender, message, string.format(L["ignored: %s has them"], claimer))
-    return
-  end
   local customer = Customers:Add(sender, "channel", request.class)
   if request.place then ns.Pickup:Mark(customer, request.place, request.origin) end
   customer.dest = request.dest or customer.dest
   if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
   log(sender, message, ns.Chat.OutcomeText(approach(customer, key, request.nearby, request.sure), customer))
   ns.Changed()
-end
-
-local function later(fn, request)
-  local delay = ns.Sync:Jitter(request.claim or request.key)
-  if delay == 0 then
-    fn(request)
-  else
-    C_Timer.After(delay, function() fn(request) end)
-  end
 end
 
 local function inStock(order)
@@ -125,11 +111,6 @@ end
 local function takeSupply(request)
   local key, sender, message = request.key, request.sender, request.message
   if not ns.Session:IsOpen() or not ns.Supplies:On() or ns.Supplies:Find(key) then return end
-  local claimer = ns.Sync:ClaimedBy(ns.Sync.SupplyKey(key))
-  if claimer then
-    log(sender, message, string.format(L["ignored: %s has them"], claimer))
-    return
-  end
   local order = ns.Supplies:Add(sender, "channel", request.class, request.supply)
   if not order then return end
   log(sender, message, offerSupply(order, key))
@@ -142,9 +123,8 @@ local function supplyRequest(parsed, msg)
   elseif not ns.Supplies:On() then
     log(msg.sender, msg.text, L["ignored: food and water are off"])
   elseif not ns.Supplies:Find(msg.key) then
-    later(takeSupply, {
+    takeSupply({
       message = msg.text, sender = msg.sender, key = msg.key, supply = parsed.supply, class = msg.class,
-      claim = ns.Sync.SupplyKey(msg.key),
     })
   end
 end
@@ -156,7 +136,7 @@ local function portalRequest(parsed, msg, sure)
     log(msg.sender, msg.text, skip)
     return
   end
-  later(take, {
+  take({
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
     nearby = msg.nearby or (parsed.origin ~= nil and not place), supply = parsed.supply, place = place,
     origin = origin, sure = sure,

@@ -184,7 +184,6 @@ L["listed, offer waits: you are on a pickup"] = true
 L["listed, offer waits: a portal is open"] = true
 L["offer sent"] = true
 L["listed"] = true
-L["ignored: %s has them"] = true
 L["listed, none in your bags"] = true
 L["no scroll left, dropped"] = true
 L["paid %s"] = true
