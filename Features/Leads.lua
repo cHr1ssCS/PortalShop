@@ -40,8 +40,24 @@ local function reachable(parsed, place)
   return ns.Pickup:Sells(parsed.dest)
 end
 
+function Leads.IgnoreList()
+  local list = {}
+  for line in string.gmatch(ns.db.profile.ignoreWords or "", "[^\n]+") do
+    local phrase = string.match(line, "^%s*(.-)%s*$")
+    if phrase ~= "" then list[#list + 1] = phrase end
+  end
+  return list
+end
+
+function Leads.IgnoredBy(text)
+  local phrase = Parser.Mentions(text, Leads.IgnoreList())
+  return phrase and string.format(L["ignored: has \"%s\""], phrase) or nil
+end
+
 local function skipReason(parsed, msg, place)
   if isMage(msg) then return L["ignored: sender is a mage"] end
+  local ignored = Leads.IgnoredBy(msg.text)
+  if ignored then return ignored end
   if declinedRecently(msg.key) then return L["ignored: declined your invite"] end
   if place and not ns.Pickup:Ready() then return string.format(L["ignored: starts in %s"], place) end
   if parsed.dest and not reachable(parsed, place) then return L["ignored: city not offered"] end
@@ -119,8 +135,11 @@ local function takeSupply(request)
 end
 
 local function supplyRequest(parsed, msg)
+  local ignored = Leads.IgnoredBy(msg.text)
   if isMage(msg) then
     log(msg.sender, msg.text, L["ignored: sender is a mage"])
+  elseif ignored then
+    log(msg.sender, msg.text, ignored)
   elseif not ns.Supplies:On() then
     log(msg.sender, msg.text, L["ignored: food and water are off"])
   elseif not ns.Supplies:Find(msg.key) then

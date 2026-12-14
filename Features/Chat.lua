@@ -195,6 +195,11 @@ function Chat:OnWhisper(msg)
     log("whisper", msg.sender, msg.text, L["ignored: sender is a mage"])
     return
   end
+  local ignored = not customer and ns.Leads.IgnoredBy(msg.text)
+  if ignored then
+    log("whisper", msg.sender, msg.text, ignored)
+    return
+  end
   if parsed.summon then return summonWhisper(customer, msg) end
   if customer then ns.Pickup:Heard(customer) end
   if parsed.supply and (supplyOnly(parsed) or not portals) then

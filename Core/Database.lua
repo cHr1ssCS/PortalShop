@@ -39,6 +39,7 @@ local DEFAULTS = {
     retryBusy = true,
     paidSound = true,
     network = true,
+    ignoreWords = "",
     adEvery = 60,
     adText = "",
     runeWarn = 5,

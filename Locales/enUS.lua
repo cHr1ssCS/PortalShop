@@ -176,6 +176,7 @@ L["sells summons, dropped"] = true
 L["ignored: sender is a mage"] = true
 L["declined the invite"] = true
 L["ignored: declined your invite"] = true
+L["ignored: has \"%s\""] = true
 L["ignored: starts in %s"] = true
 L["ignored: city not offered"] = true
 L["invited"] = true

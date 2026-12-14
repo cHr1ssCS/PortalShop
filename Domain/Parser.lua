@@ -405,3 +405,12 @@ end
 function Parser.Words(text)
   return (tokens(text))
 end
+
+function Parser.Mentions(text, phrases)
+  local _, spaced = tokens(text)
+  for _, phrase in ipairs(phrases) do
+    local _, wanted = tokens(phrase)
+    if string.find(wanted, "%w") and string.find(spaced, wanted, 1, true) then return phrase end
+  end
+  return nil
+end
