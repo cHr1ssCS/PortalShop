@@ -89,8 +89,9 @@ Sync.ChannelId = channelId
 Sync.PEER_TTL = PEER_TTL
 
 local function hello(distribution, target, open, priority)
-  local faction, layer = ns.Faction(), ns.Layer.Current()
-  send(distribution, target, priority or "NORMAL", "hello", ns.AddonVersion(), city(), open == true, faction, layer)
+  local faction, layer, network = ns.Faction(), ns.Layer.Current(), ns.Reports.On()
+  send(distribution, target, priority or "NORMAL", "hello", ns.AddonVersion(), city(), open == true, faction, layer,
+    network)
 end
 
 local function helloChannel()
@@ -162,9 +163,9 @@ local function answerGreeting(sender, key, version)
   hello("WHISPER", sender, ns.Session:IsOpen())
 end
 
-local function onHello(sender, key, distribution, version, where, open, faction, layer)
+local function onHello(sender, key, distribution, version, where, open, faction, layer, network)
   noteVersion(version)
-  ns.Trust.Heard(key, sender, faction, layer)
+  ns.Trust.Heard(key, sender, faction, layer, network)
   if distribution ~= "CHANNEL" then
     answerGreeting(sender, key, version)
     return
@@ -174,7 +175,7 @@ local function onHello(sender, key, distribution, version, where, open, faction,
   local fresh = open == true and where == city() and not openHere(peers[key], where)
   peers[key] = {
     name = sender, city = where, open = open == true, at = GetTime(), faction = ns.Trust.Faction(key),
-    layer = ns.Trust.Layer(key), version = version,
+    layer = ns.Trust.Layer(key), version = version, network = network ~= false,
   }
   if fresh and GetTime() - helloAt > HELLO_GAP then helloChannel() end
 end
@@ -202,7 +203,7 @@ end
 function Sync:OnCommReceived(_, text, distribution, sender)
   sender = ns.Text(sender)
   if not sender or type(text) ~= "string" then return end
-  local ok, kind, protocol, session, a, b, c, d, e = self:Deserialize(text)
+  local ok, kind, protocol, session, a, b, c, d, e, f = self:Deserialize(text)
   if not ok or type(protocol) ~= "number" or type(session) ~= "string" or session == SESSION then return end
   if distribution == "CHANNEL" and not wanted then return end
   local key = ns.Key(sender)
@@ -211,7 +212,7 @@ function Sync:OnCommReceived(_, text, distribution, sender)
   ns.Trust.Back(key)
   if distribution == "GUILD" then ns.Trust.SawGuild(key, sender) end
   if kind == "hello" then
-    onHello(sender, key, distribution, a, b, c, d, e)
+    onHello(sender, key, distribution, a, b, c, d, e, f)
   elseif not ns.Reports.On() then
     return
   elseif kind == "reports" or kind == "unreport" then
@@ -267,6 +268,14 @@ end
 
 function Sync:OnPortalsChanged()
   if greeted and city() ~= helloCity then helloChannel() end
+end
+
+function Sync:NetworkChanged()
+  if greeted then helloChannel() end
+  if ns.InGuild() then hello("GUILD", nil, ns.Session:IsOpen()) end
+  if not ns.Reports.On() then return end
+  ns.Group:EnforceReports()
+  ns.Relay:AskSoon()
 end
 
 function Sync:OnLayerChanged()

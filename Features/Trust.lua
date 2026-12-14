@@ -86,12 +86,13 @@ local function label(value)
   return type(value) == "string" and #value > 0 and #value <= LABEL_MAX and value or nil
 end
 
-function Trust.Heard(key, name, faction, layer)
+function Trust.Heard(key, name, faction, layer, network)
   if not key or key == ns.playerKey then return end
   local mage = record(key, name)
   mage.heard = time()
   mage.faction = label(faction) or mage.faction
   if label(layer) then mage.layer = layer end
+  mage.off = network == false or nil
 end
 
 function Trust.Told(key, name, faction, layer, at)

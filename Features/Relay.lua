@@ -48,6 +48,7 @@ end
 
 local function networked(peer, now)
   return now - peer.at <= ns.Sync.PEER_TTL and ns.Sync.SameSide(peer) and atLeast(peer.version, NET_VERSION)
+    and peer.network ~= false
 end
 
 local function askChannel()
@@ -108,7 +109,9 @@ local function rested(key, now)
 end
 
 local function reachable(key, mage, now, side, peers)
-  if key == ns.playerKey or not side or mage.faction ~= side or type(mage.name) ~= "string" then return false end
+  if key == ns.playerKey or not side or mage.faction ~= side or type(mage.name) ~= "string" or mage.off then
+    return false
+  end
   if type(mage.heard) ~= "number" or time() - mage.heard > BOOK_SECONDS then return false end
   local peer = peers[key]
   if peer and now - peer.at <= ns.Sync.PEER_TTL then return false end
@@ -141,7 +144,7 @@ local function sample(exceptKey)
   if not side then return list end
   for key, mage in pairs(ns.Trust.Book()) do
     local fresh = type(mage.heard) == "number" and time() - mage.heard <= GOSSIP_FRESH
-    if key ~= exceptKey and fresh and mage.faction == side and type(mage.name) == "string"
+    if key ~= exceptKey and fresh and mage.faction == side and type(mage.name) == "string" and not mage.off
       and not ns.Trust.Banned(key) and not ns.Trust.Away(key) then
       list[#list + 1] = { name = mage.name, faction = mage.faction, layer = mage.layer, at = mage.heard }
     end
