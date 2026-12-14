@@ -567,6 +567,7 @@ L["Block"] = true
 L["Blocked by the network"] = true
 L["Reported by other mages, they pay first"] = true
 L["Network: %d PortalShop mages seen this month, %d trusted. %d players reported."] = true
+L["Network is off, so only your own blocks count. The switch is on the Shop page."] = true
 L["Nobody is blocked. Shift-click the X next to a customer to block them."] = true
 L["Shift-click Clear block list to unblock everyone."] = true
 L["Blocked players"] = true

@@ -145,6 +145,9 @@ local function section(which, list, index, y)
 end
 
 local function statusText(reported)
+  if not ns.Reports.On() then
+    return L["Network is off, so only your own blocks count. The switch is on the Shop page."]
+  end
   local seen, trusted = ns.Trust.Counts()
   return string.format(L["Network: %d PortalShop mages seen this month, %d trusted. %d players reported."],
     seen, trusted, reported)
