@@ -8,6 +8,7 @@ local Customers, Parser, Intent = ns.Customers, ns.Parser, ns.Intent
 
 local OFFER_GAP = 1800
 local DECLINE_QUIET = 1800
+local SUPPLY_PREFIX = "supply:"
 
 local offeredAt, declinedAt = {}, {}
 
@@ -69,7 +70,6 @@ local function approach(customer, key, nearby, sure)
     offeredAt[key] = now
     customer.offered = true
     reply(customer, offerTemplate(customer), OFFER_GAP)
-    ns.Sync:Claim(key, customer.pickup)
     return L["offer sent"]
   end
   return L["listed"]
@@ -96,7 +96,7 @@ end
 local function offerSupply(order, key)
   local profile = ns.db.profile
   if not inStock(order) then return L["listed, none in your bags"] end
-  local id, now = ns.Sync.SupplyKey(key), GetTime()
+  local id, now = SUPPLY_PREFIX .. key, GetTime()
   local offers = profile.autoOffer and not profile.quiet
   if not offers or (offeredAt[id] and now - offeredAt[id] <= OFFER_GAP) then
     return L["listed"]
@@ -104,7 +104,6 @@ local function offerSupply(order, key)
   offeredAt[id] = now
   order.offered = true
   reply(order, "supplyOffer", OFFER_GAP)
-  ns.Sync:Claim(id)
   return L["offer sent"]
 end
 
