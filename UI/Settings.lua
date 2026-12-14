@@ -211,6 +211,17 @@ Settings.WINDOW = {
   },
 }
 
+Settings.NETWORK = {
+  {
+    key = "network", text = L["Share blocks with other PortalShop mages"],
+    hint = L["Strongly recommended. Off: their reports don't count for you, and yours aren't passed on."],
+    set = function(on)
+      profile().network = on
+      ns.Sync:NetworkChanged()
+    end,
+  },
+}
+
 Settings.SUPPLIES = {
   {
     key = "supplies", text = L["Sell food and water"],

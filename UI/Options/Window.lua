@@ -34,6 +34,7 @@ local function shopPage(page)
   right:Section(L["Group"], Settings.GROUP)
   right:Section(L["Runes"], Settings.RUNES)
   right:Section(L["Window"], Settings.WINDOW)
+  right:Section(L["Mage network"], Settings.NETWORK)
 end
 
 local function adsPage(page)

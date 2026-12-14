@@ -212,6 +212,7 @@ local function shop()
       group = group(),
       runes = section(L["Runes"], 25, switches(Settings.RUNES, {}, 0)),
       window = section(L["Window"], 40, switches(Settings.WINDOW, {}, 0)),
+      network = section(L["Mage network"], 45, switches(Settings.NETWORK, {}, 0)),
       data = data(),
     }),
   }
