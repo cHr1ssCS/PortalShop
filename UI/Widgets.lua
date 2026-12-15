@@ -125,6 +125,43 @@ function UI.Round(parent, radius, layer, sublevel, inset)
   return shape
 end
 
+local SHADOW = { 0, 0, 0 }
+local SHADOW_CORNERS = {
+  { "BOTTOMRIGHT", "TOPLEFT", 0, 0.5, 0, 0.5 },
+  { "BOTTOMLEFT", "TOPRIGHT", 0.5, 1, 0, 0.5 },
+  { "TOPRIGHT", "BOTTOMLEFT", 0, 0.5, 0.5, 1 },
+  { "TOPLEFT", "BOTTOMRIGHT", 0.5, 1, 0.5, 1 },
+}
+local SHADOW_SIDES = {
+  { "BOTTOMLEFT", "TOPLEFT", "BOTTOMRIGHT", "TOPRIGHT", 0.5, 0.5, 0, 0.5, "SetHeight" },
+  { "TOPLEFT", "BOTTOMLEFT", "TOPRIGHT", "BOTTOMRIGHT", 0.5, 0.5, 0.5, 1, "SetHeight" },
+  { "TOPRIGHT", "TOPLEFT", "BOTTOMRIGHT", "BOTTOMLEFT", 0, 0.5, 0.5, 0.5, "SetWidth" },
+  { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT", 0.5, 1, 0.5, 0.5, "SetWidth" },
+}
+
+function UI.Shadow(frame, spread, alpha, drop)
+  local shape = newShape(frame, "BACKGROUND", -8)
+  local piece = shape.piece
+  for _, spot in ipairs(SHADOW_CORNERS) do
+    local corner = piece(shape.corners, UI.GLOW)
+    corner:SetSize(spread, spread)
+    corner:SetPoint(spot[1], frame, spot[2], 0, -drop)
+    corner:SetTexCoord(spot[3], spot[4], spot[5], spot[6])
+  end
+  for _, spot in ipairs(SHADOW_SIDES) do
+    local side = piece(shape.corners, UI.GLOW)
+    side:SetPoint(spot[1], frame, spot[2], 0, -drop)
+    side:SetPoint(spot[3], frame, spot[4], 0, -drop)
+    side:SetTexCoord(spot[5], spot[6], spot[7], spot[8])
+    side[spot[9]](side, spread)
+  end
+  local middle = piece(shape.rects)
+  middle:SetPoint("TOPLEFT", 0, -drop)
+  middle:SetPoint("BOTTOMRIGHT", 0, -drop)
+  shape:SetColor(SHADOW, alpha)
+  return shape
+end
+
 function UI.Dot(parent, size, layer, color)
   local dot = parent:CreateTexture(nil, layer or "ARTWORK")
   dot:SetTexture(UI.ROUND)
