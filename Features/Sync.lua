@@ -14,6 +14,8 @@ local HEARTBEAT = 300
 local HELLO_GAP = 10
 local JOIN_DELAY = 2
 local SETTLE_DELAY = 15
+local CHANNELS_WAIT = 5
+local CHANNELS_MAX = 90
 local RANK_MOD = 2147483647
 local REPORT_LIMIT = 5
 local REPORT_WINDOW = 60
@@ -30,6 +32,7 @@ local HIDDEN_EVENTS = {
 local peers = {}
 local answered = {}
 local wanted = false
+local channelsWaited, joinTimer = 0, nil
 local greeted = false
 local helloAt = -HELLO_GAP
 local helloCity
@@ -120,8 +123,26 @@ local function beat()
   helloChannel()
 end
 
+local function othersIn()
+  local list = { GetChannelList() }
+  for i = 2, #list, 3 do
+    local name = ns.Text(list[i])
+    if name and not Sync:Owns(name) then return true end
+  end
+  return false
+end
+
 local function join()
-  if wanted then return end
+  if wanted or joinTimer then return end
+  local early = not ns.ChannelId(ns.SYNC_CHANNEL) and not othersIn()
+  if early and channelsWaited < CHANNELS_MAX then
+    channelsWaited = channelsWaited + CHANNELS_WAIT
+    joinTimer = Sync:ScheduleTimer(function()
+      joinTimer = nil
+      join()
+    end, CHANNELS_WAIT)
+    return
+  end
   wanted = true
   if not channelId() and not ns.JoinHiddenChannel(ns.SYNC_CHANNEL) then
     wanted = false
