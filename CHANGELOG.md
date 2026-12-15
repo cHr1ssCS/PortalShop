@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The PortalShop window no longer stays in front of everything. Bags, the trade window and other windows opened after it go in front, and clicking it brings it back.
+
 ## 4.7.1
 
 - The hidden PortalShopSync channel no longer takes /1 and pushes General and Trade back. It now joins after your other channels.
