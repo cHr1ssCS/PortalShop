@@ -2,6 +2,12 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "Russian", text = "PortalShop reads portal requests written in Russian, with the usual city names, slang and case forms like \"порт в шторм\" or \"из айрона в дарнас кто кинет\". Customers who write in Russian get Russian whispers, while your own whisper texts stay as they are. Cyrillic names and text show in a font that has the letters." },
+    },
+  },
+  {
     version = "4.8.0",
     items = {
       { title = "New look for the PortalShop window, now a bit wider", text = "Cut corners, the next portal inside a glowing ring with a slowly turning halo that sweeps round while you cast, a pulsing dot while the shop is open, a button per city that shows who waits, a second line under each customer with their visit, and today, gold per hour and the next ad at the bottom." },
@@ -78,13 +84,6 @@ ns.Changelog = {
     version = "4.2.3",
     items = {
       { title = "Mark yourself no longer leaves you running", text = "A key you hold down while the mark is armed, like W, keeps walking and only marks you once you let go of it. Before, letting go went to the mark and your character kept moving until a reload." },
-    },
-  },
-  {
-    version = "4.2.1",
-    items = {
-      { title = "A pickup trip ends as soon as you arrive in another city", text = "Ads, invites and chat offers go on from there right away, so you can keep selling where you are. A trip to an inn town like Gadgetzan still ends once you are back in your city." },
-      { title = "With Pick up people from other cities off, using a Scroll of Liminal Passage starts no trip and holds nothing back", text = "Turning it off during a trip ends the trip." },
     },
   },
 }

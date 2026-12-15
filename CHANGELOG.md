@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Russian: PortalShop reads portal requests written in Russian, with the usual city names, slang and case forms like "порт в шторм" or "из айрона в дарнас кто кинет". Customers who write in Russian get Russian whispers, while your own whisper texts stay as they are. Cyrillic names and text show in a font that has the letters.
+
 ## 4.8.0
 
 - New look for the PortalShop window, now a bit wider: cut corners, the next portal inside a glowing ring with a slowly turning halo that sweeps round while you cast, a pulsing dot while the shop is open, a button per city that shows who waits, a second line under each customer with their visit, and today, gold per hour and the next ad at the bottom.
