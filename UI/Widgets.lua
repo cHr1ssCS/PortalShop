@@ -13,6 +13,7 @@ local LOGO_ALPHA = 0.8
 local TOOLTIP_BODY = { 0.8, 0.8, 0.8 }
 local COIN_SIZE = 12
 local EDIT_INSET = 10
+local CHAT_FACE = "Fonts\\ARIALN.TTF"
 
 UI.CREDIT_HEIGHT = LOGO_HEIGHT
 
@@ -37,9 +38,43 @@ function UI.Iconize(text)
   return (string.gsub(text, "(%d+)([gsc])%f[^%a]", function(amount, unit) return amount .. COIN_ICONS[unit] end))
 end
 
+function UI.CyrillicFont()
+  local face = ChatFontNormal and ChatFontNormal:GetFont()
+  return face or CHAT_FACE
+end
+
+local function fitFont(region, value)
+  local cyrillic = ns.Russian.Has(value)
+  if cyrillic == region.cyrillic then return end
+  region.cyrillic = cyrillic
+  region:PlainSetFont(cyrillic and UI.CyrillicFont() or region.face, region.size, region.flags)
+end
+
+local function setFont(self, face, size, flags)
+  self.face, self.size, self.flags = face, size, flags
+  return self:PlainSetFont(self.cyrillic and UI.CyrillicFont() or face, size, flags)
+end
+
+local function setText(self, value)
+  fitFont(self, value)
+  return self:PlainSetText(value)
+end
+
+function UI.Readable(region, face, size, flags)
+  region.PlainSetFont, region.PlainSetText = region.SetFont, region.SetText
+  region.SetFont, region.SetText = setFont, setText
+  region.cyrillic = false
+  region:SetFont(face, size, flags or "")
+  return region
+end
+
+function UI.FitFont(region)
+  fitFont(region, region:GetText())
+end
+
 function UI.Label(parent, size, color, face, justify)
   local text = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  text:SetFont(face or UI.BODY_FONT, size or 14, "")
+  UI.Readable(text, face or UI.BODY_FONT, size or 14)
   text:SetJustifyH(justify or "LEFT")
   text:SetWordWrap(false)
   UI.Color(text, color or C.text)
@@ -482,7 +517,8 @@ function UI.EditBox(parent, width, height, size, color)
   box:SetSize(width, height)
   box:SetAutoFocus(false)
   box:SetFontObject("ChatFontNormal")
-  box:SetFont(UI.BODY_FONT, size, "")
+  UI.Readable(box, UI.BODY_FONT, size)
+  box:HookScript("OnTextChanged", UI.FitFont)
   UI.Color(box, color or C.text)
   return box
 end
