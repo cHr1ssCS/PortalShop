@@ -9,31 +9,40 @@ local WhatsNew = ns.addon:NewModule("WhatsNew", "AceEvent-3.0", "AceTimer-3.0")
 ns.WhatsNew = WhatsNew
 
 local NAME = "PortalShopWhatsNew"
-local WIDTH = 460
+local WIDTH = 760
 local PAD = 24
 local INNER = WIDTH - PAD * 2
-local LIST_WIDTH = INNER - 10
-local TEXT_X = 16
-local TEXT_WIDTH = LIST_WIDTH - TEXT_X
+local SIDE = 168
+local GAP = 20
+local PANE_X = PAD + SIDE + GAP
+local PANE_WIDTH = WIDTH - PANE_X - PAD
 local TOP = 76
-local MAX_LIST = 380
-local HEAD_HEIGHT = 30
-local HEAD_GAP = 8
-local ITEM_GAP = 9
-local DOT = 5
+local BODY_HEIGHT = 400
+local ROW_HEIGHT = 40
+local PANE_HEAD = 50
+local LIST_WIDTH = PANE_WIDTH - 12
+local MARK = 6
+local TEXT_X = 18
+local TEXT_WIDTH = LIST_WIDTH - TEXT_X
+local DETAIL_GAP = 3
+local ITEM_GAP = 16
 local CHIP_WIDTH, CHIP_HEIGHT = 34, 16
-local THUMB_GAP = 7
+local THUMB_GAP = 6
 local SCROLL_STEP = 40
 local SWITCH_HEIGHT = 26
 local FOOT_HEIGHT = 34
 local BUTTON_WIDTH, BUTTON_HEIGHT = 96, 30
+local FOOT_TOP = TOP + BODY_HEIGHT + 14
+local HEIGHT = FOOT_TOP + SWITCH_HEIGHT + 8 + FOOT_HEIGHT + PAD - 4
+local HOVER_ALPHA = 0.5
 local SHOW_DELAY = 4
 local MAX_SHOWN = 10
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 0, 80 }
 
-local frame, subtitle, switch, foot, scroll, child, refreshThumb
-local heads, items
-local fresh, open = {}, {}
+local frame, subtitle, switch, scroll, child, refreshThumb, pane
+local rows, items
+local fresh = {}
+local selected
 local pending
 
 local function current()
@@ -69,41 +78,66 @@ end
 
 local refresh
 
-local function buildHead()
-  local head = CreateFrame("Button", nil, child)
-  head:SetSize(LIST_WIDTH, HEAD_HEIGHT)
-  head.version = UI.Title(head, 18, C.text)
-  head.version:SetPoint("LEFT", 0, 0)
-  head.chip = CreateFrame("Frame", nil, head)
-  head.chip:SetSize(CHIP_WIDTH, CHIP_HEIGHT)
-  head.chip:SetPoint("LEFT", head.version, "RIGHT", 8, 0)
-  UI.Paint(head.chip:CreateTexture(nil, "ARTWORK"), C.accent)
-  local chipText = UI.Title(head.chip, 10, C.ground, "CENTER")
-  chipText:SetPoint("CENTER", 0, 0)
-  chipText:SetText(L["NEW"])
-  head.fold = UI.Title(head, 16, C.dim, "RIGHT")
-  head.fold:SetPoint("RIGHT", 0, 0)
-  head.count = UI.Label(head, 12, C.dim, nil, "RIGHT")
-  head.count:SetPoint("RIGHT", head.fold, "LEFT", -8, 0)
-  head.rule = head:CreateTexture(nil, "BORDER")
-  head.rule:SetHeight(1)
-  UI.Paint(head.rule, C.edge)
-  head:HookScript("OnEnter", function() UI.Color(head.fold, C.text) end)
-  head:HookScript("OnLeave", function() UI.Color(head.fold, C.dim) end)
-  head:SetScript("OnClick", function(self)
-    open[self.key] = not open[self.key]
-    refresh()
+local function newChip(parent)
+  local chip = CreateFrame("Frame", nil, parent)
+  chip:SetSize(CHIP_WIDTH, CHIP_HEIGHT)
+  UI.Paint(chip:CreateTexture(nil, "ARTWORK"), C.accent)
+  local text = UI.Title(chip, 10, C.ground, "CENTER")
+  text:SetPoint("CENTER", 0, 0)
+  text:SetText(L["NEW"])
+  return chip
+end
+
+local function pick(version)
+  selected = version
+  scroll:SetVerticalScroll(0)
+  refresh()
+end
+
+local function paintRow(row)
+  local on = row.key == selected
+  row.bg:SetColor(C.surface, on and 1 or row.hover and HOVER_ALPHA or 0)
+  row.bar:SetShown(on)
+  UI.Color(row.version, on and C.text or C.soft)
+end
+
+local function buildRow()
+  local row = CreateFrame("Button", nil, frame)
+  row:SetSize(SIDE, ROW_HEIGHT)
+  row.bg = UI.Box(row)
+  row.bar = row:CreateTexture(nil, "ARTWORK")
+  row.bar:SetPoint("TOPLEFT")
+  row.bar:SetPoint("BOTTOMLEFT")
+  row.bar:SetWidth(3)
+  UI.Paint(row.bar, C.accent)
+  row.version = UI.Title(row, 16, C.soft)
+  row.version:SetPoint("TOPLEFT", 14, -4)
+  row.count = UI.Label(row, 11, C.dim)
+  row.count:SetPoint("TOPLEFT", row.version, "BOTTOMLEFT", 0, -1)
+  row.chip = newChip(row)
+  row.chip:SetPoint("RIGHT", -10, 0)
+  row:HookScript("OnEnter", function(self)
+    self.hover = true
+    paintRow(self)
   end)
-  return head
+  row:HookScript("OnLeave", function(self)
+    self.hover = false
+    paintRow(self)
+  end)
+  row:SetScript("OnClick", function(self) pick(self.key) end)
+  return row
 end
 
 local function buildItem()
   local item = CreateFrame("Frame", nil, child)
   item:SetWidth(LIST_WIDTH)
-  item.dot = UI.Dot(item, DOT, "ARTWORK")
-  item.dot:SetPoint("TOPLEFT", 2, -7)
-  item.text = UI.Wrapped(UI.Label(item, 14, C.soft), TEXT_WIDTH)
-  item.text:SetPoint("TOPLEFT", TEXT_X, 0)
+  item.mark = item:CreateTexture(nil, "ARTWORK")
+  item.mark:SetSize(MARK, MARK)
+  item.mark:SetPoint("TOPLEFT", 2, -6)
+  item.title = UI.Wrapped(UI.Title(item, 15, C.text), TEXT_WIDTH)
+  item.title:SetPoint("TOPLEFT", TEXT_X, 0)
+  item.text = UI.Wrapped(UI.Label(item, 13, C.dim), TEXT_WIDTH)
+  item.text:SetPoint("TOPLEFT", item.title, "BOTTOMLEFT", 0, -DETAIL_GAP)
   return item
 end
 
@@ -114,6 +148,7 @@ end
 local function buildSwitch()
   switch = CreateFrame("Button", nil, frame)
   switch:SetSize(INNER, SWITCH_HEIGHT)
+  Place(switch, frame, PAD, FOOT_TOP)
   switch.toggle = UI.Toggle(switch, function()
     ns.db.global.showNews = ns.db.global.showNews == false
     refreshSwitch()
@@ -124,22 +159,32 @@ local function buildSwitch()
   label:SetText(L["Show this after updates"])
 end
 
-local function buildList()
+local function buildPane()
+  pane = {}
+  pane.version = UI.Title(frame, 22, C.text)
+  Place(pane.version, frame, PANE_X, TOP - 2)
+  pane.chip = newChip(frame)
+  pane.chip:SetPoint("LEFT", pane.version, "RIGHT", 10, 0)
+  pane.count = UI.Title(frame, 11, C.accent)
+  Place(pane.count, frame, PANE_X, TOP + 26)
+  local rule = frame:CreateTexture(nil, "BORDER")
+  rule:SetWidth(1)
+  rule:SetPoint("TOPLEFT", PAD + SIDE + GAP / 2, -TOP)
+  rule:SetHeight(BODY_HEIGHT)
+  UI.Paint(rule, C.line)
   scroll = CreateFrame("ScrollFrame", nil, frame)
-  scroll:SetPoint("TOPLEFT", PAD, -TOP)
-  scroll:SetSize(LIST_WIDTH, MAX_LIST)
+  Place(scroll, frame, PANE_X, TOP + PANE_HEAD, LIST_WIDTH, BODY_HEIGHT - PANE_HEAD)
   UI.Scroll(scroll, SCROLL_STEP)
   child = CreateFrame("Frame", nil, scroll)
   child:SetSize(LIST_WIDTH, 1)
   scroll:SetScrollChild(child)
   refreshThumb = UI.ScrollThumb(scroll, THUMB_GAP)
-  heads = UI.Pool(buildHead)
   items = UI.Pool(buildItem)
 end
 
 local function build()
   frame = CreateFrame("Frame", NAME, UIParent)
-  frame:SetSize(WIDTH, 300)
+  frame:SetSize(WIDTH, HEIGHT)
   frame:SetPoint(unpack(DEFAULT_POINT))
   frame:SetFrameStrata("DIALOG")
   frame:SetToplevel(true)
@@ -150,10 +195,12 @@ local function build()
     { left = PAD, size = 22, top = -26, kicker = L["Changelog"] })
   subtitle = UI.Title(frame, 11, C.dim)
   subtitle:SetPoint("TOPLEFT", PAD, -52)
-  buildList()
+  rows = UI.Pool(buildRow)
+  buildPane()
   buildSwitch()
-  foot = CreateFrame("Frame", nil, frame)
+  local foot = CreateFrame("Frame", nil, frame)
   foot:SetSize(INNER, FOOT_HEIGHT)
+  Place(foot, frame, PAD, FOOT_TOP + SWITCH_HEIGHT + 8)
   local credit = UI.Credit(foot)
   credit:SetPoint("LEFT", 0, 0)
   local done = UI.Button(foot, L["Got it"], BUTTON_WIDTH, BUTTON_HEIGHT, C.accent, C.ground)
@@ -162,67 +209,61 @@ local function build()
   frame:Hide()
 end
 
-local function showHead(entry, y)
-  local head = heads.Get()
-  local new = fresh[entry.version] == true
-  head.key = entry.version
-  head.version:SetText(entry.version)
-  UI.Color(head.version, new and C.text or C.soft)
-  head.chip:SetShown(new)
-  head.count:SetText(changesText(#entry.items))
-  head.fold:SetText(open[entry.version] and "-" or "+")
-  head.rule:ClearAllPoints()
-  head.rule:SetPoint("LEFT", new and head.chip or head.version, "RIGHT", 10, 0)
-  head.rule:SetPoint("RIGHT", head.count, "LEFT", -10, 0)
-  Place(head, child, 0, y)
-  return y + HEAD_HEIGHT + HEAD_GAP
+local function showRows(log)
+  rows.Reset()
+  local shown, used = nil, {}
+  for i, entry in ipairs(log) do
+    local row = rows.Get()
+    used[i] = row
+    row.key = entry.version
+    row.version:SetText(entry.version)
+    row.count:SetText(changesText(#entry.items))
+    row.chip:SetShown(fresh[entry.version] == true)
+    Place(row, frame, PAD, TOP + (i - 1) * ROW_HEIGHT)
+    if entry.version == selected then shown = entry end
+  end
+  shown = shown or log[1]
+  selected = shown.version
+  for _, row in ipairs(used) do paintRow(row) end
+  return shown
 end
 
-local function showItems(entry, y)
+local function showItems(entry)
+  items.Reset()
   local new = fresh[entry.version] == true
-  for _, text in ipairs(entry.items) do
+  local y = 0
+  for _, change in ipairs(entry.items) do
     local item = items.Get()
-    item.text:SetText(text)
-    UI.Tint(item.dot, new and C.accent or C.faint)
-    UI.Color(item.text, new and C.soft or C.dim)
-    local height = item.text:GetStringHeight() or 16
+    local detail = change.text ~= ""
+    item.title:SetText(change.title)
+    item.text:SetText(change.text)
+    item.text:SetShown(detail)
+    UI.Paint(item.mark, new and C.accent or C.faint)
+    local height = item.title:GetStringHeight() or 16
+    if detail then height = height + DETAIL_GAP + (item.text:GetStringHeight() or 14) end
     Place(item, child, 0, y, LIST_WIDTH, height)
     y = y + height + ITEM_GAP
   end
-  return y + 6
+  return y
 end
 
 refresh = function()
-  heads.Reset()
-  items.Reset()
   local version = current()
   subtitle:SetText(string.upper(version and string.format(L["Version %s"], version) or L["Development build"]))
-  local y = 0
-  for _, entry in ipairs(WhatsNew.Log(version)) do
-    y = showHead(entry, y)
-    if open[entry.version] then y = showItems(entry, y) end
-  end
-  local height = math.min(MAX_LIST, math.max(1, y))
-  child:SetHeight(math.max(1, y))
-  scroll:SetHeight(height)
-  scroll:SetVerticalScroll(math.min(scroll:GetVerticalScroll() or 0, math.max(0, y - height)))
+  local entry = showRows(WhatsNew.Log(version))
+  pane.version:SetText(entry.version)
+  pane.chip:SetShown(fresh[entry.version] == true)
+  pane.count:SetText(string.upper(changesText(#entry.items)))
+  child:SetHeight(math.max(1, showItems(entry)))
   refreshThumb()
-  local bottom = TOP + height + 14
-  Place(switch, frame, PAD, bottom)
   refreshSwitch()
-  Place(foot, frame, PAD, bottom + SWITCH_HEIGHT + 8)
-  frame:SetHeight(bottom + SWITCH_HEIGHT + 8 + FOOT_HEIGHT + PAD - 4)
 end
 
 local function mark(list)
   wipe(fresh)
-  wipe(open)
-  for _, entry in ipairs(list) do
-    fresh[entry.version] = true
-    open[entry.version] = true
-  end
-  local newest = WhatsNew.Log(current())[1]
-  if newest then open[newest.version] = true end
+  for _, entry in ipairs(list) do fresh[entry.version] = true end
+  local first = list[1] or WhatsNew.Log(current())[1]
+  selected = first and first.version
 end
 
 function WhatsNew:Show(list)
@@ -244,8 +285,8 @@ function WhatsNew:IsNew(version)
   return fresh[version] == true
 end
 
-function WhatsNew:IsOpen(version)
-  return open[version] == true
+function WhatsNew:Selected()
+  return selected
 end
 
 function WhatsNew:ShowPending()

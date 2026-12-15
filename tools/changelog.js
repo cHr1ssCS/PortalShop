@@ -14,6 +14,18 @@ function plain(text) {
     .trim();
 }
 
+const SENTENCE_END = /[.!](?=\s+["'(/A-Z])/;
+
+function split(text) {
+  const colon = text.indexOf(": ");
+  const stop = text.search(SENTENCE_END);
+  const atColon = colon > 0 && (stop < 0 || colon < stop);
+  if (!atColon && stop < 0) return { title: text.replace(/[.!]$/, ""), text: "" };
+  const cut = atColon ? colon : stop;
+  const rest = text.slice(cut + 1).trim();
+  return { title: text.slice(0, cut), text: rest.charAt(0).toUpperCase() + rest.slice(1) };
+}
+
 function parse(markdown) {
   const versions = [];
   let current, item;
@@ -33,7 +45,7 @@ function parse(markdown) {
     }
   }
   return versions
-    .map((entry) => ({ version: entry.version, items: entry.items.map((parts) => plain(parts.join(" "))) }))
+    .map((entry) => ({ version: entry.version, items: entry.items.map((parts) => split(plain(parts.join(" ")))) }))
     .filter((entry) => entry.items.length > 0);
 }
 
@@ -46,7 +58,9 @@ function build() {
   const lines = ["local _, ns = ...", "", "ns.Changelog = {"];
   for (const entry of versions) {
     lines.push("  {", `    version = ${quote(entry.version)},`, "    items = {");
-    for (const text of entry.items) lines.push(`      ${quote(text)},`);
+    for (const item of entry.items) {
+      lines.push(`      { title = ${quote(item.title)}, text = ${quote(item.text)} },`);
+    }
     lines.push("    },", "  },");
   }
   lines.push("}", "");
@@ -57,7 +71,7 @@ function current() {
   return fs.existsSync(TARGET) ? fs.readFileSync(TARGET, "utf8").replace(/\r\n/g, "\n") : "";
 }
 
-module.exports = { build, current, TARGET };
+module.exports = { build, current, split, TARGET };
 
 if (require.main === module) {
   if (process.argv.includes("--check")) {
