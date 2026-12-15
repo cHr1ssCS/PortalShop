@@ -270,6 +270,120 @@ function UI.Toggle(parent, onClick)
   return button
 end
 
+local CUT = 16
+local CUT_CELL = 0.25
+local CUT_FILL, CUT_THIN, CUT_THICK = 0, 1, 2
+local BRACKET_LONG, BRACKET_SHORT = 44, 30
+local PANEL_ALPHA = 0.95
+local RIM_ALPHA = 0.1
+
+UI.CUT_SIZE = CUT
+
+local function cutPiece(parent, cell, flip, layer, sublevel)
+  local piece = parent:CreateTexture(nil, layer, nil, sublevel)
+  piece:SetTexture(UI.CUT)
+  piece:SetSize(CUT, CUT)
+  local left, right = cell * CUT_CELL, (cell + 1) * CUT_CELL
+  if flip then piece:SetTexCoord(right, left, 1, 0) else piece:SetTexCoord(left, right, 0, 1) end
+  return piece
+end
+
+local function strip(parent, layer, sublevel, color, alpha)
+  local texture = parent:CreateTexture(nil, layer, nil, sublevel)
+  UI.Paint(texture, color, alpha)
+  return texture
+end
+
+local function cutFill(frame)
+  local top = strip(frame, "BACKGROUND", -8, C.panel, PANEL_ALPHA)
+  top:SetPoint("TOPLEFT", CUT, 0)
+  top:SetPoint("BOTTOMRIGHT", frame, "TOPRIGHT", 0, -CUT)
+  local middle = strip(frame, "BACKGROUND", -8, C.panel, PANEL_ALPHA)
+  middle:SetPoint("TOPLEFT", 0, -CUT)
+  middle:SetPoint("BOTTOMRIGHT", 0, CUT)
+  local bottom = strip(frame, "BACKGROUND", -8, C.panel, PANEL_ALPHA)
+  bottom:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 0, CUT)
+  bottom:SetPoint("BOTTOMRIGHT", -CUT, 0)
+  local first = cutPiece(frame, CUT_FILL, false, "BACKGROUND", -8)
+  first:SetPoint("TOPLEFT")
+  local last = cutPiece(frame, CUT_FILL, true, "BACKGROUND", -8)
+  last:SetPoint("BOTTOMRIGHT")
+  UI.Tint(first, C.panel, PANEL_ALPHA)
+  UI.Tint(last, C.panel, PANEL_ALPHA)
+end
+
+local function cutRim(frame)
+  local top = strip(frame, "BORDER", 0, C.white, RIM_ALPHA)
+  top:SetPoint("TOPLEFT", CUT, 0)
+  top:SetPoint("TOPRIGHT")
+  top:SetHeight(1)
+  local right = strip(frame, "BORDER", 0, C.white, RIM_ALPHA)
+  right:SetPoint("TOPRIGHT")
+  right:SetPoint("BOTTOMRIGHT", 0, CUT)
+  right:SetWidth(1)
+  local bottom = strip(frame, "BORDER", 0, C.white, RIM_ALPHA)
+  bottom:SetPoint("BOTTOMLEFT")
+  bottom:SetPoint("BOTTOMRIGHT", -CUT, 0)
+  bottom:SetHeight(1)
+  local left = strip(frame, "BORDER", 0, C.white, RIM_ALPHA)
+  left:SetPoint("TOPLEFT", 0, -CUT)
+  left:SetPoint("BOTTOMLEFT")
+  left:SetWidth(1)
+  local first = cutPiece(frame, CUT_THIN, false, "BORDER", 0)
+  first:SetPoint("TOPLEFT")
+  local last = cutPiece(frame, CUT_THIN, true, "BORDER", 0)
+  last:SetPoint("BOTTOMRIGHT")
+  UI.Tint(first, C.white, RIM_ALPHA)
+  UI.Tint(last, C.white, RIM_ALPHA)
+end
+
+local function cutBrackets(frame, color)
+  local first = cutPiece(frame, CUT_THICK, false, "BORDER", 1)
+  first:SetPoint("TOPLEFT")
+  local last = cutPiece(frame, CUT_THICK, true, "BORDER", 1)
+  last:SetPoint("BOTTOMRIGHT")
+  local parts = { first, last }
+  local function line(point, x, y, width, height)
+    local bar = strip(frame, "BORDER", 1, color)
+    bar:SetPoint(point, x, y)
+    bar:SetSize(width, height)
+    parts[#parts + 1] = bar
+  end
+  line("TOPLEFT", CUT - 1, 0, BRACKET_LONG, 2)
+  line("TOPLEFT", 0, -(CUT - 1), 2, BRACKET_SHORT)
+  line("BOTTOMRIGHT", -(CUT - 1), 0, BRACKET_LONG, 2)
+  line("BOTTOMRIGHT", 0, CUT - 1, 2, BRACKET_SHORT)
+  for _, part in ipairs(parts) do UI.Tint(part, color) end
+  return parts
+end
+
+function UI.CutWindow(frame, color)
+  cutFill(frame)
+  cutRim(frame)
+  return cutBrackets(frame, color or C.accent)
+end
+
+function UI.CircleIcon(parent, size, layer)
+  local icon = parent:CreateTexture(nil, layer or "ARTWORK")
+  icon:SetSize(size, size)
+  icon:SetTexCoord(unpack(UI.ICON_CROP))
+  if parent.CreateMaskTexture and icon.AddMaskTexture then
+    local mask = parent:CreateMaskTexture()
+    if mask then
+      mask:SetTexture(UI.ROUND, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+      mask:SetAllPoints(icon)
+      icon:AddMaskTexture(mask)
+    end
+  end
+  return icon
+end
+
+function UI.Ordinal(count)
+  local last, tens = count % 10, count % 100
+  if (tens >= 11 and tens <= 13) or last == 0 or last > 3 then return string.format(L["%dth"], count) end
+  return string.format(({ L["%dst"], L["%dnd"], L["%drd"] })[last], count)
+end
+
 function UI.Window(frame)
   UI.Round(frame, 12, "BACKGROUND", -8, -1):SetColor(C.edge)
   UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)

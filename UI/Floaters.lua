@@ -35,12 +35,6 @@ local function money(copper)
   return ns.Money.Text(ns.Money.FloorSilver(copper))
 end
 
-local function ordinal(count)
-  local last, tens = count % 10, count % 100
-  if (tens >= 11 and tens <= 13) or last == 0 or last > 3 then return string.format(L["%dth"], count) end
-  return string.format(({ L["%dst"], L["%dnd"], L["%drd"] })[last], count)
-end
-
 local function classColor(class)
   local color = RAID_CLASS_COLORS and class and RAID_CLASS_COLORS[class]
   if not color then return C.text end
@@ -158,7 +152,7 @@ end
 
 function Floaters:Returned(_, customer, visit)
   self:Show({
-    amount = string.format(L["%s visit"], ordinal(visit)), color = C.accent, label = L["Regular"],
+    amount = string.format(L["%s visit"], UI.Ordinal(visit)), color = C.accent, label = L["Regular"],
     name = customer.name, nameColor = classColor(customer.class), icon = cityIcon(customer.dest),
   })
 end

@@ -10,6 +10,7 @@ UI.ROUNDED = ns.MEDIA .. "media\\rounded"
 UI.GLOW = ns.MEDIA .. "media\\glow"
 UI.LOGO = ns.MEDIA .. "media\\streambliss"
 UI.ICONS = ns.MEDIA .. "media\\icons"
+UI.CUT = ns.MEDIA .. "media\\cut"
 UI.ICON_SLOTS = 16
 UI.ICON_INDEX = {
   options = 1, earnings = 2, shop = 3, whispers = 4, ads = 5, log = 6, blocked = 7, supplies = 8, chat = 9,
@@ -26,6 +27,7 @@ UI.WEBSITE = "streambliss.cloud"
 
 local C = {
   ground = { 0, 0, 0 },
+  panel = { 0.035, 0.04, 0.06 },
   edge = { 0.15, 0.15, 0.15 },
   surface = { 0.09, 0.09, 0.09 },
   raised = { 0.14, 0.14, 0.14 },
@@ -65,6 +67,12 @@ UI.TINTS = {
   darnassus = { 0.75, 0.5, 1 },
   exodar = { 0.5, 0.7, 1 },
   theramore = { 0.4, 0.75, 0.9 },
+}
+
+UI.SHORT = {
+  orgrimmar = "ORG", undercity = "UC", thunderbluff = "TB", silvermoon = "SMC", stonard = "STON",
+  stormwind = "SW", ironforge = "IF", darnassus = "DARN", exodar = "EXO", theramore = "THERA",
+  shattrath = "SHATT", dalaran = "DAL",
 }
 
 local CITY_COLORS = {
