@@ -76,6 +76,7 @@ function SaleList.Build(detail, onToggle)
   local child = CreateFrame("Frame", nil, scroll)
   child:SetSize(SIDE_W + 12, ROW_H)
   scroll:SetScrollChild(child)
+  UI.ScrollThumb(scroll)
   pieces.scroll, pieces.scrollChild = scroll, child
   pieces.rows = UI.Pool(function() return buildRow(child, onToggle) end)
 end

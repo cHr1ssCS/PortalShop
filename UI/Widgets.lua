@@ -476,6 +476,29 @@ function UI.Scroll(frame, step)
   end)
 end
 
+local THUMB_WIDTH = 3
+local THUMB_MIN = 24
+
+function UI.ScrollThumb(scroll, gap)
+  local thumb = scroll:GetParent():CreateTexture(nil, "ARTWORK")
+  thumb:SetWidth(THUMB_WIDTH)
+  UI.Paint(thumb, C.white, 0.2)
+  local function move()
+    local view, range = scroll:GetHeight() or 0, scroll:GetVerticalScrollRange() or 0
+    thumb:SetShown(range > 0 and view > 0)
+    if range <= 0 or view <= 0 then return end
+    local height = math.max(THUMB_MIN, view * view / (view + range))
+    local offset = math.min(range, scroll:GetVerticalScroll() or 0) / range * (view - height)
+    thumb:SetHeight(height)
+    thumb:ClearAllPoints()
+    thumb:SetPoint("TOPLEFT", scroll, "TOPRIGHT", gap or 2, -offset)
+  end
+  scroll:HookScript("OnScrollRangeChanged", move)
+  scroll:HookScript("OnVerticalScroll", move)
+  scroll.thumb = thumb
+  move()
+end
+
 function UI.FollowCursor(box, scroll)
   box:SetScript("OnCursorChanged", function(_, _, y, _, height)
     local top, view = scroll:GetVerticalScroll(), scroll:GetHeight()
