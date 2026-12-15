@@ -29,7 +29,7 @@ local INK_SOFT = { 0.42, 0.41, 0.38 }
 local RULE_ALPHA = 0.25
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 0, 40 }
 
-local frame, heading, when, total, totalLabel, credit, close, shown
+local frame, heading, when, total, totalLabel, credit, close, handled
 local lines, rules
 
 local function add(bucket, gold)
@@ -237,10 +237,11 @@ function Receipt:ShowLatest()
 end
 
 function Receipt:OnOpenChanged(_, open)
-  if open or not ns.db.profile.receipt or ns.Demo:Active() then return end
+  if open then return end
   local shift = ns.Session:LastShift()
-  if not shift or shift == shown then return end
-  shown = shift
+  if not shift or shift == handled then return end
+  handled = shift
+  if not ns.db.profile.receipt or ns.Demo:Active() then return end
   self:Show(shift.from, shift.to)
 end
 
