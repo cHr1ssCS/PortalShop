@@ -24,7 +24,6 @@ UI.COIN_TEXTURES = {
 }
 UI.ICON_CROP = { 0.08, 0.92, 0.08, 0.92 }
 UI.WEBSITE = "streambliss.cloud"
-UI.SHARP = true
 
 local C = {
   ground = { 0, 0, 0 },

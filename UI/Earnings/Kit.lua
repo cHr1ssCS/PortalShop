@@ -109,7 +109,7 @@ end
 function Kit.TooltipBox(parent, titleSize, valueSize, valueY)
   local box = CreateFrame("Frame", nil, parent)
   box:SetFrameStrata("TOOLTIP")
-  box.bg = UI.Round(box, 8)
+  box.bg = UI.Box(box)
   box.bg:SetColor(Kit.INK.tip)
   box.title = UI.Label(box, titleSize, C.soft)
   box.title:SetPoint("TOPLEFT", 12, -8)

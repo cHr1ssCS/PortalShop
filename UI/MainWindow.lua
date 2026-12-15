@@ -831,7 +831,7 @@ local function build()
   else
     frame:SetPoint(unpack(DEFAULT_POINT))
   end
-  UI.CutWindow(frame)
+  UI.Window(frame)
   buildHeader()
   ns.CastButton:Build(frame, INNER, HERO_HEIGHT):SetPoint("TOPLEFT", PAD, -HERO_TOP)
   buildStrip()

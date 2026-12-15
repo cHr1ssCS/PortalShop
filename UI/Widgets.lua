@@ -81,22 +81,31 @@ function Shape:SetShown(shown)
   for _, texture in ipairs(self.parts) do texture:SetShown(shown) end
 end
 
-function UI.Round(parent, radius, layer, sublevel, inset, keep)
-  inset = inset or 0
+local function newShape(parent, layer, sublevel)
   local shape = setmetatable({ parts = {}, corners = {}, rects = {} }, Shape)
-  local function piece(list, file)
+  function shape.piece(list, file)
     local texture = parent:CreateTexture(nil, layer or "BACKGROUND", nil, sublevel or 0)
     if file then texture:SetTexture(file) end
     list[#list + 1] = texture
     shape.parts[#shape.parts + 1] = texture
     return texture
   end
-  if UI.SHARP and not keep then
-    local fill = piece(shape.rects)
-    fill:SetPoint("TOPLEFT", inset, -inset)
-    fill:SetPoint("BOTTOMRIGHT", -inset, inset)
-    return shape
-  end
+  return shape
+end
+
+function UI.Box(parent, layer, sublevel, inset)
+  inset = inset or 0
+  local shape = newShape(parent, layer, sublevel)
+  local fill = shape.piece(shape.rects)
+  fill:SetPoint("TOPLEFT", inset, -inset)
+  fill:SetPoint("BOTTOMRIGHT", -inset, inset)
+  return shape
+end
+
+function UI.Round(parent, radius, layer, sublevel, inset)
+  inset = inset or 0
+  local shape = newShape(parent, layer, sublevel)
+  local piece = shape.piece
   for _, spot in ipairs(CORNERS) do
     local corner = piece(shape.corners, UI.ROUND)
     corner:SetSize(radius, radius)
@@ -170,7 +179,7 @@ function UI.Button(parent, text, width, height, fill, color)
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(width, height)
   local base = fill or C.surface
-  button.bg = UI.Round(button, 7)
+  button.bg = UI.Box(button)
   UI.Hover(button, button.bg, base, UI.Lighten(base, 0.08))
   button.label = UI.Title(button, 14, color or C.text)
   button.label:SetPoint("CENTER")
@@ -193,7 +202,7 @@ end
 function UI.Ghost(parent, size)
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(size, size)
-  button.bg = UI.Round(button, 7)
+  button.bg = UI.Box(button)
   UI.Hover(button, button.bg, C.raised, C.raised, 0, 1)
   return button
 end
@@ -239,10 +248,10 @@ function UI.Close(parent, onClick, size, glyphSize)
   return button
 end
 
-function UI.Card(frame, radius, fill, edge)
+function UI.Card(frame, fill, edge)
   local card = {
-    edge = UI.Round(frame, radius, "BACKGROUND", -2, -1),
-    fill = UI.Round(frame, radius, "BACKGROUND", -1),
+    edge = UI.Box(frame, "BACKGROUND", -2, -1),
+    fill = UI.Box(frame, "BACKGROUND", -1),
   }
   function card.SetColors(fillColor, edgeColor, edgeAlpha)
     card.fill:SetColor(fillColor)
@@ -261,7 +270,6 @@ function UI.Glow(parent, width, height, layer)
 end
 
 local function newKnob(parent)
-  if not UI.SHARP then return UI.Dot(parent, 12, "OVERLAY") end
   local knob = parent:CreateTexture(nil, "OVERLAY")
   knob:SetSize(10, 10)
   knob:SetColorTexture(1, 1, 1, 1)
@@ -271,7 +279,7 @@ end
 function UI.Toggle(parent, onClick)
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(32, 18)
-  local track = UI.Round(button, 9, "ARTWORK")
+  local track = UI.Box(button, "ARTWORK")
   local knob = newKnob(button)
   function button.Set(on)
     knob:ClearAllPoints()
@@ -371,7 +379,7 @@ local function cutBrackets(frame, color)
   return parts
 end
 
-function UI.CutWindow(frame, color)
+function UI.Window(frame, color)
   cutFill(frame)
   cutRim(frame)
   return cutBrackets(frame, color or C.accent)
@@ -398,17 +406,11 @@ function UI.Ordinal(count)
   return string.format(({ L["%dst"], L["%dnd"], L["%drd"] })[last], count)
 end
 
-function UI.Window(frame)
-  if UI.SHARP then return UI.CutWindow(frame) end
-  UI.Round(frame, 12, "BACKGROUND", -8, -1):SetColor(C.edge)
-  UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)
-end
-
 function UI.Header(frame, text, onClose, options)
   options = options or {}
   local title = UI.Title(frame, options.size or 18, C.text)
   title:SetPoint("TOPLEFT", options.left or 16, options.top or HEADER_TITLE_Y)
-  title:SetText(UI.SHARP and string.upper(text) or text)
+  title:SetText(string.upper(text))
   if options.kicker then
     local kicker = UI.Title(frame, 10, C.accent)
     kicker:SetPoint("BOTTOMLEFT", title, "TOPLEFT", 0, 3)
@@ -452,9 +454,9 @@ function UI.Field(parent, width, height, color)
   local box = UI.EditBox(parent, width, height, 15, color)
   box:SetTextInsets(EDIT_INSET, EDIT_INSET, 0, 0)
   box:SetMaxLetters(220)
-  local ring = UI.Round(box, 8, "BACKGROUND", -2, -1)
+  local ring = UI.Box(box, "BACKGROUND", -2, -1)
   ring:SetColor(C.accent, 0)
-  UI.Round(box, 7, "BACKGROUND", -1):SetColor(C.surface)
+  UI.Box(box, "BACKGROUND", -1):SetColor(C.surface)
   box:HookScript("OnEditFocusGained", function() ring:SetColor(C.accent, 0.8) end)
   box:HookScript("OnEditFocusLost", function() ring:SetColor(C.accent, 0) end)
   return box
@@ -534,12 +536,12 @@ end
 function UI.Switch(parent, width, height, text, hint, name)
   local button = CreateFrame("Button", name, parent)
   button:SetSize(width, height)
-  button.bg = UI.Round(button, 8)
+  button.bg = UI.Box(button)
   UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
   local holder = CreateFrame("Frame", nil, button)
   holder:SetSize(32, 18)
   holder:SetPoint("TOPRIGHT", -8, -(height - 18) / 2)
-  local track = UI.Round(holder, 9, "ARTWORK")
+  local track = UI.Box(holder, "ARTWORK")
   local knob = newKnob(holder)
   local line = UI.Label(button, 14, C.text)
   line:SetPoint("TOPLEFT", 6, -8)

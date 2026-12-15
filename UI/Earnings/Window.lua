@@ -149,7 +149,7 @@ end
 local function chip(parent)
   local box = CreateFrame("Frame", nil, parent)
   box:SetSize(92, 22)
-  UI.Round(box, 11):SetColor(Kit.INK.live)
+  UI.Box(box):SetColor(Kit.INK.live)
   local dot = UI.Dot(box, 6, nil, C.good)
   dot:SetPoint("LEFT", 10, 0)
   local label = UI.Title(box, 11, C.good)
