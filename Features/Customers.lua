@@ -25,6 +25,8 @@ function Customers:Add(name, source, class)
   if only then customer.dest = only.key end
   byKey[key] = customer
   queue[#queue + 1] = customer
+  local visit = ns.Regulars:Visits(key) + 1
+  if ns.Regulars.IsRegular(visit) and ns.Session:IsOpen() then ns.addon:SendMessage(ns.RETURNED, customer, visit) end
   return customer
 end
 

@@ -106,6 +106,7 @@ function Session:RecordSale(customer)
     day.pickups = (day.pickups or 0) + 1
   end
   if customer.dest then stats.cities[customer.dest] = (stats.cities[customer.dest] or 0) + 1 end
+  ns.addon:SendMessage(ns.SOLD, customer, tip, visit)
 end
 
 function Session:RecordSupply(gold, value, goods)
