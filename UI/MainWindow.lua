@@ -28,6 +28,8 @@ local CARD_BOTTOM = 2
 local ROWS = 8
 local MIN_ROWS = 6
 local GHOST_ALPHA = 0.015
+local PULSE_LOW = 0.45
+local PULSE_TIME = 1.2
 local ROW_HEIGHT = 44
 local ROW_TILE = 40
 local ROW_ICON = 24
@@ -674,7 +676,15 @@ local function buildChip()
   chip.dot:SetPoint("LEFT", 10, 0)
   chip.label = UI.Title(chip, 12, C.text)
   chip.label:SetPoint("LEFT", chip.dot, "RIGHT", 7, 0)
+  chip.pulse = chip.dot:CreateAnimationGroup()
+  chip.pulse:SetLooping("BOUNCE")
+  local fade = chip.pulse:CreateAnimation("Alpha")
+  fade:SetFromAlpha(1)
+  fade:SetToAlpha(PULSE_LOW)
+  fade:SetDuration(PULSE_TIME)
+  fade:SetSmoothing("IN_OUT")
   function chip.Set(open, away)
+    if open then chip.pulse:Play() else chip.pulse:Stop() end
     local tone = away and C.gold or C.good
     UI.Paint(chip.bg, open and tone or C.white, open and 0.15 or 0.06)
     UI.Tint(chip.dot, open and tone or C.faint)
