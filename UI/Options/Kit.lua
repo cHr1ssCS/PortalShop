@@ -7,7 +7,7 @@ local Settings = UI.Settings
 local Kit = {}
 UI.OptionsKit = Kit
 
-Kit.WIDTH = 740
+Kit.WIDTH = ns.Hub.BODY_WIDTH
 Kit.PAD = 24
 Kit.GAP = 32
 Kit.EDGE = 14
