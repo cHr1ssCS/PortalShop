@@ -81,7 +81,7 @@ function Shape:SetShown(shown)
   for _, texture in ipairs(self.parts) do texture:SetShown(shown) end
 end
 
-function UI.Round(parent, radius, layer, sublevel, inset)
+function UI.Round(parent, radius, layer, sublevel, inset, keep)
   inset = inset or 0
   local shape = setmetatable({ parts = {}, corners = {}, rects = {} }, Shape)
   local function piece(list, file)
@@ -90,6 +90,12 @@ function UI.Round(parent, radius, layer, sublevel, inset)
     list[#list + 1] = texture
     shape.parts[#shape.parts + 1] = texture
     return texture
+  end
+  if UI.SHARP and not keep then
+    local fill = piece(shape.rects)
+    fill:SetPoint("TOPLEFT", inset, -inset)
+    fill:SetPoint("BOTTOMRIGHT", -inset, inset)
+    return shape
   end
   for _, spot in ipairs(CORNERS) do
     local corner = piece(shape.corners, UI.ROUND)
@@ -254,11 +260,19 @@ function UI.Glow(parent, width, height, layer)
   return glow
 end
 
+local function newKnob(parent)
+  if not UI.SHARP then return UI.Dot(parent, 12, "OVERLAY") end
+  local knob = parent:CreateTexture(nil, "OVERLAY")
+  knob:SetSize(10, 10)
+  knob:SetColorTexture(1, 1, 1, 1)
+  return knob
+end
+
 function UI.Toggle(parent, onClick)
   local button = CreateFrame("Button", nil, parent)
   button:SetSize(32, 18)
   local track = UI.Round(button, 9, "ARTWORK")
-  local knob = UI.Dot(button, 12, "OVERLAY")
+  local knob = newKnob(button)
   function button.Set(on)
     knob:ClearAllPoints()
     track:SetColor(on and C.accent or C.raised)
@@ -385,6 +399,7 @@ function UI.Ordinal(count)
 end
 
 function UI.Window(frame)
+  if UI.SHARP then return UI.CutWindow(frame) end
   UI.Round(frame, 12, "BACKGROUND", -8, -1):SetColor(C.edge)
   UI.Round(frame, 12, "BACKGROUND", -7):SetColor(C.ground)
 end
@@ -393,7 +408,12 @@ function UI.Header(frame, text, onClose, options)
   options = options or {}
   local title = UI.Title(frame, options.size or 18, C.text)
   title:SetPoint("TOPLEFT", options.left or 16, options.top or HEADER_TITLE_Y)
-  title:SetText(text)
+  title:SetText(UI.SHARP and string.upper(text) or text)
+  if options.kicker then
+    local kicker = UI.Title(frame, 10, C.accent)
+    kicker:SetPoint("BOTTOMLEFT", title, "TOPLEFT", 0, 3)
+    kicker:SetText(string.upper(options.kicker))
+  end
   local close = UI.Close(frame, onClose)
   local inset = options.closeInset or CLOSE_INSET
   close:SetPoint("TOPRIGHT", inset[1], inset[2])
@@ -497,7 +517,7 @@ function UI.Switch(parent, width, height, text, hint, name)
   holder:SetSize(32, 18)
   holder:SetPoint("TOPRIGHT", -8, -(height - 18) / 2)
   local track = UI.Round(holder, 9, "ARTWORK")
-  local knob = UI.Dot(holder, 12, "OVERLAY")
+  local knob = newKnob(holder)
   local line = UI.Label(button, 14, C.text)
   line:SetPoint("TOPLEFT", 6, -8)
   line:SetText(text)
