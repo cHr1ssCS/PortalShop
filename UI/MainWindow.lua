@@ -8,11 +8,11 @@ local Customers = ns.Customers
 local MainWindow = ns.addon:NewModule("MainWindow", "AceEvent-3.0")
 ns.MainWindow = MainWindow
 
-local WIDTH = 336
+local WIDTH = 380
 local PAD = 14
 local INNER = WIDTH - PAD * 2
 local HERO_TOP = 62
-local HERO_HEIGHT = 92
+local HERO_HEIGHT = 104
 local STRIP_TOP = HERO_TOP + HERO_HEIGHT + 8
 local SEG_HEIGHT = 40
 local SEG_GAP = 6
@@ -31,7 +31,7 @@ local ROW_TILE = 40
 local ROW_ICON = 24
 local STATUS_BAR = 3
 local BADGE = 14
-local NAME_WIDTH = 140
+local NAME_WIDTH = 170
 local REGULAR_DOT = 6
 local ORDER_RESEND = 10
 local STACKS = { water = L["%dx water"], food = L["%dx food"] }
@@ -400,7 +400,7 @@ local function buildRow(index)
   row.sub:SetWidth(NAME_WIDTH)
   row.status = UI.Title(row, 13, C.soft, "RIGHT")
   row.status:SetPoint("RIGHT", -30, 0)
-  row.status:SetWidth(110)
+  row.status:SetWidth(130)
   row.remove = UI.Close(row, function() removeClicked(row) end, 22, 16)
   row.remove:SetPoint("RIGHT", -5, 0)
   UI.Tooltip(row.remove, L["Remove"], L["Click removes this customer from the list. Shift-click blocks them for good."])

@@ -8,14 +8,14 @@ local Customers, Templates = ns.Customers, ns.Templates
 local CastButton = ns.addon:NewModule("CastButton", "AceEvent-3.0")
 ns.CastButton = CastButton
 
-local RING_SIZE = 84
+local RING_SIZE = 98
 local RING_LEFT = 2
-local RING_DOTS = 36
-local RING_RADIUS = 39
+local RING_DOTS = 40
+local RING_RADIUS = 46
 local RING_DOT = 3
 local RING_OFF = 0.12
 local RING_TICK = 0.05
-local ICON_SIZE = 54
+local ICON_SIZE = 64
 local TEXT_GAP = 14
 local KEY_ROOM = 50
 local NO_KEY_ROOM = 8
@@ -260,8 +260,8 @@ function CastButton:Build(parent, width, height)
   button.icon = UI.CircleIcon(button, ICON_SIZE)
   button.icon:SetPoint("CENTER", ring, "CENTER", 0, 0)
   button.kind = UI.Title(button, 11, C.dim)
-  button.kind:SetPoint("TOPLEFT", ring, "TOPRIGHT", TEXT_GAP, -12)
-  button.title = UI.Title(button, 22, C.text)
+  button.kind:SetPoint("TOPLEFT", ring, "TOPRIGHT", TEXT_GAP, -16)
+  button.title = UI.Title(button, 24, C.text)
   button.title:SetPoint("TOPLEFT", button.kind, "BOTTOMLEFT", 0, -3)
   button.sub = UI.Label(button, 13, C.soft)
   button.sub:SetPoint("TOPLEFT", button.title, "BOTTOMLEFT", 0, -4)
