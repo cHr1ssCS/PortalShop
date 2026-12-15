@@ -20,7 +20,6 @@ local BAR_SHARE = 0.6
 local BAR_NARROW, BAR_WIDE = 6, 24
 local BAR_MIN = 6
 local CAP = 2
-local WELL_HOVER = 0.5
 local DASH = 6
 local DASH_GAP = 4
 local MAX_DAYS = 31
@@ -47,10 +46,6 @@ end
 local function buildColumn(onPick)
   local column = CreateFrame("Button", nil, pieces.chart)
   column:SetHeight(CHART_H)
-  local well = CreateFrame("Frame", nil, column)
-  well:SetPoint("TOPLEFT", 3, -(BAR_TOP - 12))
-  well:SetPoint("BOTTOMRIGHT", -3, 2)
-  column.well = UI.Box(well, "BACKGROUND")
   column.bar = CreateFrame("Frame", nil, column)
   column.bar:SetPoint("BOTTOM", column, "BOTTOM", 0, CHART_H - BAR_BASE)
   column.fill = UI.Box(column.bar, "ARTWORK")
@@ -69,12 +64,10 @@ local function buildColumn(onPick)
   column:SetScript("OnEnter", function(self)
     if not self.entry or self.entry.future then return end
     self.fill:SetColor(self.hoverColor)
-    if not self.picked then self.well:SetColor(INK.well, WELL_HOVER) end
     showTip(self.entry, self, self.barHeight)
   end)
   column:SetScript("OnLeave", function(self)
     if self.baseColor then self.fill:SetColor(self.baseColor) end
-    if not self.picked then self.well:SetColor(INK.well, 0) end
     pieces.tip:Hide()
   end)
   column:SetScript("OnClick", function(self)
@@ -142,7 +135,6 @@ local function showColumn(column, entry, x, slot, barWidth, scale, picked)
   column.fill:SetColor(column.baseColor)
   UI.Paint(column.cap, cap)
   column.cap:SetShown(height > CAP)
-  column.well:SetColor(INK.well, picked and 1 or 0)
   column.closed:SetShown(not entry.future and gold == 0)
   column.number:SetText(entry.day)
   UI.Color(column.number, dayNumberColor(entry, picked))
