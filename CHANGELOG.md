@@ -4,6 +4,7 @@
 
 - New look for the PortalShop window, now a bit wider: cut corners, the next portal inside a ring that fills while you cast it, a button per city that shows who waits, a second line under each customer with their visit, and today, gold per hour and the next ad at the bottom.
 - Options, Earnings, the setup and What's new get the same look: sharp edges, cut corners and clearer headings.
+- The options window is bigger, so Earnings has taller charts and room for more sales. A long sale list shows a scroll bar, and the best day in the footer no longer runs under Done.
 - Sales, returning regulars and players who take a portal without paying float up over the window like combat text. Turn it off under Window on the Shop page.
 - PortalShop now remembers your customers. Point at someone in the window to see how often they came, what they paid and tipped, and if they ever left before paying. From the third portal on they count as a regular and get a blue dot.
 - Closing the shop shows a receipt for that shift: portals per city, pickups, food and water, total, tips, gold per hour, new and returning customers and who tipped most. Turn it off under Window on the Shop page, or bring it back with /ps receipt.
