@@ -4,7 +4,7 @@ ns.Changelog = {
   {
     version = "Unreleased",
     items = {
-      { title = "New look for the PortalShop window, now a bit wider", text = "Cut corners, the next portal inside a ring that fills while you cast it, a button per city that shows who waits, a second line under each customer with their visit, and today, gold per hour and the next ad at the bottom." },
+      { title = "New look for the PortalShop window, now a bit wider", text = "Cut corners, the next portal inside a glowing ring with a slowly turning halo that sweeps round while you cast, a pulsing dot while the shop is open, a button per city that shows who waits, a second line under each customer with their visit, and today, gold per hour and the next ad at the bottom." },
       { title = "Options, Earnings, the setup and What's new get the same look", text = "Sharp edges, cut corners and clearer headings." },
       { title = "The options window is bigger, so Earnings has taller charts, wider blue bars and room for more sales", text = "A long sale list shows a scroll bar, and the best day in the footer no longer runs under Done." },
       { title = "Sales, returning regulars and players who take a portal without paying float up over the window like combat text", text = "Turn it off under Window on the Shop page." },
