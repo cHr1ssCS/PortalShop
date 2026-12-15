@@ -16,8 +16,11 @@ local PLOT_W = Kit.WIDTH - Kit.PAD * 2 - GUTTER
 local CHART_H = Kit.CHART_H
 local BAR_TOP = 26
 local BAR_BASE = CHART_H - 30
-local BAR_WIDTH = 14
+local BAR_SHARE = 0.6
+local BAR_NARROW, BAR_WIDE = 6, 24
 local BAR_MIN = 6
+local CAP = 2
+local WELL_HOVER = 0.5
 local DASH = 6
 local DASH_GAP = 4
 local MAX_DAYS = 31
@@ -49,9 +52,12 @@ local function buildColumn(onPick)
   well:SetPoint("BOTTOMRIGHT", -3, 2)
   column.well = UI.Box(well, "BACKGROUND")
   column.bar = CreateFrame("Frame", nil, column)
-  column.bar:SetWidth(BAR_WIDTH)
   column.bar:SetPoint("BOTTOM", column, "BOTTOM", 0, CHART_H - BAR_BASE)
   column.fill = UI.Box(column.bar, "ARTWORK")
+  column.cap = column.bar:CreateTexture(nil, "OVERLAY")
+  column.cap:SetPoint("TOPLEFT")
+  column.cap:SetPoint("TOPRIGHT")
+  column.cap:SetHeight(CAP)
   local marks = CreateFrame("Frame", nil, column)
   marks:SetAllPoints()
   column.closed = marks:CreateTexture(nil, "ARTWORK")
@@ -63,10 +69,12 @@ local function buildColumn(onPick)
   column:SetScript("OnEnter", function(self)
     if not self.entry or self.entry.future then return end
     self.fill:SetColor(self.hoverColor)
+    if not self.picked then self.well:SetColor(INK.well, WELL_HOVER) end
     showTip(self.entry, self, self.barHeight)
   end)
   column:SetScript("OnLeave", function(self)
     if self.baseColor then self.fill:SetColor(self.baseColor) end
+    if not self.picked then self.well:SetColor(INK.well, 0) end
     pieces.tip:Hide()
   end)
   column:SetScript("OnClick", function(self)
@@ -107,29 +115,33 @@ function MonthChart.Build(frame, onPick)
 end
 
 local function columnColors(entry, picked)
-  local base = picked and INK.barPicked or (entry.today and INK.barToday or INK.bar)
-  local over = picked and INK.barPicked or UI.Shade(base, HOVER_BRIGHTEN)
-  return base, over
+  if picked then return INK.barPicked, INK.barPicked, INK.capPicked end
+  local base = entry.today and INK.barToday or INK.bar
+  return base, UI.Shade(base, HOVER_BRIGHTEN), entry.today and INK.capToday or INK.cap
 end
 
 local function dayNumberColor(entry, picked)
   if entry.future then return INK.closed end
   if picked then return C.gold end
+  if entry.today then return C.text end
   if entry.wday == 1 or entry.wday == 7 then return C.soft end
   return C.dim
 end
 
-local function showColumn(column, entry, x, slot, scale, picked)
+local function showColumn(column, entry, x, slot, barWidth, scale, picked)
   local gold = Stats.GoldOf(entry)
   local height = gold > 0 and math.max(BAR_MIN, math.floor(gold * scale + 0.5)) or 0
   column:ClearAllPoints()
   column:SetPoint("TOPLEFT", pieces.plot, "TOPLEFT", x, 0)
   column:SetWidth(slot)
-  column.barHeight = height
-  column.bar:SetHeight(math.max(1, height))
+  column.barHeight, column.picked = height, picked
+  column.bar:SetSize(barWidth, math.max(1, height))
   column.bar:SetShown(height > 0)
-  column.baseColor, column.hoverColor = columnColors(entry, picked)
+  local cap
+  column.baseColor, column.hoverColor, cap = columnColors(entry, picked)
   column.fill:SetColor(column.baseColor)
+  UI.Paint(column.cap, cap)
+  column.cap:SetShown(height > CAP)
   column.well:SetColor(INK.well, picked and 1 or 0)
   column.closed:SetShown(not entry.future and gold == 0)
   column.number:SetText(entry.day)
@@ -163,11 +175,12 @@ function MonthChart.Refresh(list, average, pickedKey)
   pieces.gridLabels.Reset()
   Kit.DrawGrid(pieces.grid, pieces.gridLabels, pieces.chart, GUTTER, GUTTER + PLOT_W, top, step, yOf, GUTTER - 10)
   local slot = PLOT_W / #list
+  local barWidth = math.max(BAR_NARROW, math.min(BAR_WIDE, math.floor(slot * BAR_SHARE)))
   for i, column in ipairs(pieces.columns) do
     local entry = list[i]
     column.entry = entry
     if entry then
-      showColumn(column, entry, (i - 1) * slot, slot, scale, entry.key == pickedKey)
+      showColumn(column, entry, (i - 1) * slot, slot, barWidth, scale, entry.key == pickedKey)
     else
       column:Hide()
     end
