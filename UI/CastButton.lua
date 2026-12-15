@@ -15,6 +15,8 @@ local RING_RADIUS = 46
 local RING_DOT = 3
 local RING_OFF = 0.12
 local RING_TICK = 0.05
+local CAST_EVENTS = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED",
+  "UNIT_SPELLCAST_INTERRUPTED" }
 local ICON_SIZE = 64
 local TEXT_GAP = 14
 local KEY_ROOM = 50
@@ -227,6 +229,20 @@ local function showCast(share)
   button.kind:SetText(string.upper(now and L["Casting"] or L["Next portal"]))
 end
 
+local function tickRing(self, delta)
+  self.elapsed = (self.elapsed or 0) + delta
+  if self.elapsed < RING_TICK then return end
+  self.elapsed = 0
+  if castSpell then showCast(castShare(castSpell)) end
+end
+
+local function onCastEvent(self, event, unit)
+  if unit ~= "player" then return end
+  local started = event == "UNIT_SPELLCAST_START"
+  self:SetScript("OnUpdate", started and tickRing or nil)
+  if castSpell then showCast(started and castShare(castSpell) or nil) end
+end
+
 local function buildRing()
   ring = CreateFrame("Frame", nil, button)
   ring:SetSize(RING_SIZE, RING_SIZE)
@@ -238,12 +254,12 @@ local function buildRing()
     dot:SetPoint("CENTER", ring, "CENTER", math.cos(angle) * RING_RADIUS, math.sin(angle) * RING_RADIUS)
     ring.dots[i] = dot
   end
-  local elapsed = 0
-  ring:SetScript("OnUpdate", function(_, delta)
-    elapsed = elapsed + delta
-    if elapsed < RING_TICK or not castSpell then return end
-    elapsed = 0
-    showCast(castShare(castSpell))
+  for _, event in ipairs(CAST_EVENTS) do
+    if ring.RegisterUnitEvent then ring:RegisterUnitEvent(event, "player") else ring:RegisterEvent(event) end
+  end
+  ring:SetScript("OnEvent", onCastEvent)
+  ring:SetScript("OnShow", function(self)
+    self:SetScript("OnUpdate", castSpell and castShare(castSpell) and tickRing or nil)
   end)
 end
 
