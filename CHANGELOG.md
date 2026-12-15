@@ -7,7 +7,7 @@
 - The options window is bigger, so Earnings has taller charts, wider blue bars and room for more sales. A long sale list shows a scroll bar, and the best day in the footer no longer runs under Done.
 - Sales, returning regulars and players who take a portal without paying float up over the window like combat text. Turn it off under Window on the Shop page.
 - PortalShop now remembers your customers. Point at someone in the window to see how often they came, what they paid and tipped, and if they ever left before paying. From the third portal on they count as a regular and get a blue dot.
-- Closing the shop shows a receipt for that shift: portals per city, pickups, food and water, total, tips, gold per hour, new and returning customers and who tipped most. Turn it off under Window on the Shop page, or bring it back with /ps receipt. Every shift is saved, so on the Earnings page each day lists its shifts: click one to see its receipt again, even after a reload.
+- Closing the shop shows a receipt for that shift: portals per city, pickups, food and water, total, tips, gold per hour, new and returning customers and who tipped most. Turn it off under Window on the Shop page, or bring it back with /ps receipt. Every shift is saved, even over a reload: on the Earnings page the sales of a day are split by shift, each with a Receipt button, and Day receipt adds up the whole day.
 - The Earnings page shows who bought each portal, and how many came from regulars.
 - After an update the What's new window shows the changelog once: the versions on the left, the changes of the picked one on the right, the new ones marked. /ps new brings it back.
 
