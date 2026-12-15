@@ -642,6 +642,7 @@ L["%d changes"] = true
 L["NEW"] = true
 L["Show this after updates"] = true
 L["What's new in PortalShop"] = true
+L["Changelog"] = true
 L["Got it"] = true
 L["Tip"] = true
 L["Paid, %s tip"] = true

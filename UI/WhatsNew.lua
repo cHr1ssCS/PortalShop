@@ -15,7 +15,7 @@ local INNER = WIDTH - PAD * 2
 local LIST_WIDTH = INNER - 10
 local TEXT_X = 16
 local TEXT_WIDTH = LIST_WIDTH - TEXT_X
-local TOP = 64
+local TOP = 76
 local MAX_LIST = 380
 local HEAD_HEIGHT = 30
 local HEAD_GAP = 8
@@ -161,9 +161,10 @@ local function build()
   UI.Movable(frame)
   UI.Window(frame)
   UI.Closable(NAME)
-  UI.Header(frame, L["What's new in PortalShop"], function() frame:Hide() end, { left = PAD, size = 20 })
-  subtitle = UI.Label(frame, 13, C.dim)
-  subtitle:SetPoint("TOPLEFT", PAD, -40)
+  UI.Header(frame, L["What's new in PortalShop"], function() frame:Hide() end,
+    { left = PAD, size = 22, top = -26, kicker = L["Changelog"] })
+  subtitle = UI.Title(frame, 11, C.dim)
+  subtitle:SetPoint("TOPLEFT", PAD, -52)
   buildList()
   buildSwitch()
   foot = CreateFrame("Frame", nil, frame)
@@ -210,7 +211,7 @@ refresh = function()
   heads.Reset()
   items.Reset()
   local version = current()
-  subtitle:SetText(version and string.format(L["Version %s"], version) or L["Development build"])
+  subtitle:SetText(string.upper(version and string.format(L["Version %s"], version) or L["Development build"]))
   local y = 0
   for _, entry in ipairs(WhatsNew.Log(version)) do
     y = showHead(entry, y)
