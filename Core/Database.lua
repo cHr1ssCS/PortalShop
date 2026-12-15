@@ -63,6 +63,7 @@ local DEFAULTS = {
     pulled = {},
     told = {},
     log = {},
+    customers = {},
     stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} },
   },
 }
@@ -119,6 +120,7 @@ function Database.Open()
   db.global.schema = SCHEMA
   Database.Upgrade(db.profile)
   pruneSales(db.global.stats)
+  ns.Regulars.Prune(db.global.customers, time() - KEEP_SALES_DAYS * DAY_SECONDS)
   return db
 end
 
@@ -158,6 +160,7 @@ end
 
 function Database.ResetStats()
   ns.db.global.stats = { total = 0, tips = 0, count = 0, days = {}, cities = {} }
+  ns.db.global.customers = {}
 end
 
 function Database.ClearBlocked()

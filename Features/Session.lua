@@ -78,13 +78,16 @@ end
 function Session:RecordSale(customer)
   local stats, day = ns.db.global.stats, ns.Database.Today(true)
   local tip = ns.Customers:Tip(customer)
+  local stamp = time()
+  local visit = ns.Regulars:Record(customer, tip, stamp)
   stats.count = stats.count + 1
   stats.tips = stats.tips + tip
   day.count = day.count + 1
   day.tips = (day.tips or 0) + tip
   day.sales = day.sales or {}
   day.sales[#day.sales + 1] = {
-    at = time(), city = customer.dest, gold = customer.paid, tip = tip, pickup = customer.pickup,
+    at = stamp, city = customer.dest, gold = customer.paid, tip = tip, pickup = customer.pickup,
+    name = not customer.demo and customer.name or nil, visit = visit,
   }
   if customer.pickup then
     stats.pickups = (stats.pickups or 0) + 1

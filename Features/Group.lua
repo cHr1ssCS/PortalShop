@@ -346,7 +346,9 @@ local function settle(customer, present)
   elseif status == "ported" then
     complete(customer, false)
   elseif status == "joined" or status == "paid" then
-    Customers:SetStatus(customer, (customer.paid > 0 or ns.TipsOnly()) and "left" or "unpaid")
+    local unpaid = customer.paid <= 0 and not ns.TipsOnly()
+    Customers:SetStatus(customer, unpaid and "unpaid" or "left")
+    if unpaid then ns.Regulars:Left(customer) end
   end
 end
 
