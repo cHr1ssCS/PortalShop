@@ -239,7 +239,7 @@ end
 local function build()
   frame = CreateFrame("Frame", NAME, UIParent)
   frame:SetSize(WIDTH, HEIGHT)
-  frame:SetFrameStrata("HIGH")
+  frame:SetFrameStrata("MEDIUM")
   frame:SetToplevel(true)
   UI.Movable(frame, savePosition)
   local position = ns.db.profile.hubPosition
