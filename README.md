@@ -91,6 +91,16 @@ It keeps count of gold today, gold per hour, ports sold, tips, sales per city an
 page has a bar for every day of the month. Click a day and you get its total, how long you were open,
 gold per hour, tips, how your gold went up over the day, where everyone went and every single portal.
 
+It remembers your customers: how often each one came, what they paid and tipped, and if they ever left
+before paying. Point at someone in the window to see it. From the third portal on they count as a regular
+and get a blue dot. The Earnings page shows who bought each portal and how many came from regulars.
+
+Close the shop and you get a receipt for that shift: portals per city, pickups, food and water, the total,
+tips, gold per hour, how many customers were new or came back, and who tipped most. Turn it off under
+Window on the Shop page. `/ps receipt` shows it again.
+
+After an update, a short What's new window shows up once. `/ps new` brings it back.
+
 It only offers portals your character knows, and never one to the city you're standing in.
 
 Options, Earnings, the log and the block list share one window with a list of pages on the left. Open it
@@ -129,6 +139,8 @@ Conjuring needs a click too, so a missing rank gets its own button in the window
 | `/ps minimap` | show or hide the minimap button |
 | `/ps log` | the last messages and what was done with each |
 | `/ps setup` | the first steps again: price, key, food and water, pickups, mark |
+| `/ps receipt` | the receipt of your last shift |
+| `/ps new` | what is new in this version |
 | `/ps reset yes` | every setting back to the start, earnings and block list stay |
 
 On a fresh install a short setup walks you through your price, your key, food and water, pickups and your
