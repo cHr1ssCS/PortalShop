@@ -122,7 +122,7 @@ end
 
 local function dayNumberColor(entry, picked)
   if entry.future then return INK.closed end
-  if picked then return C.gold end
+  if picked then return C.accent end
   if entry.today then return C.text end
   if entry.wday == 1 or entry.wday == 7 then return C.soft end
   return C.dim
