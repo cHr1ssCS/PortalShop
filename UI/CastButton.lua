@@ -8,16 +8,16 @@ local Customers, Templates = ns.Customers, ns.Templates
 local CastButton = ns.addon:NewModule("CastButton", "AceEvent-3.0")
 ns.CastButton = CastButton
 
-local RING_SIZE = 98
-local RING_LEFT = 2
-local RING_DOTS = 40
-local RING_RADIUS = 46
-local RING_DOT = 3
-local RING_OFF = 0.12
-local RING_TICK = 0.05
+local RING_SIZE = 104
+local RING_LEFT = 0
+local TRACK_ALPHA = 0.08
+local DOTS_ALPHA = 0.3
+local SPIN_TIME = 24
+local GLOW_SIZE = 136
+local GLOW_ALPHA = 0.35
 local CAST_EVENTS = { "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_STOP", "UNIT_SPELLCAST_FAILED",
-  "UNIT_SPELLCAST_INTERRUPTED" }
-local ICON_SIZE = 64
+  "UNIT_SPELLCAST_INTERRUPTED", "UNIT_SPELLCAST_DELAYED" }
+local ICON_SIZE = 60
 local TEXT_GAP = 14
 local KEY_ROOM = 50
 local NO_KEY_ROOM = 8
@@ -41,7 +41,7 @@ end
 for f = 1, 12 do PLAIN_KEYS[#PLAIN_KEYS + 1] = "F" .. f end
 
 local owner, button, markButton, ring
-local ringShare, ringTint, ringLit, castSpell, casting
+local ringTint, castSpell, casting
 local appliedCast, armedMark, castMarks, castPickup
 local heldKeys, retryQueued
 
@@ -203,64 +203,97 @@ function CastButton:ApplyKey()
 end
 
 local function paintRing()
-  local lit = math.floor((ringShare or 0) * RING_DOTS + 0.5)
-  local key = lit .. tostring(ringTint)
-  if key == ringLit then return end
-  ringLit = key
-  for i, dot in ipairs(ring.dots) do
-    if i <= lit and ringTint then UI.Tint(dot, ringTint) else UI.Tint(dot, C.white, RING_OFF) end
-  end
+  local active = ringTint ~= nil
+  ring.glow:SetShown(active)
+  ring.arc:SetShown(active and not casting)
+  if not active then return end
+  UI.Tint(ring.glow, ringTint, GLOW_ALPHA)
+  UI.Tint(ring.arc, ringTint)
 end
 
-local function castShare(spell)
+local function castTimes(spell)
   if not spell or not UnitCastingInfo then return nil end
   local name, _, _, started, ends = UnitCastingInfo("player")
   if ns.IsSecret(name) or name ~= spell or type(started) ~= "number" or type(ends) ~= "number" then return nil end
   if ends <= started then return nil end
-  return math.max(0, math.min(1, (GetTime() * 1000 - started) / (ends - started)))
+  return started / 1000, (ends - started) / 1000
 end
 
-local function showCast(share)
-  local now = share ~= nil
-  ringShare = share or 1
+local function castShare(spell)
+  local started, length = castTimes(spell)
+  if not started then return nil end
+  return math.max(0, math.min(1, (GetTime() - started) / length))
+end
+
+local function stopSwipe()
+  if ring.swipe then ring.swipe:SetCooldown(0, 0) end
+end
+
+local function showCast()
+  local started, length = castTimes(castSpell)
+  local now = started ~= nil
+  if not now then
+    stopSwipe()
+  elseif ring.swipe then
+    ring.swipe:SetSwipeColor(ringTint[1], ringTint[2], ringTint[3], 1)
+    ring.swipe:SetCooldown(started, length)
+  end
+  if now ~= casting then
+    casting = now
+    button.kind:SetText(string.upper(now and L["Casting"] or L["Next portal"]))
+  end
   paintRing()
-  if now == casting then return end
-  casting = now
-  button.kind:SetText(string.upper(now and L["Casting"] or L["Next portal"]))
 end
 
-local function tickRing(self, delta)
-  self.elapsed = (self.elapsed or 0) + delta
-  if self.elapsed < RING_TICK then return end
-  self.elapsed = 0
-  if castSpell then showCast(castShare(castSpell)) end
+local function onCastEvent(_, _, unit)
+  if unit == "player" and castSpell then showCast() end
 end
 
-local function onCastEvent(self, event, unit)
-  if unit ~= "player" then return end
-  local started = event == "UNIT_SPELLCAST_START"
-  self:SetScript("OnUpdate", started and tickRing or nil)
-  if castSpell then showCast(started and castShare(castSpell) or nil) end
+local function spin(texture)
+  local group = texture:CreateAnimationGroup()
+  local turn = group:CreateAnimation("Rotation")
+  turn:SetDegrees(-360)
+  turn:SetDuration(SPIN_TIME)
+  group:SetLooping("REPEAT")
+  group:Play()
+end
+
+local function ringTexture(file, layer, sublevel)
+  local texture = ring:CreateTexture(nil, layer, nil, sublevel)
+  texture:SetTexture(file)
+  texture:SetAllPoints()
+  return texture
+end
+
+local function newSwipe()
+  local swipe = CreateFrame("Cooldown", nil, ring, "CooldownFrameTemplate")
+  if not swipe.SetSwipeTexture then return nil end
+  swipe:SetAllPoints()
+  swipe:SetSwipeTexture(UI.RING)
+  swipe:SetDrawEdge(false)
+  swipe:SetDrawBling(false)
+  swipe:SetHideCountdownNumbers(true)
+  swipe:SetReverse(true)
+  swipe.noCooldownCount = true
+  return swipe
 end
 
 local function buildRing()
   ring = CreateFrame("Frame", nil, button)
   ring:SetSize(RING_SIZE, RING_SIZE)
   ring:SetPoint("LEFT", RING_LEFT, 0)
-  ring.dots = {}
-  for i = 1, RING_DOTS do
-    local angle = math.pi / 2 - (i - 1) / RING_DOTS * 2 * math.pi
-    local dot = UI.Dot(ring, RING_DOT, "ARTWORK")
-    dot:SetPoint("CENTER", ring, "CENTER", math.cos(angle) * RING_RADIUS, math.sin(angle) * RING_RADIUS)
-    ring.dots[i] = dot
-  end
+  ring.glow = UI.Glow(button, GLOW_SIZE, GLOW_SIZE)
+  ring.glow:SetPoint("CENTER", ring, "CENTER", 0, 0)
+  ring.dots = ringTexture(UI.DOTS, "BORDER")
+  UI.Tint(ring.dots, C.white, DOTS_ALPHA)
+  spin(ring.dots)
+  UI.Tint(ringTexture(UI.RING, "BORDER", 1), C.white, TRACK_ALPHA)
+  ring.arc = ringTexture(UI.RING, "ARTWORK")
+  ring.swipe = newSwipe()
   for _, event in ipairs(CAST_EVENTS) do
     if ring.RegisterUnitEvent then ring:RegisterUnitEvent(event, "player") else ring:RegisterEvent(event) end
   end
   ring:SetScript("OnEvent", onCastEvent)
-  ring:SetScript("OnShow", function(self)
-    self:SetScript("OnUpdate", castSpell and castShare(castSpell) and tickRing or nil)
-  end)
 end
 
 function CastButton:Build(parent, width, height)
@@ -346,7 +379,7 @@ local function look(icon, title, sub, tint, kind)
   button.kind:SetText(string.upper(kind or ""))
   UI.Color(button.kind, faded and C.faint or tint)
   ringTint = tint
-  ringShare = faded and 0 or 1
+  stopSwipe()
   paintRing()
   UI.Paint(button.key, faded and C.raised or tint)
   UI.Color(button.title, faded and C.soft or C.text)
@@ -357,7 +390,7 @@ end
 local function showPortal(portal)
   look(ns.SpellIcon(portal.spell), portal.name, paidLine(portal), UI.TINTS[portal.key] or C.accent, L["Next portal"])
   castSpell = not ns.Demo:Active() and portal.spellName or nil
-  if castSpell then showCast(castShare(castSpell)) end
+  if castSpell then showCast() end
 end
 
 local function showPickup(customer)
@@ -427,7 +460,8 @@ function CastButton:Refresh()
 end
 
 function CastButton:Ring()
-  return ringShare, casting == true
+  if casting then return castShare(castSpell) or 1, true end
+  return ringTint and 1 or 0, false
 end
 
 function CastButton:OnEnable()
