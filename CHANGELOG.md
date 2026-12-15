@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The hidden PortalShopSync channel no longer takes /1 and pushes General and Trade back. It now joins after your other channels.
+
 ## 4.7.0
 
 - Other PortalShop mages no longer hold you back. Every mage answers a chat request at once, and the fastest gets the customer. Before, one mage was picked for each customer and the rest waited, so some mages lost almost every customer.
