@@ -269,24 +269,31 @@ function UI.Glow(parent, width, height, layer)
   return glow
 end
 
-local function newKnob(parent)
-  local knob = parent:CreateTexture(nil, "OVERLAY")
-  knob:SetSize(10, 10)
-  knob:SetColorTexture(1, 1, 1, 1)
-  return knob
+local TRACK_WIDTH, TRACK_HEIGHT = 34, 18
+local KNOB_SIZE, KNOB_GAP = 10, 4
+local TRACK_ON = UI.Shade(C.accent, 0.25)
+
+local function newTrack(holder)
+  holder:SetSize(TRACK_WIDTH, TRACK_HEIGHT)
+  local rim = holder:CreateTexture(nil, "ARTWORK", nil, 1)
+  rim:SetAllPoints()
+  local fill = holder:CreateTexture(nil, "ARTWORK", nil, 2)
+  fill:SetPoint("TOPLEFT", 1, -1)
+  fill:SetPoint("BOTTOMRIGHT", -1, 1)
+  local knob = holder:CreateTexture(nil, "OVERLAY")
+  knob:SetSize(KNOB_SIZE, KNOB_SIZE)
+  return function(on)
+    UI.Paint(rim, on and C.accent or C.rim)
+    UI.Paint(fill, on and TRACK_ON or C.field)
+    UI.Paint(knob, on and C.accent or C.dim)
+    knob:ClearAllPoints()
+    knob:SetPoint(on and "RIGHT" or "LEFT", holder, on and "RIGHT" or "LEFT", on and -KNOB_GAP or KNOB_GAP, 0)
+  end
 end
 
 function UI.Toggle(parent, onClick)
   local button = CreateFrame("Button", nil, parent)
-  button:SetSize(32, 18)
-  local track = UI.Box(button, "ARTWORK")
-  local knob = newKnob(button)
-  function button.Set(on)
-    knob:ClearAllPoints()
-    track:SetColor(on and C.accent or C.raised)
-    UI.Tint(knob, on and C.ground or C.dim)
-    knob:SetPoint(on and "RIGHT" or "LEFT", button, on and "RIGHT" or "LEFT", on and -3 or 3, 0)
-  end
+  button.Set = newTrack(button)
   button:SetScript("OnClick", onClick)
   button.Set(false)
   return button
@@ -539,15 +546,15 @@ function UI.Switch(parent, width, height, text, hint, name)
   button.bg = UI.Box(button)
   UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
   local holder = CreateFrame("Frame", nil, button)
-  holder:SetSize(32, 18)
-  holder:SetPoint("TOPRIGHT", -8, -(height - 18) / 2)
-  local track = UI.Box(holder, "ARTWORK")
-  local knob = newKnob(holder)
+  local paint = newTrack(holder)
+  holder:SetPoint("TOPRIGHT", -8, -(height - TRACK_HEIGHT) / 2)
   local line = UI.Label(button, 14, C.text)
   line:SetPoint("TOPLEFT", 6, -8)
   line:SetText(text)
   if hint then
-    local info = UI.Dot(button, 15, "ARTWORK", C.raised)
+    local info = button:CreateTexture(nil, "ARTWORK")
+    info:SetSize(14, 14)
+    UI.Paint(info, C.raised)
     info:SetPoint("LEFT", line, "RIGHT", 6, 0)
     local mark = UI.Title(button, 11, C.dim)
     mark:SetPoint("CENTER", info, "CENTER", 0, 0)
@@ -555,16 +562,7 @@ function UI.Switch(parent, width, height, text, hint, name)
     UI.Tooltip(button, text, hint)
   end
   function button.Set(on, faded)
-    knob:ClearAllPoints()
-    if on then
-      track:SetColor(C.accent)
-      UI.Tint(knob, C.ground)
-      knob:SetPoint("RIGHT", holder, "RIGHT", -3, 0)
-    else
-      track:SetColor(C.raised)
-      UI.Tint(knob, C.dim)
-      knob:SetPoint("LEFT", holder, "LEFT", 3, 0)
-    end
+    paint(on)
     UI.Color(line, faded and C.faint or on and C.text or C.soft)
   end
   button.holder, button.line = holder, line
