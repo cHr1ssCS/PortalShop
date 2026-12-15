@@ -99,7 +99,11 @@ Close the shop and you get a receipt for that shift: portals per city, pickups, 
 tips, gold per hour, how many customers were new or came back, and who tipped most. Turn it off under
 Window on the Shop page. `/ps receipt` shows it again.
 
-After an update, a short What's new window shows up once. `/ps new` brings it back.
+Sales, regulars coming back and anyone who takes a portal without paying float up over the window like
+combat text. Turn it off under Window on the Shop page.
+
+After an update, the What's new window shows the changelog once, with the new versions marked. `/ps new`
+brings it back.
 
 It only offers portals your character knows, and never one to the city you're standing in.
 
