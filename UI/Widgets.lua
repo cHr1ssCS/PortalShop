@@ -521,15 +521,15 @@ end
 
 local function corner(frame)
   local scale = frame:GetScale() or 1
-  local left, top = frame:GetLeft(), frame:GetTop()
-  if not left or not top then return end
-  return left * scale, top * scale
+  local right, top = frame:GetRight(), frame:GetTop()
+  if not right or not top then return end
+  return right * scale, top * scale
 end
 
-local function place(frame, scale, left, top)
+local function place(frame, scale, right, top)
   frame:SetScale(scale)
   frame:ClearAllPoints()
-  frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / scale, top / scale)
+  frame:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", right / scale, top / scale)
 end
 
 local function cursor()
@@ -541,15 +541,15 @@ end
 function UI.SizeGrip(frame, onStop, guard)
   local grip = CreateFrame("Button", nil, frame)
   grip:SetSize(UI.GRIP_SIZE, UI.GRIP_SIZE)
-  grip:SetPoint("BOTTOMRIGHT")
+  grip:SetPoint("BOTTOMLEFT")
   grip:SetFrameLevel(frame:GetFrameLevel() + 10)
   local dots = {}
   for x = 1, GRIP_DOTS do
     for y = 1, GRIP_DOTS do
-      if x + y > GRIP_DOTS then
+      if x + y <= GRIP_DOTS + 1 then
         local dot = grip:CreateTexture(nil, "OVERLAY")
         dot:SetSize(GRIP_DOT, GRIP_DOT)
-        dot:SetPoint("CENTER", grip, "BOTTOMRIGHT", -x * GRIP_STEP, y * GRIP_STEP)
+        dot:SetPoint("CENTER", grip, "BOTTOMLEFT", x * GRIP_STEP, y * GRIP_STEP)
         dots[#dots + 1] = dot
       end
     end
@@ -572,17 +572,17 @@ function UI.SizeGrip(frame, onStop, guard)
   local function follow()
     if (guard and not guard()) or not IsMouseButtonDown("LeftButton") then return stop() end
     local x, y = cursor()
-    local dx, dy = x - start.left, start.top - y
+    local dx, dy = start.right - x, start.top - y
     local ratio = (dx * start.dx + dy * start.dy) / start.length
-    place(frame, clampScale(start.scale * ratio), start.left, start.top)
+    place(frame, clampScale(start.scale * ratio), start.right, start.top)
   end
   grip:SetScript("OnMouseDown", function(_, button)
     if button ~= "LeftButton" or (guard and not guard()) then return end
-    local left, top = corner(frame)
-    if not left then return end
+    local right, top = corner(frame)
+    if not right then return end
     local x, y = cursor()
-    local dx, dy = x - left, top - y
-    start = { scale = frame:GetScale() or 1, left = left, top = top, dx = dx, dy = dy,
+    local dx, dy = right - x, top - y
+    start = { scale = frame:GetScale() or 1, right = right, top = top, dx = dx, dy = dy,
       length = math.max(1, dx * dx + dy * dy) }
     GameTooltip:Hide()
     paint(C.accent)
@@ -592,9 +592,9 @@ function UI.SizeGrip(frame, onStop, guard)
   grip:SetScript("OnDoubleClick", function()
     release()
     if guard and not guard() then return end
-    local left, top = corner(frame)
-    if not left then return end
-    place(frame, 1, left, top)
+    local right, top = corner(frame)
+    if not right then return end
+    place(frame, 1, right, top)
     if onStop then onStop(frame) end
   end)
   grip:HookScript("OnEnter", function() paint(C.accent) end)
