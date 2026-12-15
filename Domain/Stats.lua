@@ -4,6 +4,7 @@ local Stats = {}
 ns.Stats = Stats
 
 local HOUR = 3600
+local DAY = 86400
 local NOON = 12
 local HEADROOM = 1.05
 local GRID_LINES = 3
@@ -150,6 +151,24 @@ end
 
 function Stats.IsSupply(sale)
   return sale.kind == Stats.SUPPLY
+end
+
+function Stats.Between(days, from, to)
+  local list, done = {}, {}
+  local stamp = from
+  while true do
+    local key = ns.Database.DayKey(stamp)
+    if not done[key] then
+      done[key] = true
+      local day = days[key]
+      for _, sale in ipairs(day and day.sales or {}) do
+        if sale.at and sale.at >= from and sale.at <= to then list[#list + 1] = sale end
+      end
+    end
+    if stamp >= to then break end
+    stamp = math.min(to, stamp + DAY)
+  end
+  return list
 end
 
 function Stats.Portals(sales)

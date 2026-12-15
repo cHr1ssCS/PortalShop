@@ -119,4 +119,5 @@ UI\LogWindow.lua
 UI\Blocked.lua
 UI\Broker.lua
 UI\Setup.lua
+UI\Receipt.lua
 UI\Commands.lua

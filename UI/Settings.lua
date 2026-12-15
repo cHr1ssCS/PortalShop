@@ -208,6 +208,7 @@ Settings.RUNES = {
 }
 
 Settings.WINDOW = {
+  { key = "receipt", text = L["Show a receipt when you close the shop"] },
   {
     key = "minimapButton", text = L["Show the minimap button"],
     get = function() return not profile().minimap.hide end,

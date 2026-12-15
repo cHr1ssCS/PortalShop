@@ -38,6 +38,7 @@ local DEFAULTS = {
     declineInvites = true,
     retryBusy = true,
     paidSound = true,
+    receipt = true,
     network = true,
     ignoreWords = "",
     adEvery = 60,

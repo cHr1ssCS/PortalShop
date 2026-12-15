@@ -57,15 +57,27 @@ function Session:SetOpen(wanted)
   local now = GetTime()
   if wanted and not session.openedAt then
     session.openedAt = now
+    session.shiftFrom = time()
   elseif not wanted and session.openedAt then
     session.seconds = session.seconds + (now - session.openedAt)
     session.openedAt = nil
+    session.lastShift = { from = session.shiftFrom or time(), to = time() }
+    session.shiftFrom = nil
   end
   open = wanted == true
   trackOpen()
   ns.addon:SendMessage(ns.OPEN_CHANGED, open)
   ns.Notify(open and L["Shop is open. Requests are answered now."] or L["Shop is closed."], "info",
     OPEN_NOTICE_SECONDS)
+end
+
+function Session:Shift()
+  if session.shiftFrom then return { from = session.shiftFrom, to = time() } end
+  return session.lastShift
+end
+
+function Session:LastShift()
+  return session.lastShift
 end
 
 function Session:Earn(amount)
