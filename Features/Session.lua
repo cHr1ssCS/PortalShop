@@ -13,7 +13,21 @@ local open = false
 local openTick
 local session = { gold = 0, seconds = 0 }
 
+local function touchShift(stamp)
+  local shift = session.shift
+  if shift then shift.to = math.max(shift.to, stamp) end
+end
+
+local function startShift()
+  local stamp, day = time(), ns.Database.Today(true)
+  local shift = { from = stamp, to = stamp }
+  day.shifts = day.shifts or {}
+  day.shifts[#day.shifts + 1] = shift
+  return shift
+end
+
 local function trackOpen()
+  touchShift(time())
   if not open or ns.Demo:Active() then
     openTick = nil
     return
@@ -54,30 +68,33 @@ function Session:SetOpen(wanted)
     return
   end
   trackOpen()
-  local now = GetTime()
+  local now, ended = GetTime(), nil
   if wanted and not session.openedAt then
     session.openedAt = now
-    session.shiftFrom = time()
+    session.shift = startShift()
   elseif not wanted and session.openedAt then
     session.seconds = session.seconds + (now - session.openedAt)
     session.openedAt = nil
-    session.lastShift = { from = session.shiftFrom or time(), to = time() }
-    session.shiftFrom = nil
+    ended, session.shift = session.shift, nil
   end
   open = wanted == true
   trackOpen()
-  ns.addon:SendMessage(ns.OPEN_CHANGED, open)
+  ns.addon:SendMessage(ns.OPEN_CHANGED, open, ended)
   ns.Notify(open and L["Shop is open. Requests are answered now."] or L["Shop is closed."], "info",
     OPEN_NOTICE_SECONDS)
 end
 
 function Session:Shift()
-  if session.shiftFrom then return { from = session.shiftFrom, to = time() } end
-  return session.lastShift
+  if session.shift then return { from = session.shift.from, to = time() } end
+  return self:LastShift()
 end
 
 function Session:LastShift()
-  return session.lastShift
+  return ns.Stats.LatestShift(ns.db.global.stats.days)
+end
+
+function Session:Running()
+  return session.shift
 end
 
 function Session:Earn(amount)
@@ -91,6 +108,7 @@ function Session:RecordSale(customer)
   local stats, day = ns.db.global.stats, ns.Database.Today(true)
   local tip = ns.Customers:Tip(customer)
   local stamp = time()
+  touchShift(stamp)
   local visit = ns.Regulars:Record(customer, tip, stamp)
   stats.count = stats.count + 1
   stats.tips = stats.tips + tip
@@ -112,6 +130,7 @@ end
 function Session:RecordSupply(gold, value, goods)
   local stats, day = ns.db.global.stats, ns.Database.Today(true)
   local tip = math.max(0, gold - value)
+  touchShift(time())
   stats.tips = stats.tips + tip
   day.tips = (day.tips or 0) + tip
   day.sales = day.sales or {}

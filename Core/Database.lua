@@ -96,7 +96,7 @@ end
 local function pruneSales(stats)
   local cutoff = Database.DayKey(time() - KEEP_SALES_DAYS * DAY_SECONDS)
   for key, day in pairs(stats.days) do
-    if key < cutoff then day.sales = nil end
+    if key < cutoff then day.sales, day.shifts = nil, nil end
   end
 end
 

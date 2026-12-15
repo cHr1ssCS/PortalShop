@@ -203,6 +203,34 @@ function Stats.DayRange(data, live, now)
   return first, last, from, to
 end
 
+function Stats.LatestShift(days)
+  local latest
+  for _, day in pairs(days) do
+    for _, shift in ipairs(day.shifts or {}) do
+      if not latest or shift.from >= latest.from then latest = shift end
+    end
+  end
+  return latest
+end
+
+function Stats.Shifts(data, days, running, now)
+  local list = {}
+  for _, shift in ipairs(data.shifts or {}) do
+    local to = shift == running and now or shift.to
+    local sales = Stats.Between(days, shift.from, to)
+    if #sales > 0 then
+      local portals = 0
+      for _, sale in ipairs(sales) do
+        if not Stats.IsSupply(sale) then portals = portals + 1 end
+      end
+      list[#list + 1] = {
+        from = shift.from, to = to, live = shift == running, gold = Stats.SalesTotal(sales), portals = portals,
+      }
+    end
+  end
+  return list
+end
+
 function Stats.SalesTotal(sales)
   local total = 0
   for _, sale in ipairs(sales) do total = total + (sale.gold or 0) end
