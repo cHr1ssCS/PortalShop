@@ -27,6 +27,7 @@ local ROW_HEIGHT = 34
 local ROW_ICON = 18
 local BADGE = 14
 local NAME_WIDTH = 150
+local REGULAR_DOT = 6
 local ORDER_RESEND = 10
 local STACKS = { water = L["%dx water"], food = L["%dx food"] }
 local ITEMS = { water = L["%d water"], food = L["%d food"] }
@@ -287,9 +288,38 @@ local function orderIcon(order)
   return nil
 end
 
+local function portalsText(count)
+  return count == 1 and L["1 portal"] or string.format(L["%d portals"], count)
+end
+
+local function timesText(count)
+  return count == 1 and L["once"] or string.format(L["%d times"], count)
+end
+
+local function historyText(key)
+  local entry = ns.Regulars:Get(key)
+  local lines = {}
+  if entry and entry.visits > 0 then
+    local head = string.format(L["Bought %s before, last on %s"], portalsText(entry.visits),
+      UI.EarningsKit.ShortDate(entry.last))
+    if ns.Regulars.IsRegular(entry.visits + 1) then head = UI.Colored(L["Regular"], C.accent) .. "  " .. head end
+    lines[#lines + 1] = head
+    local paid = ns.Money.Text(entry.paid)
+    lines[#lines + 1] = entry.tips > 0 and string.format(L["Paid %s in all, %s of it tips"], paid,
+      ns.Money.Text(entry.tips)) or string.format(L["Paid %s in all"], paid)
+  end
+  if entry and (entry.left or 0) > 0 then
+    lines[#lines + 1] = UI.Colored(string.format(L["Left before paying %s"], timesText(entry.left)), C.gold)
+  end
+  if #lines == 0 then return UI.Colored(L["New customer"], C.dim) end
+  return table.concat(lines, "\n")
+end
+
 local function customerHint(row)
   local hint = L["Click whispers the price and invites, if they are not in your group yet."]
-  local reports = row.customer and UI.ReportLines(row.customer.key)
+  if not row.customer then return hint end
+  hint = historyText(row.customer.key) .. "\n\n" .. hint
+  local reports = UI.ReportLines(row.customer.key)
   if not reports then return hint end
   return hint .. "\n\n" .. UI.Colored(L["Reported by other mages:"], C.bad) .. "\n" .. reports
 end
@@ -326,6 +356,7 @@ local function buildRow(index)
   row.pay:SetPoint("BOTTOMLEFT", 0, 0)
   row.pay:SetHeight(2)
   row.badge = UI.Icon(row, BADGE)
+  row.regular = UI.Dot(row, REGULAR_DOT, "ARTWORK", C.accent)
   row:SetScript("OnClick", function() rowClicked(row) end)
   UI.Tooltip(row, L["Customer"], customerHint)
   rows[index] = row
@@ -352,12 +383,20 @@ local function showRow(row, customer, y)
   row.status:SetText(text)
   UI.Color(row.status, color)
   showPay(row, customer, class)
+  local nameEnd = math.min(row.name:GetStringWidth() or 0, NAME_WIDTH)
+  local regular = ns.Regulars.IsRegular(ns.Regulars:Visits(customer.key) + 1)
+  row.regular:SetShown(regular)
+  if regular then
+    row.regular:ClearAllPoints()
+    row.regular:SetPoint("LEFT", row.name, "LEFT", nameEnd + 6, 0)
+    nameEnd = nameEnd + REGULAR_DOT + 6
+  end
   local order = ns.Supplies:Find(customer.key)
   row.badge:SetShown(order ~= nil)
   if order then
     row.badge:SetTexture(orderIcon(order) or UI.UNKNOWN_ICON)
     row.badge:ClearAllPoints()
-    row.badge:SetPoint("LEFT", row.name, "LEFT", math.min(row.name:GetStringWidth() or 0, NAME_WIDTH) + 5, 0)
+    row.badge:SetPoint("LEFT", row.name, "LEFT", nameEnd + 5, 0)
   end
   row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
   row:Show()
@@ -372,6 +411,7 @@ local function showOrder(row, order, y)
   UI.Color(row.status, C.soft)
   row.pay:Hide()
   row.badge:Hide()
+  row.regular:Hide()
   row:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -y)
   row:Show()
 end
