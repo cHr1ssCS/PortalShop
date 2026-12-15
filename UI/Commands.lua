@@ -19,6 +19,7 @@ local HELP = {
   L["/ps reset - every setting back to the start, earnings stay"],
   L["/ps setup - the first steps again: price, key, food and water, pickups"],
   L["/ps receipt - the receipt of your last shift"],
+  L["/ps new - what is new in this version"],
 }
 
 local function printHelp()
@@ -93,6 +94,7 @@ local COMMANDS = {
   reset = reset,
   setup = function() ns.Setup:Show() end,
   receipt = function() ns.Receipt:ShowLatest() end,
+  new = function() ns.WhatsNew:Show() end,
   demo = function() ns.Demo:Toggle() end,
 }
 
