@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Russian: PortalShop reads portal requests written in Russian, with the usual city names, slang and case forms like "порт в шторм" or "из айрона в дарнас кто кинет". Customers who write in Russian get Russian whispers, while your own whisper texts stay as they are. Cyrillic names and text show in a font that has the letters.
+- The PortalShop window can be made smaller or larger: drag the dots in its bottom right corner, from 60% to 150%. A double-click brings back the normal size.
 
 ## 4.8.0
 
