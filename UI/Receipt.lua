@@ -9,24 +9,27 @@ local Receipt = ns.addon:NewModule("Receipt", "AceEvent-3.0")
 ns.Receipt = Receipt
 
 local NAME = "PortalShopReceipt"
-local WIDTH = 290
+local WIDTH = 300
 local PAD = 22
 local INNER = WIDTH - PAD * 2
-local LINE = 21
-local COUNT_X = 150
-local RULE_GAP = 10
-local TOTAL_HEIGHT = 32
+local LINE = 22
+local COUNT_X = 154
+local RULE_GAP = 12
+local TOTAL_HEIGHT = 36
 local CREDIT_HEIGHT = 34
 local LOGO_WIDTH, LOGO_HEIGHT = 96, 24
 local BUTTON_WIDTH, BUTTON_HEIGHT = 110, 28
+local TOOTH_WIDTH, TOOTH_HEIGHT = 12, 6
+local DASH_WIDTH = 8
+local SHADOW_SPREAD, SHADOW_ALPHA, SHADOW_DROP = 28, 0.55, 10
 local COIN = 12
+local TOTAL_COIN = 14
 local PER_HOUR_MIN = 600
 local HOUR = 3600
 local PAPER = { 0.95, 0.94, 0.91 }
-local PAPER_EDGE = { 0.72, 0.7, 0.64 }
 local INK = { 0.09, 0.09, 0.1 }
 local INK_SOFT = { 0.42, 0.41, 0.38 }
-local RULE_ALPHA = 0.25
+local RULE_ALPHA = 0.35
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 0, 40 }
 
 local frame, heading, when, total, totalLabel, credit, close, handled
@@ -87,9 +90,9 @@ end
 local function buildLine()
   local line = CreateFrame("Frame", nil, frame)
   line:SetSize(INNER, LINE)
-  line.label = UI.Label(line, 14, INK)
+  line.label = UI.Label(line, 13, INK)
   line.label:SetPoint("LEFT")
-  line.count = UI.Label(line, 14, INK_SOFT)
+  line.count = UI.Label(line, 13, INK_SOFT)
   line.count:SetPoint("LEFT", COUNT_X, 0)
   line.value = UI.Title(line, 14, INK, "RIGHT")
   line.value:SetPoint("RIGHT")
@@ -98,8 +101,10 @@ end
 
 local function buildRule()
   local rule = frame:CreateTexture(nil, "ARTWORK")
+  rule:SetTexture(UI.DASH, "REPEAT", "CLAMP")
+  rule:SetTexCoord(0, INNER / DASH_WIDTH, 0, 1)
   rule:SetHeight(1)
-  UI.Paint(rule, INK, RULE_ALPHA)
+  UI.Tint(rule, INK, RULE_ALPHA)
   return rule
 end
 
@@ -111,9 +116,19 @@ local function buildCredit()
   logo:SetSize(LOGO_WIDTH, LOGO_HEIGHT)
   logo:SetVertexColor(INK[1], INK[2], INK[3])
   logo:SetPoint("CENTER", 24, 0)
-  local made = UI.Label(credit, 12, INK_SOFT)
-  made:SetPoint("RIGHT", logo, "LEFT", -6, 0)
-  made:SetText(L["Made by"])
+  local made = UI.Label(credit, 11, INK_SOFT)
+  made:SetPoint("RIGHT", logo, "LEFT", -8, 0)
+  made:SetText(string.upper(L["Made by"]))
+end
+
+local function buildTeeth()
+  local teeth = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+  teeth:SetTexture(UI.TEETH, "REPEAT", "CLAMP")
+  teeth:SetTexCoord(0, WIDTH / TOOTH_WIDTH, 0, 1)
+  teeth:SetPoint("TOPLEFT", frame, "BOTTOMLEFT")
+  teeth:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT")
+  teeth:SetHeight(TOOTH_HEIGHT)
+  UI.Tint(teeth, PAPER)
 end
 
 local function build()
@@ -124,20 +139,21 @@ local function build()
   frame:SetToplevel(true)
   UI.Movable(frame)
   UI.Closable(NAME)
-  UI.Round(frame, 10, "BACKGROUND", -8, -1):SetColor(PAPER_EDGE)
-  UI.Round(frame, 10, "BACKGROUND", -7):SetColor(PAPER)
-  heading = UI.Title(frame, 18, INK, "CENTER")
+  UI.Shadow(frame, SHADOW_SPREAD, SHADOW_ALPHA, SHADOW_DROP)
+  UI.Box(frame, "BACKGROUND", -7):SetColor(PAPER)
+  buildTeeth()
+  heading = UI.Title(frame, 20, INK, "CENTER")
   heading:SetWidth(INNER)
-  heading:SetText(L["Shift receipt"])
-  when = UI.Label(frame, 13, INK_SOFT, nil, "CENTER")
+  heading:SetText(string.upper(L["Shift receipt"]))
+  when = UI.Label(frame, 12, INK_SOFT, nil, "CENTER")
   when:SetWidth(INNER)
-  totalLabel = UI.Title(frame, 14, INK)
-  totalLabel:SetText(L["Total"])
-  total = UI.Title(frame, 22, INK, "RIGHT")
+  totalLabel = UI.Title(frame, 13, INK)
+  totalLabel:SetText(string.upper(L["Total"]))
+  total = UI.Title(frame, 26, INK, "RIGHT")
   lines = UI.Pool(buildLine)
   rules = UI.Pool(buildRule)
   buildCredit()
-  close = UI.Button(frame, L["Close"], BUTTON_WIDTH, BUTTON_HEIGHT, INK, PAPER)
+  close = UI.Button(frame, string.upper(L["Close"]), BUTTON_WIDTH, BUTTON_HEIGHT, INK, PAPER)
   close:SetScript("OnClick", function() frame:Hide() end)
   frame:Hide()
 end
@@ -147,7 +163,7 @@ local layout = {}
 local function line(label, count, value, soft)
   local item = lines.Get()
   Place(item, frame, PAD, layout.y)
-  item.label:SetText(label)
+  item.label:SetText(string.upper(label))
   item.count:SetText(count or "")
   item.value:SetText(value or "")
   UI.Color(item.label, soft and INK_SOFT or INK)
@@ -181,9 +197,9 @@ local function itemLines(sum)
 end
 
 local function totalLines(sum, seconds)
-  Place(totalLabel, frame, PAD, layout.y + 8)
+  Place(totalLabel, frame, PAD, layout.y + 11)
   Place(total, frame, PAD, layout.y, INNER, TOTAL_HEIGHT - 4)
-  total:SetText(UI.Coins(sum.total, 18))
+  total:SetText(UI.Coins(sum.total, TOTAL_COIN))
   layout.y = layout.y + TOTAL_HEIGHT
   if sum.tips > 0 then line(L["Of it tips"], nil, coins(sum.tips), true) end
   if seconds >= PER_HOUR_MIN then line(L["Per hour"], nil, coins(math.floor(sum.total / seconds * HOUR)), true) end
@@ -204,11 +220,11 @@ local function refresh(from, to, sales)
   rules.Reset()
   layout.y = PAD
   Place(heading, frame, PAD, layout.y)
-  layout.y = layout.y + 24
+  layout.y = layout.y + 26
   Place(when, frame, PAD, layout.y)
-  when:SetText(string.format(L["%s, %s to %s"], UI.EarningsKit.ShortDate(from), date("%H:%M", from),
-    date("%H:%M", to)))
-  layout.y = layout.y + 18
+  when:SetText(string.upper(string.format(L["%s, %s to %s"], UI.EarningsKit.ShortDate(from), date("%H:%M", from),
+    date("%H:%M", to))))
+  layout.y = layout.y + 16
   rule()
   itemLines(sum)
   rule()
