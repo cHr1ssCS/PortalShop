@@ -68,6 +68,7 @@ Domain\Intent.lua
 Domain\Flow.lua
 Domain\Stats.lua
 Domain\Version.lua
+Domain\Changelog.lua
 
 Features\Log.lua
 Features\Portals.lua

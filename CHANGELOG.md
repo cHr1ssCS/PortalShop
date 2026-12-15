@@ -5,7 +5,7 @@
 - PortalShop now remembers your customers. Point at someone in the window to see how often they came, what they paid and tipped, and if they ever left before paying. From the third portal on they count as a regular and get a blue dot.
 - Closing the shop shows a receipt for that shift: portals per city, pickups, food and water, total, tips, gold per hour, new and returning customers and who tipped most. Turn it off under Window on the Shop page, or bring it back with /ps receipt.
 - The Earnings page shows who bought each portal, and how many came from regulars.
-- After an update a short What's new window shows up once. /ps new brings it back.
+- After an update the What's new window shows the changelog once, newest version first and the new ones marked. /ps new brings it back.
 
 ## 4.7.2
 
