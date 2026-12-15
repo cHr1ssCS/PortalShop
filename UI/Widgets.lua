@@ -270,22 +270,15 @@ function UI.Glow(parent, width, height, layer)
 end
 
 local TRACK_WIDTH, TRACK_HEIGHT = 34, 18
-local KNOB_SIZE, KNOB_GAP = 10, 4
-local TRACK_ON = UI.Shade(C.accent, 0.25)
+local KNOB_SIZE, KNOB_GAP = 12, 3
 
 local function newTrack(holder)
   holder:SetSize(TRACK_WIDTH, TRACK_HEIGHT)
-  local rim = holder:CreateTexture(nil, "ARTWORK", nil, 1)
-  rim:SetAllPoints()
-  local fill = holder:CreateTexture(nil, "ARTWORK", nil, 2)
-  fill:SetPoint("TOPLEFT", 1, -1)
-  fill:SetPoint("BOTTOMRIGHT", -1, 1)
-  local knob = holder:CreateTexture(nil, "OVERLAY")
-  knob:SetSize(KNOB_SIZE, KNOB_SIZE)
+  local track = UI.Round(holder, TRACK_HEIGHT / 2, "ARTWORK")
+  local knob = UI.Dot(holder, KNOB_SIZE, "OVERLAY")
   return function(on)
-    UI.Paint(rim, on and C.accent or C.rim)
-    UI.Paint(fill, on and TRACK_ON or C.field)
-    UI.Paint(knob, on and C.accent or C.dim)
+    track:SetColor(on and C.accent or C.raised)
+    UI.Tint(knob, on and C.ground or C.dim)
     knob:ClearAllPoints()
     knob:SetPoint(on and "RIGHT" or "LEFT", holder, on and "RIGHT" or "LEFT", on and -KNOB_GAP or KNOB_GAP, 0)
   end
