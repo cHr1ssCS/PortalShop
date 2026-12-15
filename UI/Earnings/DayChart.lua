@@ -18,6 +18,8 @@ local DAY_LEFT = 44
 local DAY_RIGHT = DAY_W - 10
 local DAY_TOP = 10
 local DAY_BASE = DAY_H - 38
+local BAND_ALPHA = 0.035
+local BAND_LIT = 0.12
 
 local pieces = {}
 
@@ -99,6 +101,7 @@ function DayChart.Build(detail, onToggle)
   pieces.cross = chart:CreateTexture(nil, "ARTWORK", nil, -1)
   UI.Paint(pieces.cross, INK.dash)
   pieces.cross:Hide()
+  pieces.bands = UI.Pool(function() return chart:CreateTexture(nil, "BACKGROUND", nil, 0) end)
   pieces.grid = UI.Pool(function() return chart:CreateTexture(nil, "BACKGROUND", nil, 1) end)
   pieces.labels = UI.Pool(function() return UI.Label(chart, 12, C.dim) end)
   pieces.area = UI.Pool(function()
@@ -129,8 +132,9 @@ end
 
 function DayChart.Clear()
   pieces.chart.marks = nil
+  pieces.shiftBands = nil
   pieces.cross:Hide()
-  for _, name in ipairs({ "grid", "labels", "area", "line", "rug" }) do pieces[name].Reset() end
+  for _, name in ipairs({ "bands", "grid", "labels", "area", "line", "rug" }) do pieces[name].Reset() end
   for _, name in ipairs({ "endRing", "endDot", "markRing", "markDot", "mark" }) do pieces[name]:Hide() end
 end
 
@@ -173,7 +177,25 @@ local function drawSteps(sales, first, last, selected, xOf, yOf)
   return marks, running
 end
 
-function DayChart.Refresh(entry, selected, live)
+function DayChart.Highlight(index)
+  for i, band in ipairs(pieces.shiftBands or {}) do
+    if i == index then UI.Paint(band, C.accent, BAND_LIT) else UI.Paint(band, C.white, BAND_ALPHA) end
+  end
+end
+
+local function drawBands(shifts, xOf)
+  pieces.shiftBands = {}
+  for i, shift in ipairs(shifts) do
+    local left = math.max(DAY_LEFT, xOf(shift.from))
+    local right = math.min(DAY_RIGHT, xOf(shift.to))
+    local band = pieces.bands.Get()
+    Place(band, pieces.chart, left, DAY_TOP, math.max(2, right - left), DAY_BASE - DAY_TOP)
+    pieces.shiftBands[i] = band
+  end
+  DayChart.Highlight(nil)
+end
+
+function DayChart.Refresh(entry, selected, live, shifts)
   DayChart.Clear()
   local data = entry.data
   local first, last, from, to = Stats.DayRange(data, live, time())
@@ -184,6 +206,7 @@ function DayChart.Refresh(entry, selected, live)
   local function yOf(value) return DAY_BASE - value / top * (DAY_BASE - DAY_TOP) end
   Kit.DrawGrid(pieces.grid, pieces.labels, pieces.chart, DAY_LEFT, DAY_RIGHT, top, step, yOf, DAY_LEFT - 8)
   hourLabels(from, to, xOf)
+  drawBands(shifts or {}, xOf)
   local marks, running = drawSteps(data.sales, first, last, selected, xOf, yOf)
   pin(pieces.endRing, xOf(last), yOf(running))
   pin(pieces.endDot, xOf(last), yOf(running))

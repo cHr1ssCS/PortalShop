@@ -115,6 +115,7 @@ UI\Earnings\Kit.lua
 UI\Earnings\MonthChart.lua
 UI\Earnings\DayChart.lua
 UI\Earnings\SaleList.lua
+UI\Earnings\Shifts.lua
 UI\Earnings\Window.lua
 UI\LogWindow.lua
 UI\Blocked.lua
