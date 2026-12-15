@@ -11,7 +11,7 @@ ns.Changelog = {
       { title = "PortalShop now remembers your customers", text = "Point at someone in the window to see how often they came, what they paid and tipped, and if they ever left before paying. From the third portal on they count as a regular and get a blue dot." },
       { title = "Closing the shop shows a receipt for that shift", text = "Portals per city, pickups, food and water, total, tips, gold per hour, new and returning customers and who tipped most. Turn it off under Window on the Shop page, or bring it back with /ps receipt." },
       { title = "The Earnings page shows who bought each portal, and how many came from regulars", text = "" },
-      { title = "After an update the What's new window shows the changelog once, newest version first and the new ones marked", text = "/ps new brings it back." },
+      { title = "After an update the What's new window shows the changelog once", text = "The versions on the left, the changes of the picked one on the right, the new ones marked. /ps new brings it back." },
     },
   },
   {
