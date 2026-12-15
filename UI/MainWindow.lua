@@ -26,6 +26,8 @@ local CARD_GAP = 12
 local CARD_HEAD = 26
 local CARD_BOTTOM = 2
 local ROWS = 8
+local MIN_ROWS = 6
+local GHOST_ALPHA = 0.015
 local ROW_HEIGHT = 44
 local ROW_TILE = 40
 local ROW_ICON = 24
@@ -52,7 +54,7 @@ local MINUTE, HOUR = 60, 3600
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 320, 60 }
 
 local frame, strip, list, notice, emptyText, footer, header
-local rows, cells, conjureCells = {}, {}, {}
+local rows, cells, conjureCells, ghosts = {}, {}, {}, {}
 local needs, needsKey = {}, ""
 local stripHeight = SEG_HEIGHT
 
@@ -526,13 +528,30 @@ end
 local function placeEmpty(text, y)
   emptyText:SetText(text)
   emptyText:ClearAllPoints()
-  emptyText:SetPoint("TOPLEFT", list, "TOPLEFT", 4, -(y + 10))
+  emptyText:SetPoint("TOPLEFT", list, "TOPLEFT", 14, -(y + 13))
   emptyText:Show()
+end
+
+local function showGhosts(y, shown)
+  for i = 1, MIN_ROWS do
+    local ghost = ghosts[i]
+    if not ghost then
+      ghost = list:CreateTexture(nil, "BACKGROUND")
+      ghost:SetSize(INNER, ROW_TILE)
+      UI.Paint(ghost, C.white, GHOST_ALPHA)
+      ghosts[i] = ghost
+    end
+    ghost:ClearAllPoints()
+    ghost:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(y + (i - 1) * ROW_HEIGHT))
+    ghost:SetShown(i > shown)
+  end
 end
 
 local function refreshRows(y)
   local queue, orders = Customers:Visible(), ns.Supplies:Visible()
   local total = #queue + #orders
+  local floor = y + MIN_ROWS * ROW_HEIGHT - (ROW_HEIGHT - ROW_TILE)
+  showGhosts(y, math.min(total, ROWS))
   for i = 1, ROWS do
     local row = rows[i] or buildRow(i)
     local customer, order = queue[i], orders[i - #queue]
@@ -549,13 +568,13 @@ local function refreshRows(y)
   local shown = math.min(total, ROWS)
   if shown == 0 then
     placeEmpty(ns.Session:IsOpen() and L["Nobody is waiting."] or L["Shop is closed. Turn it on to start."], y)
-    return y + EMPTY_HEIGHT
+    return math.max(floor, y + EMPTY_HEIGHT)
   end
   emptyText:Hide()
   y = y + shown * ROW_HEIGHT - (ROW_HEIGHT - ROW_TILE)
-  if total <= ROWS then return y end
+  if total <= ROWS then return math.max(floor, y) end
   placeEmpty(string.format(L["+%d more waiting"], total - ROWS), y - 4)
-  return y + MORE_HEIGHT
+  return math.max(floor, y + MORE_HEIGHT)
 end
 
 local function openText()
