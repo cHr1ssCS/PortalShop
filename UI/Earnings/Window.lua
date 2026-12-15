@@ -87,7 +87,7 @@ local function buildHeader()
 end
 
 local function figure(parent, x, y, labelSize, valueSize)
-  local label = UI.Label(parent, labelSize, C.dim)
+  local label = UI.Title(parent, labelSize, C.dim)
   Place(label, parent, x, y)
   local value = UI.Title(parent, valueSize, C.text)
   Place(value, parent, x, y + labelSize + 5)
@@ -98,14 +98,14 @@ local function setFigure(item, label, value)
   item.label:SetShown(label ~= nil)
   item.value:SetShown(label ~= nil)
   if not label then return end
-  item.label:SetText(label)
+  item.label:SetText(string.upper(label))
   item.value:SetText(value)
 end
 
 local function buildSummary()
   pieces.summary = {}
   for i = 1, 4 do
-    pieces.summary[i] = figure(frame, PAD + SUMMARY_X[i], SUMMARY_Y, 13, 20)
+    pieces.summary[i] = figure(frame, PAD + SUMMARY_X[i], SUMMARY_Y, 11, 22)
   end
 end
 
@@ -152,9 +152,9 @@ local function chip(parent)
   UI.Round(box, 11):SetColor(Kit.INK.live)
   local dot = UI.Dot(box, 6, nil, C.good)
   dot:SetPoint("LEFT", 10, 0)
-  local label = UI.Title(box, 13, C.good)
+  local label = UI.Title(box, 11, C.good)
   label:SetPoint("LEFT", dot, "RIGHT", 6, 0)
-  label:SetText(L["Shop open"])
+  label:SetText(string.upper(L["Shop open"]))
   return box
 end
 
@@ -170,7 +170,7 @@ local function buildDetail()
   rule:SetHeight(1)
   UI.Paint(rule, C.edge)
   pieces.detail = detail
-  pieces.date = UI.Title(detail, 17, C.text)
+  pieces.date = UI.Title(detail, 16, C.text)
   Place(pieces.date, detail, PAD, 14)
   pieces.live = chip(detail)
   pieces.live:SetPoint("LEFT", pieces.date, "RIGHT", 12, 0)
@@ -178,10 +178,10 @@ local function buildDetail()
   pieces.delta = UI.Label(detail, 15, C.dim)
   Place(pieces.delta, detail, PAD, 88)
   pieces.stats = {}
-  for i = 1, 4 do pieces.stats[i] = figure(detail, PAD + (i - 1) * STAT_GAP, 110, 13, 19) end
-  pieces.dayTitle = UI.Title(detail, 14, C.soft)
-  Place(pieces.dayTitle, detail, PAD, Kit.DAY_Y - 20)
-  pieces.dayTitle:SetText(L["Through the day"])
+  for i = 1, 4 do pieces.stats[i] = figure(detail, PAD + (i - 1) * STAT_GAP, 112, 11, 19) end
+  pieces.dayTitle = UI.Title(detail, 11, C.accent)
+  Place(pieces.dayTitle, detail, PAD, Kit.DAY_Y - 18)
+  pieces.dayTitle:SetText(string.upper(L["Through the day"]))
   pieces.note = UI.Wrapped(UI.Label(detail, 15, C.dim), Kit.DAY_W)
   Kit.DayChart.Build(detail, toggleSale)
   Kit.SaleList.Build(detail, toggleSale)
@@ -201,7 +201,7 @@ local function refreshHeader()
   local year, current = Stats.DateParts(time())
   local canBack = index > Stats.FirstMonth(days(), time())
   local canForward = index < Stats.MonthIndex(year, current)
-  pieces.month:SetText(Kit.MonthName(view.month) .. " " .. view.year)
+  pieces.month:SetText(string.upper(Kit.MonthName(view.month)) .. " " .. view.year)
   pieces.prev:SetEnabled(canBack)
   pieces.next:SetEnabled(canForward)
   UI.Color(pieces.prev.glyph, canBack and C.soft or C.edge)
@@ -279,7 +279,7 @@ end
 
 local function refreshDetail(list)
   local entry = Stats.Find(list, view.picked)
-  pieces.date:SetText((entry.today and L["Today, "] or "") .. Kit.LongDate(entry.stamp))
+  pieces.date:SetText(string.upper((entry.today and L["Today, "] or "") .. Kit.LongDate(entry.stamp)))
   pieces.live:SetShown(isLive(entry))
   local sold = Stats.GoldOf(entry) > 0
   local detailed = sold and entry.data.sales ~= nil and #entry.data.sales > 0
