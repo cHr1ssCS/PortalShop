@@ -15,6 +15,7 @@ local TIPS = { { 0.08, 1000 }, { 0.16, 500 }, { 0.18, 6000 } }
 local TODAY_SALES = 23
 local TODAY_OPEN = 185 * 60
 local SLOT = 300
+local SPLIT_AFTER = 3 * 3600
 local RATE = 31200
 local AD_IN = 46
 
@@ -77,6 +78,12 @@ local function demoSale(index, cities, roll)
   }
 end
 
+local function demoShifts(start, length)
+  if length < SPLIT_AFTER then return { { from = start, to = start + length } } end
+  local middle = start + math.floor(length / 2 / SLOT) * SLOT
+  return { { from = start, to = middle }, { from = middle + 1, to = start + length } }
+end
+
 local function demoDay(ago, cities, now)
   local stamp = now - ago * DAY_SECONDS
   local roll = random(ago * 7919 + 17)
@@ -85,6 +92,7 @@ local function demoDay(ago, cities, now)
   for i = 1, count do times[i] = start + 120 + math.floor(roll() * (length - 240)) end
   table.sort(times)
   local day = { gold = 0, count = 0, tips = 0, open = length, first = start, last = start + length, sales = {} }
+  day.shifts = demoShifts(start, length)
   for i, at in ipairs(times) do
     local tip = pickTip(roll())
     local sale = demoSale(i, cities, roll)
