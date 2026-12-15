@@ -159,7 +159,7 @@ local function chip(parent)
 end
 
 local function openReceipt(shift)
-  ns.Receipt:Show(shift.from, shift.to, days())
+  ns.Receipt:Show(shift.from, shift.to, { days = days() })
 end
 
 local function buildDetail()
@@ -188,8 +188,7 @@ local function buildDetail()
   pieces.dayTitle:SetText(string.upper(L["Through the day"]))
   pieces.note = UI.Wrapped(UI.Label(detail, 15, C.dim), Kit.DAY_W)
   Kit.DayChart.Build(detail, toggleSale)
-  Kit.Shifts.Build(detail, pieces.dayTitle, openReceipt)
-  Kit.SaleList.Build(detail, toggleSale)
+  Kit.SaleList.Build(detail, toggleSale, openReceipt)
 end
 
 local function build(page)
@@ -299,11 +298,10 @@ local function refreshDetail(list)
     for i = 1, 4 do setFigure(pieces.stats[i], nil) end
   end
   showNote(noteFor(entry, sold, detailed))
-  local shifts = detailed and Stats.Shifts(entry.data, days(), ns.Session:Running(), time()) or {}
-  Kit.Shifts.Refresh(shifts)
   if detailed then
+    local shifts = Stats.Shifts(entry.data, days(), ns.Session:Running(), time())
     Kit.DayChart.Refresh(entry, view.sale, isLive(entry), shifts)
-    Kit.SaleList.Refresh(entry, view.sale)
+    Kit.SaleList.Refresh(entry, view.sale, shifts)
   else
     Kit.DayChart.Clear()
   end

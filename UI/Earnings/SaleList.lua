@@ -15,7 +15,11 @@ local SIDE_W = Kit.SIDE_W
 local SIDE_X = Kit.WIDTH - Kit.PAD - SIDE_W
 local LEGEND_ROW = 22
 local ROW_H = 38
+local HEAD_H = 34
+local PILL_W, PILL_H = 74, 20
+local PILL_ALPHA, PILL_LIT = 0.14, 0.32
 local SHARE_GAP = 2
+local DASH = "\226\128\147"
 
 local pieces = {}
 
@@ -41,6 +45,42 @@ local function buildRow(child, onToggle)
   return row
 end
 
+local function paintPill(head, lit)
+  head.pill.bg:SetColor(C.accent, lit and PILL_LIT or PILL_ALPHA)
+end
+
+local function buildHead(child, onReceipt)
+  local head = CreateFrame("Button", nil, child)
+  head:SetSize(SIDE_W + 12, HEAD_H)
+  local rule = head:CreateTexture(nil, "ARTWORK")
+  rule:SetPoint("BOTTOMLEFT", 10, 0)
+  rule:SetPoint("BOTTOMRIGHT", -10, 0)
+  rule:SetHeight(1)
+  UI.Paint(rule, C.edge)
+  head.span = UI.Title(head, 13, C.text)
+  head.span:SetPoint("LEFT", 10, 0)
+  head.gold = UI.Label(head, 12, C.dim)
+  head.gold:SetPoint("LEFT", head.span, "RIGHT", 8, 0)
+  head.pill = CreateFrame("Frame", nil, head)
+  head.pill:SetSize(PILL_W, PILL_H)
+  head.pill:SetPoint("RIGHT", -10, 0)
+  head.pill.bg = UI.Box(head.pill)
+  local label = UI.Title(head.pill, 11, C.accent, "CENTER")
+  label:SetPoint("CENTER", 0, 0)
+  label:SetText(string.upper(L["Receipt"]))
+  paintPill(head, false)
+  head:SetScript("OnEnter", function(self)
+    paintPill(self, true)
+    Kit.DayChart.Highlight(self.band)
+  end)
+  head:SetScript("OnLeave", function(self)
+    paintPill(self, false)
+    Kit.DayChart.Highlight(nil)
+  end)
+  head:SetScript("OnClick", function(self) onReceipt(self.shift) end)
+  return head
+end
+
 local function buildLegendLine(side)
   local line = CreateFrame("Frame", nil, side)
   line:SetSize(SIDE_W, 18)
@@ -57,7 +97,7 @@ local function buildLegendLine(side)
   return line
 end
 
-function SaleList.Build(detail, onToggle)
+function SaleList.Build(detail, onToggle, onReceipt)
   local side = CreateFrame("Frame", nil, detail)
   Place(side, detail, SIDE_X, 0, SIDE_W, Kit.DETAIL_H)
   pieces.side = side
@@ -79,6 +119,7 @@ function SaleList.Build(detail, onToggle)
   UI.ScrollThumb(scroll)
   pieces.scroll, pieces.scrollChild = scroll, child
   pieces.rows = UI.Pool(function() return buildRow(child, onToggle) end)
+  pieces.heads = UI.Pool(function() return buildHead(child, onReceipt) end)
 end
 
 function SaleList.SetShown(shown)
@@ -142,7 +183,52 @@ function SaleList.Title(sales)
   return string.format(L["%s, %d from regulars"], base, back)
 end
 
-function SaleList.Refresh(entry, selected)
+local function spanText(shift)
+  local stop = shift.live and string.upper(L["now"]) or date("%H:%M", shift.to)
+  return date("%H:%M", shift.from) .. DASH .. stop
+end
+
+local function groupOf(sale, shifts)
+  for i, shift in ipairs(shifts) do
+    if sale.at and sale.at >= shift.from and sale.at <= shift.to then return i end
+  end
+  return 0
+end
+
+local function placeHead(shift, band, y)
+  local head = pieces.heads.Get()
+  Place(head, pieces.scrollChild, 0, y)
+  head.shift, head.band = shift, band
+  head:EnableMouse(shift ~= nil)
+  head.pill:SetShown(shift ~= nil)
+  head.gold:SetText(shift and UI.Coins(shift.gold, 11) or "")
+  head.span:SetText(shift and spanText(shift) or string.upper(L["No shift saved"]))
+  UI.Color(head.span, not shift and C.dim or shift.live and C.good or C.text)
+  return HEAD_H
+end
+
+local function placeRows(sales, selected, shifts)
+  pieces.rows.Reset()
+  pieces.heads.Reset()
+  local y, group = 0, nil
+  for n = #sales, 1, -1 do
+    local sale = sales[n]
+    if #shifts > 0 and groupOf(sale, shifts) ~= group then
+      group = groupOf(sale, shifts)
+      y = y + placeHead(shifts[group], group, y)
+    end
+    local row = pieces.rows.Get()
+    row.index = n
+    row.picked = selected == n
+    Place(row, pieces.scrollChild, 0, y)
+    row.bg:SetColor(row.picked and INK.picked or C.surface, row.picked and 1 or 0)
+    showSale(row, sale)
+    y = y + ROW_H
+  end
+  pieces.scrollChild:SetHeight(math.max(ROW_H, y))
+end
+
+function SaleList.Refresh(entry, selected, shifts)
   local sales = entry.data.sales
   local order, counts = Stats.Cities(sales)
   local y = drawShares(order, counts, #sales) + 16
@@ -150,14 +236,5 @@ function SaleList.Refresh(entry, selected)
   pieces.listTitle:SetText(string.upper(SaleList.Title(sales)))
   y = y + 24
   Place(pieces.scroll, pieces.side, -6, y, SIDE_W + 12, Kit.DETAIL_H - y - 14)
-  pieces.scrollChild:SetHeight(math.max(ROW_H, #sales * ROW_H))
-  pieces.rows.Reset()
-  for n = #sales, 1, -1 do
-    local row = pieces.rows.Get()
-    row.index = n
-    row.picked = selected == n
-    Place(row, pieces.scrollChild, 0, (#sales - n) * ROW_H)
-    row.bg:SetColor(row.picked and INK.picked or C.surface, row.picked and 1 or 0)
-    showSale(row, sales[n])
-  end
+  placeRows(sales, selected, shifts or {})
 end
