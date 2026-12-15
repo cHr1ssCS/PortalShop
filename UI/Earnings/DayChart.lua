@@ -34,7 +34,8 @@ local function showMark(mark)
   pin(pieces.markRing, mark.x, mark.y)
   pin(pieces.markDot, mark.x, mark.y)
   local sale = mark.sale
-  local line = date("%H:%M", sale.at) .. "  " .. Kit.SaleName(sale) .. "  " .. UI.Coins(sale.gold or 0, 11)
+  local who = sale.name and sale.name .. ", " or ""
+  local line = date("%H:%M", sale.at) .. "  " .. who .. Kit.SaleName(sale) .. "  " .. UI.Coins(sale.gold or 0, 11)
   if (sale.tip or 0) > 0 then
     line = line .. UI.Colored(" " .. string.format(L["with %s tip"], UI.Coins(sale.tip, 11)), C.dim)
   end

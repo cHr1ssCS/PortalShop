@@ -112,7 +112,7 @@ end
 local function showSale(row, sale)
   row.time:SetText(date("%H:%M", sale.at))
   row.icon:SetTexture(Kit.SaleIcon(sale))
-  row.city:SetText(Kit.SaleName(sale))
+  row.city:SetText(Kit.SaleWho(sale))
   row.gold:SetText(UI.Coins(sale.gold or 0, 12))
   local tip = sale.tip or 0
   row.tip:SetShown(tip > 0)
@@ -121,10 +121,24 @@ local function showSale(row, sale)
   row.gold:SetPoint("RIGHT", row, "RIGHT", -10, tip > 0 and 7 or 0)
 end
 
-function SaleList.Title(sales)
+local function regulars(sales)
+  local count = 0
+  for _, sale in ipairs(sales) do
+    if ns.Regulars.IsRegular(sale.visit) then count = count + 1 end
+  end
+  return count
+end
+
+local function countText(sales)
   local count = #sales
   if Stats.Portals(sales) == count then return count == 1 and L["1 portal"] or string.format(L["%d portals"], count) end
   return count == 1 and L["1 sale"] or string.format(L["%d sales"], count)
+end
+
+function SaleList.Title(sales)
+  local base, back = countText(sales), regulars(sales)
+  if back == 0 then return base end
+  return string.format(L["%s, %d from regulars"], base, back)
 end
 
 function SaleList.Refresh(entry, selected)

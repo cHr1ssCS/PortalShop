@@ -538,6 +538,7 @@ L["so far"] = true
 L["Where they went"] = true
 L["%s tip"] = true
 L["1 portal"] = true
+L["%s, %d from regulars"] = true
 L["1 sale"] = true
 L["%d sales"] = true
 L["%dh %02dm"] = true

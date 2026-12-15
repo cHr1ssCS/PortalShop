@@ -75,6 +75,10 @@ function Kit.SaleName(sale)
   return #parts > 0 and table.concat(parts, " + ") or L["Food & water"]
 end
 
+function Kit.SaleWho(sale)
+  return sale.name or Kit.SaleName(sale)
+end
+
 function Kit.SaleIcon(sale)
   if Stats.IsSupply(sale) then return ns.ItemIcon(sale.item) or UI.UNKNOWN_ICON end
   local portal = ns.PortalByKey(sale.city)
