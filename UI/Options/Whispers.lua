@@ -15,8 +15,6 @@ local LIST_INSET = 6
 local ROW_WIDTH = LIST_WIDTH - LIST_INSET * 2 - 6
 local ROW_HEIGHT = 26
 local GROUP_HEIGHT = 26
-local THUMB_WIDTH = 3
-local THUMB_MIN = 24
 local EDITOR_GAP = 16
 local EDITOR_X = Kit.EDGE + LIST_WIDTH + EDITOR_GAP
 local EDITOR_WIDTH = Kit.WIDTH - Kit.EDGE - EDITOR_X
@@ -89,22 +87,6 @@ local function listRow(child, entry, y)
   rows[#rows + 1] = row
 end
 
-local function thumb(well, scroll, total)
-  local view = LIST_HEIGHT - LIST_INSET * 2
-  if total <= view then return end
-  local bar = well:CreateTexture(nil, "ARTWORK")
-  UI.Paint(bar, C.raised)
-  local size = math.max(THUMB_MIN, view * view / total)
-  bar:SetSize(THUMB_WIDTH, size)
-  local function move()
-    local range = scroll:GetVerticalScrollRange() or 0
-    local offset = range > 0 and (scroll:GetVerticalScroll() or 0) / range * (view - size) or 0
-    bar:SetPoint("TOPRIGHT", -LIST_INSET / 2, -(LIST_INSET + offset))
-  end
-  scroll:SetScript("OnVerticalScroll", move)
-  move()
-end
-
 local function buildList(page)
   local well = CreateFrame("Frame", nil, page)
   well:SetSize(LIST_WIDTH, LIST_HEIGHT)
@@ -128,7 +110,7 @@ local function buildList(page)
   end
   child:SetSize(ROW_WIDTH, y)
   scroll:SetScrollChild(child)
-  thumb(well, scroll, y)
+  UI.ScrollThumb(scroll, 0)
 end
 
 local function header(col)

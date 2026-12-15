@@ -506,6 +506,7 @@ function UI.ScrollThumb(scroll, gap)
   scroll:HookScript("OnVerticalScroll", move)
   scroll.thumb = thumb
   move()
+  return move
 end
 
 function UI.FollowCursor(box, scroll)

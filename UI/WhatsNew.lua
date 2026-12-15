@@ -22,8 +22,7 @@ local HEAD_GAP = 8
 local ITEM_GAP = 9
 local DOT = 5
 local CHIP_WIDTH, CHIP_HEIGHT = 34, 16
-local THUMB_WIDTH = 3
-local MIN_THUMB = 24
+local THUMB_GAP = 7
 local SCROLL_STEP = 40
 local SWITCH_HEIGHT = 26
 local FOOT_HEIGHT = 34
@@ -32,7 +31,7 @@ local SHOW_DELAY = 4
 local MAX_SHOWN = 10
 local DEFAULT_POINT = { "CENTER", UIParent, "CENTER", 0, 80 }
 
-local frame, subtitle, switch, foot, scroll, child, thumb
+local frame, subtitle, switch, foot, scroll, child, refreshThumb
 local heads, items
 local fresh, open = {}, {}
 local pending
@@ -66,17 +65,6 @@ end
 
 local function changesText(count)
   return count == 1 and L["1 change"] or string.format(L["%d changes"], count)
-end
-
-local function refreshThumb()
-  local view, range = scroll:GetHeight() or 0, scroll:GetVerticalScrollRange() or 0
-  thumb:SetShown(range > 0 and view > 0)
-  if range <= 0 or view <= 0 then return end
-  local height = math.max(MIN_THUMB, view * view / (view + range))
-  local y = (scroll:GetVerticalScroll() or 0) / range * (view - height)
-  thumb:SetHeight(height)
-  thumb:ClearAllPoints()
-  thumb:SetPoint("TOPRIGHT", scroll, "TOPRIGHT", 10, -y)
 end
 
 local refresh
@@ -141,13 +129,10 @@ local function buildList()
   scroll:SetPoint("TOPLEFT", PAD, -TOP)
   scroll:SetSize(LIST_WIDTH, MAX_LIST)
   UI.Scroll(scroll, SCROLL_STEP)
-  scroll:HookScript("OnMouseWheel", refreshThumb)
   child = CreateFrame("Frame", nil, scroll)
   child:SetSize(LIST_WIDTH, 1)
   scroll:SetScrollChild(child)
-  thumb = frame:CreateTexture(nil, "ARTWORK")
-  thumb:SetWidth(THUMB_WIDTH)
-  UI.Paint(thumb, C.white, 0.2)
+  refreshThumb = UI.ScrollThumb(scroll, THUMB_GAP)
   heads = UI.Pool(buildHead)
   items = UI.Pool(buildItem)
 end
