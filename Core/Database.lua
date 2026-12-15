@@ -49,6 +49,7 @@ local DEFAULTS = {
     runesFree = false,
     castKey = "",
     shown = true,
+    scale = 1,
     adChannels = {},
     whisperText = {},
     whisperOff = {},
@@ -150,7 +151,7 @@ function Database.Today(create)
   return day
 end
 
-local KEPT_ON_RESET = { "position", "hubPosition", "shown", "minimap" }
+local KEPT_ON_RESET = { "position", "scale", "hubPosition", "shown", "minimap" }
 
 function Database.ResetSettings()
   local profile = ns.db.profile

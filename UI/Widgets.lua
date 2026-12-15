@@ -508,6 +508,101 @@ function UI.Movable(frame, onStop, guard)
   end)
 end
 
+local GRIP_STEP = 5
+local GRIP_DOTS = 3
+local GRIP_DOT = 2
+UI.GRIP_SIZE = 28
+UI.SCALE_MIN, UI.SCALE_MAX = 0.6, 1.5
+
+local function clampScale(scale)
+  scale = math.floor(scale * 100 + 0.5) / 100
+  return math.max(UI.SCALE_MIN, math.min(UI.SCALE_MAX, scale))
+end
+
+local function corner(frame)
+  local scale = frame:GetScale() or 1
+  local left, top = frame:GetLeft(), frame:GetTop()
+  if not left or not top then return end
+  return left * scale, top * scale
+end
+
+local function place(frame, scale, left, top)
+  frame:SetScale(scale)
+  frame:ClearAllPoints()
+  frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / scale, top / scale)
+end
+
+local function cursor()
+  local x, y = GetCursorPosition()
+  local scale = UIParent:GetEffectiveScale() or 1
+  return x / scale, y / scale
+end
+
+function UI.SizeGrip(frame, onStop, guard)
+  local grip = CreateFrame("Button", nil, frame)
+  grip:SetSize(UI.GRIP_SIZE, UI.GRIP_SIZE)
+  grip:SetPoint("BOTTOMRIGHT")
+  grip:SetFrameLevel(frame:GetFrameLevel() + 10)
+  local dots = {}
+  for x = 1, GRIP_DOTS do
+    for y = 1, GRIP_DOTS do
+      if x + y > GRIP_DOTS then
+        local dot = grip:CreateTexture(nil, "OVERLAY")
+        dot:SetSize(GRIP_DOT, GRIP_DOT)
+        dot:SetPoint("CENTER", grip, "BOTTOMRIGHT", -x * GRIP_STEP, y * GRIP_STEP)
+        dots[#dots + 1] = dot
+      end
+    end
+  end
+  local function paint(color)
+    for _, dot in ipairs(dots) do UI.Paint(dot, color) end
+  end
+  paint(C.faint)
+  local start
+  local function release()
+    start = nil
+    grip:SetScript("OnUpdate", nil)
+    if not grip:IsMouseOver() then paint(C.faint) end
+  end
+  local function stop()
+    if not start then return end
+    release()
+    if onStop then onStop(frame) end
+  end
+  local function follow()
+    if (guard and not guard()) or not IsMouseButtonDown("LeftButton") then return stop() end
+    local x, y = cursor()
+    local dx, dy = x - start.left, start.top - y
+    local ratio = (dx * start.dx + dy * start.dy) / start.length
+    place(frame, clampScale(start.scale * ratio), start.left, start.top)
+  end
+  grip:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" or (guard and not guard()) then return end
+    local left, top = corner(frame)
+    if not left then return end
+    local x, y = cursor()
+    local dx, dy = x - left, top - y
+    start = { scale = frame:GetScale() or 1, left = left, top = top, dx = dx, dy = dy,
+      length = math.max(1, dx * dx + dy * dy) }
+    GameTooltip:Hide()
+    paint(C.accent)
+    grip:SetScript("OnUpdate", follow)
+  end)
+  grip:SetScript("OnMouseUp", stop)
+  grip:SetScript("OnDoubleClick", function()
+    release()
+    if guard and not guard() then return end
+    local left, top = corner(frame)
+    if not left then return end
+    place(frame, 1, left, top)
+    if onStop then onStop(frame) end
+  end)
+  grip:HookScript("OnEnter", function() paint(C.accent) end)
+  grip:HookScript("OnLeave", function() if not start then paint(C.faint) end end)
+  UI.Tooltip(grip, L["Window size"], L["Drag to make the window smaller or larger. Double-click for the normal size."])
+  return grip
+end
+
 function UI.Closable(name)
   table.insert(UISpecialFrames, name)
 end

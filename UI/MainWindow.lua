@@ -820,7 +820,7 @@ local function buildFooter()
   local credit = UI.Credit(frame, nil, string.format(L["Made by the team behind Streambliss: %s"], UI.WEBSITE))
   credit:SetPoint("BOTTOMLEFT", PAD + 4, 8)
   local version = UI.Title(frame, 10, C.faint, "RIGHT")
-  version:SetPoint("BOTTOMRIGHT", -PAD - 4, 15)
+  version:SetPoint("BOTTOMRIGHT", -UI.GRIP_SIZE, 15)
   local release = ns.Version.Label(ns.AddonVersion())
   version:SetText(release and "V " .. release or "")
 end
@@ -830,11 +830,21 @@ local function savePosition(self)
   if left and top then ns.db.profile.position = { left, top } end
 end
 
+local function saveSize(self)
+  ns.db.profile.scale = self:GetScale()
+  savePosition(self)
+end
+
+local function outOfCombat()
+  return not InCombatLockdown()
+end
+
 local function build()
   frame = CreateFrame("Frame", "PortalShopFrame", UIParent)
   frame:SetSize(WIDTH, 300)
   frame:SetFrameStrata("MEDIUM")
-  UI.Movable(frame, savePosition, function() return not InCombatLockdown() end)
+  frame:SetScale(ns.db.profile.scale)
+  UI.Movable(frame, savePosition, outOfCombat)
   local position = ns.db.profile.position
   if position then
     frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", position[1], position[2])
@@ -847,6 +857,7 @@ local function build()
   buildStrip()
   buildList()
   buildFooter()
+  UI.SizeGrip(frame, saveSize, outOfCombat)
   local elapsed = 0
   frame:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
