@@ -566,6 +566,7 @@ L["No shift saved"] = true
 L["%dh %02dm"] = true
 L["Next month"] = true
 L["Previous month"] = true
+L["Day receipt"] = true
 L["Through the day"] = true
 L["%d picked up"] = true
 L["Earned in %s"] = true

@@ -22,6 +22,7 @@ local HERO_Y = 38
 local SHOP_OPEN_MIN = 60
 local PER_HOUR_MIN = 600
 local RESET_WIDTH = 130
+local DAY_RECEIPT_W, DAY_RECEIPT_H = 120, 26
 
 local frame
 local view = {}
@@ -162,6 +163,13 @@ local function openReceipt(shift)
   ns.Receipt:Show(shift.from, shift.to, { days = days() })
 end
 
+local function openDayReceipt()
+  local entry = view.entry
+  if not entry then return end
+  local first, last = Stats.DayRange(entry.data, isLive(entry), time())
+  ns.Receipt:Show(first, last, { days = days(), open = entry.data.open, title = L["Day receipt"] })
+end
+
 local function buildDetail()
   local detail = CreateFrame("Frame", nil, frame)
   Place(detail, frame, 0, Kit.DETAIL_Y, Kit.WIDTH, Kit.DETAIL_H)
@@ -178,6 +186,10 @@ local function buildDetail()
   Place(pieces.date, detail, PAD, 14)
   pieces.live = chip(detail)
   pieces.live:SetPoint("LEFT", pieces.date, "RIGHT", 12, 0)
+  pieces.dayReceipt = UI.Button(detail, string.upper(L["Day receipt"]), DAY_RECEIPT_W, DAY_RECEIPT_H, C.raised,
+    C.accent)
+  Place(pieces.dayReceipt, detail, PAD + Kit.DAY_W - DAY_RECEIPT_W, 10)
+  pieces.dayReceipt:SetScript("OnClick", openDayReceipt)
   pieces.hero = buildMoney(detail)
   pieces.delta = UI.Label(detail, 15, C.dim)
   Place(pieces.delta, detail, PAD, 88)
@@ -287,6 +299,8 @@ local function refreshDetail(list)
   pieces.live:SetShown(isLive(entry))
   local sold = Stats.GoldOf(entry) > 0
   local detailed = sold and entry.data.sales ~= nil and #entry.data.sales > 0
+  view.entry = detailed and entry or nil
+  pieces.dayReceipt:SetShown(detailed)
   pieces.delta:SetShown(sold)
   pieces.dayTitle:SetShown(detailed)
   Kit.SaleList.SetShown(detailed)
