@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.7.2
 
 - The PortalShop window no longer stays in front of everything. Bags, the trade window and other windows opened after it go in front, and clicking it brings it back.
 
