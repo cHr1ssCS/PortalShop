@@ -143,8 +143,8 @@ local function build()
   UI.Box(frame, "BACKGROUND", -7):SetColor(PAPER)
   buildTeeth()
   heading = UI.Title(frame, 20, INK, "CENTER")
+  frame.heading = heading
   heading:SetWidth(INNER)
-  heading:SetText(string.upper(L["Shift receipt"]))
   when = UI.Label(frame, 12, INK_SOFT, nil, "CENTER")
   when:SetWidth(INNER)
   totalLabel = UI.Title(frame, 13, INK)
@@ -214,8 +214,9 @@ local function customerLines(sum)
   if sum.tipper then line(L["Top tip"], nil, sum.tipper .. "  " .. coins(sum.topTip)) end
 end
 
-local function refresh(from, to, sales)
+local function refresh(from, to, sales, extra)
   local sum = Receipt.Summary(sales)
+  heading:SetText(string.upper(extra.title or L["Shift receipt"]))
   lines.Reset()
   rules.Reset()
   layout.y = PAD
@@ -228,7 +229,7 @@ local function refresh(from, to, sales)
   rule()
   itemLines(sum)
   rule()
-  totalLines(sum, to - from)
+  totalLines(sum, extra.open or to - from)
   customerLines(sum)
   rule()
   Place(credit, frame, PAD, layout.y)
@@ -237,11 +238,12 @@ local function refresh(from, to, sales)
   frame:SetHeight(layout.y + BUTTON_HEIGHT + PAD)
 end
 
-function Receipt:Show(from, to, days)
-  local sales = Stats.Between(days or ns.db.global.stats.days, from, to)
+function Receipt:Show(from, to, extra)
+  extra = extra or {}
+  local sales = Stats.Between(extra.days or ns.db.global.stats.days, from, to)
   if #sales == 0 then return false end
   if not frame then build() end
-  refresh(from, to, sales)
+  refresh(from, to, sales, extra)
   frame:Show()
   return true
 end
