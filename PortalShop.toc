@@ -63,6 +63,7 @@ Domain\Towns.lua
 Domain\Conjured.lua
 Domain\Money.lua
 Domain\Templates.lua
+Domain\Russian.lua
 Domain\Parser.lua
 Domain\Intent.lua
 Domain\Flow.lua

@@ -147,7 +147,8 @@ local function guess(word)
 end
 
 local function tokens(message)
-  local text = string.lower(message)
+  local text = ns.Russian.Lower(string.lower(message))
+  text = string.gsub(" " .. text .. " ", "%s%+%s", " yes ")
   text = string.gsub(text, "'", "")
   text = string.gsub(text, "[%-=]*>+", " to ")
   text = string.gsub(text, "@", " at ")
@@ -156,7 +157,8 @@ local function tokens(message)
   text = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
   text = string.gsub(text, "|r", "")
   text = string.gsub(text, "|h.-|h%[(.-)%]|h", " %1 ")
-  text = " " .. string.gsub(text, "[^%w]+", " ") .. " "
+  text = string.gsub(ns.Russian.Letters(text), "[^%w\128-\255]+", " ")
+  text = ns.Russian.Translate(text)
   for _, pair in ipairs(JOINED) do text = string.gsub(text, pair[1], pair[2]) end
   for _, pair in ipairs(ns.TOWN_JOINED) do text = string.gsub(text, pair[1], pair[2]) end
   local words = {}
@@ -410,7 +412,7 @@ function Parser.Mentions(text, phrases)
   local _, spaced = tokens(text)
   for _, phrase in ipairs(phrases) do
     local _, wanted = tokens(phrase)
-    if string.find(wanted, "%w") and string.find(spaced, wanted, 1, true) then return phrase end
+    if string.find(wanted, "[%w\128-\255]") and string.find(spaced, wanted, 1, true) then return phrase end
   end
   return nil
 end
