@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.7.1
 
 - The hidden PortalShopSync channel no longer takes /1 and pushes General and Trade back. It now joins after your other channels.
 
