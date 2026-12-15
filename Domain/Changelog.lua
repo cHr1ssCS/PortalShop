@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.Changelog = {
   {
-    version = "Unreleased",
+    version = "4.8.0",
     items = {
       { title = "New look for the PortalShop window, now a bit wider", text = "Cut corners, the next portal inside a glowing ring with a slowly turning halo that sweeps round while you cast, a pulsing dot while the shop is open, a button per city that shows who waits, a second line under each customer with their visit, and today, gold per hour and the next ad at the bottom." },
       { title = "Options, Earnings, the setup and What's new get the same look", text = "Sharp edges, cut corners and clearer headings." },
