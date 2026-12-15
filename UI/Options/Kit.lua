@@ -87,9 +87,9 @@ function Column:Caption(text, color, width)
 end
 
 function Column:Heading(text)
-  local line = UI.Title(self.parent, 15, C.dim)
-  line:SetPoint("TOPLEFT", self.x, -self:Take(HEADING_HEIGHT))
-  line:SetText(text)
+  local line = UI.Title(self.parent, 12, C.accent)
+  line:SetPoint("TOPLEFT", self.x, -(self:Take(HEADING_HEIGHT) + 2))
+  line:SetText(string.upper(text))
 end
 
 function Column:Switch(entry)

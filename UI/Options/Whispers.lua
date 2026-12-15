@@ -117,9 +117,9 @@ local function buildList(page)
   local child = CreateFrame("Frame", nil, scroll)
   local y = 0
   for _, group in ipairs(Settings.MESSAGES) do
-    local heading = UI.Title(child, 13, C.dim)
-    heading:SetPoint("TOPLEFT", 10, -(y + 8))
-    heading:SetText(group.title)
+    local heading = UI.Title(child, 11, C.accent)
+    heading:SetPoint("TOPLEFT", 10, -(y + 9))
+    heading:SetText(string.upper(group.title))
     y = y + GROUP_HEIGHT
     for _, entry in ipairs(group) do
       listRow(child, entry, y)

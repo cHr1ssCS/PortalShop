@@ -57,7 +57,7 @@ local function buildNav(key, y, index)
   nav.key = key
   nav.bg = UI.Round(nav, 6)
   nav.bar = nav:CreateTexture(nil, "ARTWORK")
-  nav.bar:SetSize(2, 14)
+  nav.bar:SetSize(3, NAV_HEIGHT)
   nav.bar:SetPoint("LEFT", 0, 0)
   UI.Paint(nav.bar, C.accent)
   nav.icon = UI.Glyph(nav, key, NAV_ICON)
@@ -83,9 +83,9 @@ end
 local function buildNavs()
   local y, index = NAV_TOP, 0
   for _, group in ipairs(GROUPS) do
-    local label = UI.Label(side, 12, C.faint)
-    label:SetPoint("TOPLEFT", 18, -(y + 10))
-    label:SetText(group.title)
+    local label = UI.Title(side, 10, C.faint)
+    label:SetPoint("TOPLEFT", 18, -(y + 12))
+    label:SetText(string.upper(group.title))
     y = y + 30
     for _, key in ipairs(group.keys) do
       if specs[key] then
@@ -101,7 +101,7 @@ end
 local function buildBrand()
   local name = UI.Title(side, 21, C.text)
   name:SetPoint("TOPLEFT", 16, -18)
-  name:SetText("PortalShop")
+  name:SetText("PORTALSHOP")
   for i = 1, ICONS_MAX do
     local icon = UI.Icon(side, ICON_SIZE)
     icon:SetPoint("TOPLEFT", 16 + (i - 1) * (ICON_SIZE + ICON_GAP), -48)
@@ -207,7 +207,7 @@ function Hub:Select(key)
     holder.foot:SetShown(holder == shown)
   end
   local spec = specs[key]
-  title:SetText(spec.name)
+  title:SetText(string.upper(spec.name))
   subtitle:SetText(spec.subtitle or "")
   refreshSide()
   if spec.show then spec.show() end
@@ -219,8 +219,8 @@ local function savePosition(self)
 end
 
 local function buildMain()
-  title = UI.Title(frame, 26, C.text)
-  title:SetPoint("TOPLEFT", SIDE + INSET + 14, -18)
+  title = UI.Title(frame, 24, C.text)
+  title:SetPoint("TOPLEFT", SIDE + INSET + 14, -20)
   subtitle = UI.Label(frame, 13, C.dim)
   subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -5)
   local close = UI.Close(frame, function() frame:Hide() end)
