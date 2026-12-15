@@ -8,15 +8,17 @@ local Customers, Templates = ns.Customers, ns.Templates
 local CastButton = ns.addon:NewModule("CastButton", "AceEvent-3.0")
 ns.CastButton = CastButton
 
-local ICON_SIZE = 44
-local ICON_LEFT = 11
-local TEXT_GAP = 12
-local KEY_ROOM = 56
-local GLOW_WIDTH = 130
-local GLOW_CROP = 0.33
-local GLOW_ALPHA = 0.3
-local EDGE_ALPHA = 0.5
-local NO_KEY_ROOM = 14
+local RING_SIZE = 84
+local RING_LEFT = 2
+local RING_DOTS = 36
+local RING_RADIUS = 39
+local RING_DOT = 3
+local RING_OFF = 0.12
+local RING_TICK = 0.05
+local ICON_SIZE = 54
+local TEXT_GAP = 14
+local KEY_ROOM = 50
+local NO_KEY_ROOM = 8
 local CAST_NAME = "PortalShopCastButton"
 local MARK_NAME = "PortalShopMarkButton"
 local MARK_MACRO = "/tm [@player] "
@@ -36,7 +38,8 @@ for digit = 0, 9 do
 end
 for f = 1, 12 do PLAIN_KEYS[#PLAIN_KEYS + 1] = "F" .. f end
 
-local owner, button, markButton
+local owner, button, markButton, ring
+local ringShare, ringTint, ringLit, castSpell, casting
 local appliedCast, armedMark, castMarks, castPickup
 local heldKeys, retryQueued
 
@@ -197,6 +200,53 @@ function CastButton:ApplyKey()
   end)
 end
 
+local function paintRing()
+  local lit = math.floor((ringShare or 0) * RING_DOTS + 0.5)
+  local key = lit .. tostring(ringTint)
+  if key == ringLit then return end
+  ringLit = key
+  for i, dot in ipairs(ring.dots) do
+    if i <= lit and ringTint then UI.Tint(dot, ringTint) else UI.Tint(dot, C.white, RING_OFF) end
+  end
+end
+
+local function castShare(spell)
+  if not spell or not UnitCastingInfo then return nil end
+  local name, _, _, started, ends = UnitCastingInfo("player")
+  if ns.IsSecret(name) or name ~= spell or type(started) ~= "number" or type(ends) ~= "number" then return nil end
+  if ends <= started then return nil end
+  return math.max(0, math.min(1, (GetTime() * 1000 - started) / (ends - started)))
+end
+
+local function showCast(share)
+  local now = share ~= nil
+  ringShare = share or 1
+  paintRing()
+  if now == casting then return end
+  casting = now
+  button.kind:SetText(string.upper(now and L["Casting"] or L["Next portal"]))
+end
+
+local function buildRing()
+  ring = CreateFrame("Frame", nil, button)
+  ring:SetSize(RING_SIZE, RING_SIZE)
+  ring:SetPoint("LEFT", RING_LEFT, 0)
+  ring.dots = {}
+  for i = 1, RING_DOTS do
+    local angle = math.pi / 2 - (i - 1) / RING_DOTS * 2 * math.pi
+    local dot = UI.Dot(ring, RING_DOT, "ARTWORK")
+    dot:SetPoint("CENTER", ring, "CENTER", math.cos(angle) * RING_RADIUS, math.sin(angle) * RING_RADIUS)
+    ring.dots[i] = dot
+  end
+  local elapsed = 0
+  ring:SetScript("OnUpdate", function(_, delta)
+    elapsed = elapsed + delta
+    if elapsed < RING_TICK or not castSpell then return end
+    elapsed = 0
+    showCast(castShare(castSpell))
+  end)
+end
+
 function CastButton:Build(parent, width, height)
   owner = parent
   button = CreateFrame("Button", CAST_NAME, parent, "SecureActionButtonTemplate")
@@ -206,25 +256,27 @@ function CastButton:Build(parent, width, height)
     if down or self:GetAttribute("type") ~= "macro" then return end
     clicked()
   end)
-  button.card = UI.Card(button, 8)
-  button.glow = UI.Glow(button, GLOW_WIDTH, height - 2)
-  button.glow:SetPoint("LEFT", 1, 0)
-  button.glow:SetTexCoord(GLOW_CROP, 1, 0, 1)
-  button.icon = UI.Icon(button, ICON_SIZE)
-  button.icon:SetPoint("LEFT", ICON_LEFT, 0)
-  button.title = UI.Title(button, 20, C.text)
-  button.title:SetPoint("TOPLEFT", button.icon, "TOPRIGHT", TEXT_GAP, -3)
+  buildRing()
+  button.icon = UI.CircleIcon(button, ICON_SIZE)
+  button.icon:SetPoint("CENTER", ring, "CENTER", 0, 0)
+  button.kind = UI.Title(button, 11, C.dim)
+  button.kind:SetPoint("TOPLEFT", ring, "TOPRIGHT", TEXT_GAP, -12)
+  button.title = UI.Title(button, 22, C.text)
+  button.title:SetPoint("TOPLEFT", button.kind, "BOTTOMLEFT", 0, -3)
   button.sub = UI.Label(button, 13, C.soft)
-  button.sub:SetPoint("BOTTOMLEFT", button.icon, "BOTTOMRIGHT", TEXT_GAP, 4)
+  button.sub:SetPoint("TOPLEFT", button.title, "BOTTOMLEFT", 0, -4)
   local key = CreateFrame("Frame", nil, button)
-  key:SetSize(34, 28)
-  key:SetPoint("RIGHT", -11, 0)
-  button.key = UI.Card(key, 6, C.raised, C.rim)
+  key:SetSize(30, 26)
+  key:SetPoint("RIGHT", -6, 0)
+  button.key = key:CreateTexture(nil, "BACKGROUND")
+  button.key:SetAllPoints()
   button.keyText = UI.Title(key, 14, C.text, "CENTER")
   button.keyText:SetPoint("CENTER", 0, 0)
   button.keyFrame = key
-  UI.Round(button, 8, "HIGHLIGHT"):SetColor(C.white, 0.04)
-  button.textRoom = width - ICON_SIZE - ICON_LEFT - TEXT_GAP
+  local over = button:CreateTexture(nil, "HIGHLIGHT")
+  over:SetAllPoints()
+  UI.Paint(over, C.white, 0.03)
+  button.textRoom = width - RING_LEFT - RING_SIZE - TEXT_GAP
   markButton = buildMarkButton()
   return button
 end
@@ -267,62 +319,69 @@ local function idleLine()
   return L["No portal due"], L["Lights up once someone pays"]
 end
 
-local function look(icon, title, sub, tint)
+local function look(icon, title, sub, tint, kind)
   local faded = tint == nil
+  castSpell, casting = nil, nil
   button.icon:SetTexture(icon or UI.UNKNOWN_ICON)
   button.icon:SetDesaturated(faded)
   button.icon:SetAlpha(faded and 0.45 or 1)
   button.title:SetText(title)
   button.sub:SetText(sub)
-  if faded then button.card.SetColors(C.card, C.line) else button.card.SetColors(C.card, tint, EDGE_ALPHA) end
-  button.glow:SetShown(not faded)
-  if not faded then UI.Tint(button.glow, tint, GLOW_ALPHA) end
+  button.kind:SetText(string.upper(kind or ""))
+  UI.Color(button.kind, faded and C.faint or tint)
+  ringTint = tint
+  ringShare = faded and 0 or 1
+  paintRing()
+  UI.Paint(button.key, faded and C.raised or tint)
   UI.Color(button.title, faded and C.soft or C.text)
   UI.Color(button.sub, faded and C.dim or C.soft)
-  UI.Color(button.keyText, faded and C.dim or C.text)
+  UI.Color(button.keyText, faded and C.dim or C.ground)
 end
 
 local function showPortal(portal)
-  look(ns.SpellIcon(portal.spell), portal.name, paidLine(portal), UI.TINTS[portal.key] or C.accent)
+  look(ns.SpellIcon(portal.spell), portal.name, paidLine(portal), UI.TINTS[portal.key] or C.accent, L["Next portal"])
+  castSpell = not ns.Demo:Active() and portal.spellName or nil
+  if castSpell then showCast(castShare(castSpell)) end
 end
 
 local function showPickup(customer)
   local where = customer.zone or L["another zone"]
   local title = string.format(L["Pick up %s"], Templates.FirstName(customer.name))
   if not ns.IsResting() then
-    look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, L["Rest in an inn or a city first"])
+    look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, L["Rest in an inn or a city first"], nil, L["Pickup"])
     return
   end
   local sub = string.format(L["%s, %d scrolls left"], where, ns.Pickup:Scrolls())
   if customer.restAsked then sub = string.format(L["%s, asked to go into the inn"], where) end
-  look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, sub, C.accent)
+  look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, sub, C.accent, L["Pickup"])
 end
 
 local function showHome(step, portal)
   local name = ns.Pickup:HomeName()
   if not name then
-    look(nil, L["Go back to a city"], L["Ads and invites wait until then"])
+    look(nil, L["Go back to a city"], L["Ads and invites wait until then"], nil, L["Way home"])
   elseif step == "portal" then
     local open = ns.PortalByKey(ns.Pickup:Home())
     look(ns.SpellIcon(open.spell), L["Step into your portal"], string.format(L["It takes you home to %s"], name),
-      UI.TINTS[open.key] or C.accent)
+      UI.TINTS[open.key] or C.accent, L["Way home"])
   elseif step == "teleport" then
     look(ns.SpellIcon(portal.teleport), L["Teleport home"], string.format(L["Back to %s"], name),
-      UI.TINTS[portal.key] or C.accent)
+      UI.TINTS[portal.key] or C.accent, L["Way home"])
   else
     look(portal and ns.SpellIcon(portal.teleport), string.format(L["Go back to %s"], name),
-      portal and L["No Rune of Teleportation"] or L["You know no teleport there"])
+      portal and L["No Rune of Teleportation"] or L["You know no teleport there"], nil, L["Way home"])
   end
 end
 
 local function showMark()
-  look(UI.RAID_MARK .. ns.db.profile.markIcon, L["Mark yourself"], L["Your next key press marks you"], C.gold)
+  look(UI.RAID_MARK .. ns.db.profile.markIcon, L["Mark yourself"], L["Your next key press marks you"], C.gold,
+    L["Mark"])
 end
 
 local function showIdle()
   local first = ns.Portals:First()
   local title, sub = idleLine()
-  look(first and ns.SpellIcon(first.spell), title, sub)
+  look(first and ns.SpellIcon(first.spell), title, sub, nil, L["Next portal"])
 end
 
 function CastButton:Refresh()
@@ -349,6 +408,10 @@ function CastButton:Refresh()
     showIdle()
   end
   applyCast()
+end
+
+function CastButton:Ring()
+  return ringShare, casting == true
 end
 
 function CastButton:OnEnable()

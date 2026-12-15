@@ -94,6 +94,7 @@ read_globals = {
   "UIParent",
   "UISpecialFrames",
   "UninviteUnit",
+  "UnitCastingInfo",
   "UnitExists",
   "UnitFactionGroup",
   "UnitIsGroupAssistant",
