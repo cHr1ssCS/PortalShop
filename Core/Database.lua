@@ -39,6 +39,7 @@ local DEFAULTS = {
     retryBusy = true,
     paidSound = true,
     receipt = true,
+    floaters = true,
     network = true,
     ignoreWords = "",
     adEvery = 60,

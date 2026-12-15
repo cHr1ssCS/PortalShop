@@ -122,4 +122,5 @@ UI\Broker.lua
 UI\Setup.lua
 UI\Receipt.lua
 UI\WhatsNew.lua
+UI\Floaters.lua
 UI\Commands.lua
