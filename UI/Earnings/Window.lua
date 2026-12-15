@@ -348,6 +348,7 @@ local function buildFooter(holder)
   pieces.allTime:SetPoint("LEFT", button, "RIGHT", 14, 0)
   pieces.bestEver = UI.Label(holder, 13, C.dim)
   pieces.bestEver:SetPoint("LEFT", pieces.allTime, "RIGHT", 24, 0)
+  pieces.bestEver:SetPoint("RIGHT", holder, "RIGHT", -8, 0)
 end
 
 ns.Hub:AddPage({
