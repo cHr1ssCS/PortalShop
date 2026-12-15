@@ -47,6 +47,7 @@ function Inbox.Read(source, message, sender, ...)
   ns.Trust.SawClass(key, class)
   if not ns.Session:IsOpen() then return nil end
   if key == ns.playerKey then return nil end
+  ns.Messages:Heard(key, message)
   if ns.Group:IsBlocked(key) then
     if source == "whisper" then ns.Group:TellBlocked(sender, key) end
     return nil

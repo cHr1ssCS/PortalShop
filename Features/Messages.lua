@@ -154,12 +154,18 @@ local TIP_ADS = {
   pickup = L["Somewhere else? I pick you up from any inn too."],
 }
 
-local function priceText(copper)
-  if ns.TipsOnly() then return L["free, tips welcome"] end
+local function money(copper, russian)
+  if russian then return ns.Russian.Money(copper) end
   return ns.Money.Text(copper)
 end
 
+local function priceText(copper, russian)
+  if ns.TipsOnly() then return russian and ns.Russian.FREE or L["free, tips welcome"] end
+  return money(copper, russian)
+end
+
 local repliedAt = {}
+local russianKeys = {}
 local outbox = {}
 local pumping = false
 
@@ -174,8 +180,9 @@ local function supplies()
   return L["water and food"]
 end
 
-local function goodsPart(order, kind, stacks)
+local function goodsPart(order, kind, stacks, russian)
   local entry, best = ns.Conjure.Promise(order, kind)
+  if russian then return ns.Russian.Goods(kind, stacks, entry and entry.level, best) end
   if not entry then return stacks == 1 and GOODS[kind][1] or string.format(GOODS[kind][2], stacks) end
   local name = ns.Stock.Short(entry)
   local level = string.format(best and L["level %d, best I can make"] or L["level %d"], entry.level)
@@ -183,43 +190,49 @@ local function goodsPart(order, kind, stacks)
   return string.format(L["%d stacks of %s (%s)"], stacks, name, level)
 end
 
-local function goodsText(order)
+local function goodsText(order, russian)
   local parts = {}
   for _, kind in ipairs(ns.Conjured.KINDS) do
     local stacks = order[kind]
-    if stacks and stacks > 0 then parts[#parts + 1] = goodsPart(order, kind, stacks) end
+    if stacks and stacks > 0 then parts[#parts + 1] = goodsPart(order, kind, stacks, russian) end
   end
-  return table.concat(parts, L[" and "])
+  return table.concat(parts, russian and ns.Russian.AND or L[" and "])
 end
 
-local function addSupply(out, customer)
+local function addSupply(out, customer, russian)
   local own = customer.water or customer.food
   local order = (not own and ns.Supplies:Find(customer.key)) or customer
   local each = ns.Supplies:Price()
-  out.goods = goodsText(order)
-  out.supplyPrice = priceText(each)
+  out.goods = goodsText(order, russian)
+  out.supplyPrice = priceText(each, russian)
   out.supplies = supplies()
-  out.supplyTotal = priceText(ns.Supplies:Stacks(order) * each)
+  out.supplyTotal = priceText(ns.Supplies:Stacks(order) * each, russian)
   return out
 end
 
-local function values(customer)
+local function cityName(key, russian)
+  local portal = key and ns.PortalByKey(key)
+  if not portal then return nil end
+  return russian and ns.Russian.Name(key) or portal.name
+end
+
+local function values(customer, russian)
   local price = ns.Customers:Price(customer)
-  local portal = customer.dest and ns.PortalByKey(customer.dest)
   local reach = ns.Pickup:Menu(customer)
+  local where = russian and cityName(ns.Portals:Here(), true) or ns.Portals:Where()
   return addSupply({
-    price = priceText(price),
-    city = portal and portal.name or "",
-    cities = ns.Portals:Cities(reach),
-    options = ns.Portals:Choices(reach),
-    where = ns.Portals:Where(),
-    home = ns.Pickup:HomeName() or ns.Portals:Where(),
+    price = priceText(price, russian),
+    city = cityName(customer.dest, russian) or "",
+    cities = ns.Portals:Cities(reach, russian),
+    options = ns.Portals:Choices(reach, russian),
+    where = where,
+    home = cityName(ns.Pickup:Home(), russian) or ns.Portals:Where(),
     zone = customer.zone or "",
-    paid = ns.Money.Text(customer.paid),
-    missing = ns.Money.Text(price - customer.paid),
+    paid = money(customer.paid, russian),
+    missing = money(price - customer.paid, russian),
     mage = customer.mage or "",
     ["until"] = customer.untilText or "",
-  }, customer)
+  }, customer, russian)
 end
 
 local function custom()
@@ -231,8 +244,21 @@ function Messages:Default(key)
   return lines and table.concat(lines, "\n")
 end
 
-function Messages:Text(key)
-  return custom()[key] or self:Default(key)
+local function russianDefault(key)
+  local lines = ns.TipsOnly() and ns.Russian.TIP_WHISPERS[key] or ns.Russian.WHISPERS[key]
+  return lines and table.concat(lines, "\n")
+end
+
+function Messages:Text(key, russian)
+  return custom()[key] or (russian and russianDefault(key)) or self:Default(key)
+end
+
+function Messages:Heard(key, text)
+  if ns.Russian.Has(text) then russianKeys[key] = true end
+end
+
+function Messages:IsRussian(key)
+  return russianKeys[key] == true
 end
 
 function Messages:IsCustom(key)
@@ -326,8 +352,9 @@ function Messages:Reply(customer, template, window)
   local now = GetTime()
   if repliedAt[id] and now - repliedAt[id] < (window or DEFAULT_WINDOW) then return end
   repliedAt[id] = now
-  local line = ns.Templates.Pick(self:Text(template))
-  if line then self:Whisper(customer.name, ns.Templates.ChatLine(line, values(customer))) end
+  local russian = russianKeys[customer.key] and not self:IsCustom(template)
+  local line = ns.Templates.Pick(self:Text(template, russian))
+  if line then self:Whisper(customer.name, ns.Templates.ChatLine(line, values(customer, russian))) end
 end
 
 local function withPickup(template, pickup, filled)

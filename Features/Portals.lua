@@ -84,18 +84,20 @@ function Portals:Where()
   return ns.Zone() or L["here"]
 end
 
-local function names(portals)
+local function names(portals, russian)
   local list = {}
-  for _, portal in ipairs(portals or offered) do list[#list + 1] = portal.name end
+  for _, portal in ipairs(portals or offered) do
+    list[#list + 1] = russian and ns.Russian.Name(portal.key) or portal.name
+  end
   return list
 end
 
-function Portals:Cities(portals)
-  return table.concat(names(portals), ", ")
+function Portals:Cities(portals, russian)
+  return table.concat(names(portals, russian), ", ")
 end
 
-function Portals:Choices(portals)
-  return ns.Templates.List(names(portals), L[" or "])
+function Portals:Choices(portals, russian)
+  return ns.Templates.List(names(portals, russian), russian and ns.Russian.OR or L[" or "])
 end
 
 function Portals:IsOpen(dest)
