@@ -86,7 +86,7 @@ function Portals:Town()
 end
 
 function Portals:Where()
-  return (self:Town() and ns.SubZone()) or ns.Zone() or L["here"]
+  return (not here and ns.SubZone()) or ns.Zone() or L["here"]
 end
 
 local function names(portals, russian)
