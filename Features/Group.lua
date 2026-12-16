@@ -298,9 +298,17 @@ local function complete(customer, kick)
 end
 
 local function sameCity(unit, mine, theirs, zone)
-  if mine == theirs or ns.CanSee(unit) then return true end
+  if ns.CanSee(unit) then return true end
   local here = ns.PortalByKey(ns.Portals:Here())
-  return here ~= nil and here.around ~= nil and here.around == zone
+  if not here then return false end
+  return mine == theirs or (here.around ~= nil and here.around == zone)
+end
+
+local function comeOver(customer)
+  reply(customer, "comeHere", 60)
+  ns.Log.Add("group", customer.name, "", L["out of sight in your zone, asked to come to you"])
+  local text = string.format(L["%s is elsewhere in your zone and was asked to come to you."], customer.name)
+  ns.Notify(text, "info", NOTICE_SECONDS)
 end
 
 local function wrongCity(customer)
@@ -315,6 +323,10 @@ local function wrongCity(customer)
       customer.pickup, customer.zone, customer.origin = nil, nil, nil
       ns.Log.Add("group", customer.name, "", L["in your city after all, no pickup"])
     end
+    return false
+  end
+  if mine == theirs and not told then
+    comeOver(customer)
     return false
   end
   customer.zone = customer.zone or name or L["another zone"]

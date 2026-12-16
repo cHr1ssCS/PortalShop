@@ -303,6 +303,10 @@ Settings.MESSAGES = {
     },
     { key = "noRunes", text = L["Out of runes"], hint = L["You have no Rune of Portals left."] },
     { key = "wrongCity", text = L["Wrong city"], hint = L["They joined from another zone and are removed."] },
+    {
+      key = "comeHere", text = L["Come to me"],
+      hint = L["You are outside a city and they joined from elsewhere in your zone. They stay in the group."],
+    },
   },
   {
     title = L["Blocked players"],
