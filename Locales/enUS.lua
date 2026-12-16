@@ -199,6 +199,7 @@ L["%s needs %s. Click it at the top of the window to conjure it."] = true
 L["A portal is open. Ads wait until it closes."] = true
 L["You are on a pickup. Ads wait until you are back."] = true
 L["No channel to advertise in. Trade is only joined inside a city."] = true
+L["No channel to advertise in. Outside a city, join General or pick a channel."] = true
 L["Demo off."] = true
 L["The demo needs a character that knows a portal spell."] = true
 L["Demo on. Nothing is sent and the button casts nothing. /ps demo again to end it."] = true

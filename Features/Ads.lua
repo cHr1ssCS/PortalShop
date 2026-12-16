@@ -74,11 +74,23 @@ function Ads:Channels()
   return channels
 end
 
+local function general(channels)
+  if ns.Portals:Here() then return nil end
+  for _, channel in ipairs(channels) do
+    local key = channelKey(channel.name)
+    if channel.here and string.find(key, "^general") and ns.db.profile.adChannels[key] ~= false then return channel end
+  end
+  return nil
+end
+
 local function post(text)
   local sent = 0
-  for _, channel in ipairs(Ads:Channels()) do
+  local channels = Ads:Channels()
+  for _, channel in ipairs(channels) do
     if channel.on and channel.here and ns.SendChannel(text, channel.id) then sent = sent + 1 end
   end
+  local fallback = sent == 0 and general(channels)
+  if fallback and ns.SendChannel(text, fallback.id) then sent = 1 end
   if ns.db.profile.adYell and ns.Yell(text) then sent = sent + 1 end
   return sent
 end
@@ -95,7 +107,9 @@ function Ads:Advertise(quiet)
   local can, why = ns.Session:CanOpen()
   if not can then return refuse(quiet, why, "bad") end
   if post(self:Text()) == 0 then
-    return refuse(quiet, L["No channel to advertise in. Trade is only joined inside a city."], "bad")
+    local why = ns.Portals:Here() and L["No channel to advertise in. Trade is only joined inside a city."]
+      or L["No channel to advertise in. Outside a city, join General or pick a channel."]
+    return refuse(quiet, why, "bad")
   end
   self.lastPostedAt = GetTime()
   posted = posted + 1
