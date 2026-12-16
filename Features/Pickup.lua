@@ -70,7 +70,7 @@ end
 
 function Pickup:Place(parsed)
   local town = ns.TownByKey(parsed.town)
-  if town then return town.name, nil end
+  if town and town ~= ns.Portals:Town() then return town.name, nil end
   local origin = parsed.origin
   if origin and origin ~= ns.Portals:Here() then return cityName(origin), origin end
   return nil, nil

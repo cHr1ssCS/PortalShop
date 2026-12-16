@@ -158,7 +158,7 @@ local function portalRequest(parsed, msg, sure)
   end
   take({
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
-    nearby = msg.nearby or (parsed.origin ~= nil and not place), supply = parsed.supply, place = place,
+    nearby = msg.nearby or ((parsed.origin ~= nil or parsed.town ~= nil) and not place), supply = parsed.supply, place = place,
     origin = origin, sure = sure,
   })
 end
