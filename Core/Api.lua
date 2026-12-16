@@ -86,6 +86,26 @@ function ns.SpellIcon(spell)
   return nil
 end
 
+local function cooldownOf(spell)
+  if C_Spell and C_Spell.GetSpellCooldown then
+    local ok, info = pcall(C_Spell.GetSpellCooldown, spell)
+    if not ok or type(info) ~= "table" then return nil end
+    return info.startTime, info.duration
+  end
+  if not GetSpellCooldown then return nil end
+  local ok, start, duration = pcall(GetSpellCooldown, spell)
+  if not ok then return nil end
+  return start, duration
+end
+
+function ns.SpellCooldown(spell)
+  if not spell then return nil end
+  local start, duration = cooldownOf(spell)
+  if ns.IsSecret(start) or ns.IsSecret(duration) then return nil end
+  if type(start) ~= "number" or type(duration) ~= "number" or start <= 0 or duration <= 0 then return nil end
+  return start, duration
+end
+
 function ns.SpellReady(spell)
   local usable = (C_Spell and C_Spell.IsSpellUsable) or IsUsableSpell
   if not usable or not spell then return false end

@@ -58,6 +58,7 @@ read_globals = {
   "GetPlayerTradeMoney",
   "GetRaidTargetIndex",
   "GetRealZoneText",
+  "GetSpellCooldown",
   "GetSpellInfo",
   "GetSpellTexture",
   "GetTargetTradeMoney",

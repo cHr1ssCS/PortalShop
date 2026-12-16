@@ -176,6 +176,15 @@ local function showCount(cell, count, color)
   end
 end
 
+local function showLeft(cell, left)
+  local seconds = math.ceil(left)
+  cell.count:SetText(string.format("%d:%02d", math.floor(seconds / MINUTE), seconds % MINUTE))
+  UI.Color(cell.count, C.accent)
+  cell.what:ClearAllPoints()
+  cell.what:SetPoint("LEFT", cell.count, "RIGHT", 4, 0)
+  cell.what:SetText(cell.wide and string.upper(L["Open"]) or "")
+end
+
 local function refreshConjure()
   needs = ns.Conjure.Needs()
   if ns.Conjure.Key(needs) ~= needsKey then ns.Secure.Run("portals", rebuildCells) end
@@ -194,7 +203,12 @@ local function refreshStrip()
   local due = Customers:Next()
   for _, cell in ipairs(cells) do
     if cell:IsShown() then
-      showCount(cell, waiting[cell.key] or 0, paid[cell.key] and C.gold or C.soft)
+      local left = ns.Portals:Left(cell.key)
+      if left then
+        showLeft(cell, left)
+      else
+        showCount(cell, waiting[cell.key] or 0, paid[cell.key] and C.gold or C.soft)
+      end
       cell.selected = due ~= nil and due.key == cell.key
       paintCell(cell)
     end
@@ -865,6 +879,7 @@ local function build()
     elapsed = 0
     refreshHeader()
     refreshFooter()
+    if ns.Portals:AnyOpen() then refreshStrip() end
   end)
   frame:SetScript("OnShow", ns.Changed)
 end

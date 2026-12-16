@@ -7,6 +7,7 @@ ns.Portals = Portals
 local PORTAL_OPEN = 60
 local RUNE_CHECK_DELAY = 1
 local RUNE_NOTICE_SECONDS = 20
+local GLOBAL_COOLDOWN = 2
 
 local offered, offeredByKey = {}, {}
 local known, knownByKey = {}, {}
@@ -104,6 +105,34 @@ function Portals:IsOpen(dest)
   return dest ~= nil and castAt[dest] ~= nil and GetTime() - castAt[dest] < PORTAL_OPEN
 end
 
+function Portals:Left(dest)
+  if not self:IsOpen(dest) then return nil end
+  return PORTAL_OPEN - (GetTime() - castAt[dest])
+end
+
+local function freshCooldowns(now)
+  local found, starts = {}, {}
+  for _, portal in ipairs(known) do
+    local start, duration = ns.SpellCooldown(portal.spell)
+    if start and duration > GLOBAL_COOLDOWN and now >= start and now - start < PORTAL_OPEN then
+      found[#found + 1] = { key = portal.key, start = start }
+      starts[start] = (starts[start] or 0) + 1
+    end
+  end
+  return found, starts
+end
+
+local function restoreOpen()
+  local now = GetTime()
+  local found, starts = freshCooldowns(now)
+  for _, item in ipairs(found) do
+    if starts[item.start] == 1 and not Portals:IsOpen(item.key) then
+      castAt[item.key] = item.start
+      Portals:ScheduleTimer(ns.Changed, PORTAL_OPEN - (now - item.start) + 0.1)
+    end
+  end
+end
+
 function Portals:AnyOpen()
   for dest in pairs(castAt) do
     if self:IsOpen(dest) then return true end
@@ -168,6 +197,7 @@ end
 
 function Portals:OnPortalsChanged()
   self:Refresh()
+  restoreOpen()
   ns.addon:SendMessage(ns.PORTALS_CHANGED)
   ns.Changed()
 end
