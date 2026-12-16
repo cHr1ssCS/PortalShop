@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.Changelog = {
   {
-    version = "Unreleased",
+    version = "4.10.0",
     items = {
       { title = "Portal timer", text = "An open portal counts down on its city button in the shop window, so you see at a glance how long it stays open. After a /reload the time comes from the spell cooldown." },
       { title = "Russian", text = "The whispers read more naturally, thanks to a native speaker's proofreading. \"порт к коровам\" now counts as a request for Thunder Bluff." },
