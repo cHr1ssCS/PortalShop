@@ -2,6 +2,13 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "Portal timer", text = "An open portal counts down on its city button in the shop window, so you see at a glance how long it stays open. After a /reload the time comes from the spell cooldown." },
+      { title = "Russian", text = "The whispers read more naturally, thanks to a native speaker's proofreading. \"порт к коровам\" now counts as a request for Thunder Bluff." },
+    },
+  },
+  {
     version = "4.9.0",
     items = {
       { title = "Russian", text = "PortalShop reads portal requests written in Russian, with the usual city names, slang and case forms like \"порт в шторм\" or \"из айрона в дарнас кто кинет\". Customers who write in Russian get Russian whispers, while your own whisper texts stay as they are. Cyrillic names and text show in a font that has the letters." },
@@ -79,12 +86,6 @@ ns.Changelog = {
     items = {
       { title = "New switch on the Shop page under Customers", text = "Tips only, no prices. Portals, pickups, food and water are free, and whatever people trade you counts as a tip. Whispers and ads say \"free, tips welcome\", and your own ad line fills {price} the same way. Your prices stay saved for when you turn it off." },
       { title = "With tips only, anyone who joins is ready for their portal right away", text = "Someone in another city is picked up first. A tip gets a coin sound and a thank you, a new whisper on the Whispers page. Nobody is blocked or reported for leaving without paying." },
-    },
-  },
-  {
-    version = "4.2.3",
-    items = {
-      { title = "Mark yourself no longer leaves you running", text = "A key you hold down while the mark is armed, like W, keeps walking and only marks you once you let go of it. Before, letting go went to the mark and your character kept moving until a reload." },
     },
   },
 }

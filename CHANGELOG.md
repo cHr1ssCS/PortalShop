@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Portal timer: an open portal counts down on its city button in the shop window, so you see at a glance how long it stays open. After a /reload the time comes from the spell cooldown.
+- Russian: the whispers read more naturally, thanks to a native speaker's proofreading. "порт к коровам" now counts as a request for Thunder Bluff.
+
 ## 4.9.0
 
 - Russian: PortalShop reads portal requests written in Russian, with the usual city names, slang and case forms like "порт в шторм" or "из айрона в дарнас кто кинет". Customers who write in Russian get Russian whispers, while your own whisper texts stay as they are. Cyrillic names and text show in a font that has the letters.
