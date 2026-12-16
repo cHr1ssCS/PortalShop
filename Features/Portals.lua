@@ -81,8 +81,12 @@ function Portals:Reach(from)
   return list
 end
 
+function Portals:Town()
+  return ns.TownNamed(ns.SubZone())
+end
+
 function Portals:Where()
-  return ns.Zone() or L["here"]
+  return (self:Town() and ns.SubZone()) or ns.Zone() or L["here"]
 end
 
 local function names(portals, russian)

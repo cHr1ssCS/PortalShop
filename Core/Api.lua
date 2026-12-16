@@ -235,6 +235,11 @@ function ns.Zone()
   return ns.Text(GetRealZoneText())
 end
 
+function ns.SubZone()
+  if not GetSubZoneText then return nil end
+  return ns.Text(GetSubZoneText())
+end
+
 function ns.CityOf(unit)
   if not C_Map or not C_Map.GetBestMapForUnit or not C_Map.GetMapInfo then return nil end
   local ok, id = pcall(C_Map.GetBestMapForUnit, unit)

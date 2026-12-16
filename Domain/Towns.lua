@@ -54,9 +54,16 @@ ns.TOWN_JOINED = {
   { " aerie peak ", " aeriepeak " },
 }
 
-local byKey = {}
-for _, town in ipairs(ns.TOWNS) do byKey[town.key] = town end
+local byKey, byName = {}, {}
+for _, town in ipairs(ns.TOWNS) do
+  byKey[town.key] = town
+  byName[string.lower(town.name)] = town
+end
 
 function ns.TownByKey(key)
   return key and byKey[key] or nil
+end
+
+function ns.TownNamed(name)
+  return name and byName[string.lower(name)] or nil
 end
