@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.12.0
 
 - Water and Food: sell just one of them with the new switches on the Food & water page. Requests for the other are skipped and only logged, someone asking for both gets just the one you sell, and your ads and the {supplies} in your own ad name only that.
 
