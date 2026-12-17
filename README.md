@@ -77,6 +77,8 @@ level they named, at one price per stack of 20. If they are below the level of t
 line tells you. A portal and water in one trade are split, the water first. If you're out of that rank,
 a button with that water or food shows up next to your portals. Click it to conjure it, and the new
 stacks go straight into the trade. A mage without portals yet can open the shop for food and water alone.
+Sell only water or only food with the Water and Food switches: the other one is skipped, and your ads
+leave it out.
 
 Someone who takes your portal without paying is blocked, and the window tells you so. Click the note to
 undo it. Five minutes later the report goes to other PortalShop mages. If they whisper you again, they

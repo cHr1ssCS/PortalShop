@@ -2,6 +2,12 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "Water and Food", text = "Sell just one of them with the new switches on the Food & water page. Requests for the other are skipped and only logged, someone asking for both gets just the one you sell, and your ads and the {supplies} in your own ad name only that." },
+    },
+  },
+  {
     version = "4.11.0",
     items = {
       { title = "Selling outside cities", text = "In a town like Gadgetzan or the Crossroads or at a raid entrance, ads and whispers name the spot you stand in instead of its zone. A request like \"port from Gadgetzan to UC\" counts as yours while you stand there, instead of being turned away." },
@@ -80,13 +86,6 @@ ns.Changelog = {
       { title = "PortalShop now stays in its hidden channel while you're online, even with the shop closed", text = "After login it asks up to three other mages for the reports they have, then once an hour for new ones, so you also get reports from mages who aren't online right now. A passed on report only blocks if you trust both the mage who made it and the one who passed it on." },
       { title = "The Blocked players page now has three lists", text = "Your own blocks, players the network blocked, and players who only pay first. The top shows how many PortalShop mages you saw this month and how many of them you trust." },
       { title = "The Other mages switches on the Shop page are gone", text = "All of this is always on." },
-    },
-  },
-  {
-    version = "4.4.0",
-    items = {
-      { title = "New setup for a fresh install", text = "It walks you through your price or tips only, your portal key, food and water, pickups and your mark, one step at a time, and opens the shop at the end. Run it again with /ps setup or Run setup at the bottom of the Shop page." },
-      { title = "New Reset settings at the bottom of the Shop page (shift-click), also /ps reset yes", text = "Prices, switches, whispers, ads and your key go back to the start. Earnings, block list, log and window spots stay. Uninstalling an addon keeps its settings, so this is the way to start clean." },
     },
   },
 }

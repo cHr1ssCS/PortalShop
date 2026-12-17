@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Water and Food: sell just one of them with the new switches on the Food & water page. Requests for the other are skipped and only logged, someone asking for both gets just the one you sell, and your ads and the {supplies} in your own ad name only that.
+
 ## 4.11.0
 
 - Selling outside cities: in a town like Gadgetzan or the Crossroads or at a raid entrance, ads and whispers name the spot you stand in instead of its zone. A request like "port from Gadgetzan to UC" counts as yours while you stand there, instead of being turned away.
