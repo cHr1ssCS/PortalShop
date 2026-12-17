@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.Changelog = {
   {
-    version = "Unreleased",
+    version = "4.11.0",
     items = {
       { title = "Selling outside cities", text = "In a town like Gadgetzan or the Crossroads or at a raid entrance, ads and whispers name the spot you stand in instead of its zone. A request like \"port from Gadgetzan to UC\" counts as yours while you stand there, instead of being turned away." },
       { title = "Outside a city, ads go to General when none of your picked channels is around", text = "If you turned General off yourself, it stays off." },

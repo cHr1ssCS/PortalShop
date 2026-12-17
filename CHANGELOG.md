@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.11.0
 
 - Selling outside cities: in a town like Gadgetzan or the Crossroads or at a raid entrance, ads and whispers name the spot you stand in instead of its zone. A request like "port from Gadgetzan to UC" counts as yours while you stand there, instead of being turned away.
 - Outside a city, ads go to General when none of your picked channels is around. If you turned General off yourself, it stays off.
