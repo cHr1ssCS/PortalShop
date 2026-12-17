@@ -228,16 +228,28 @@ Settings.NETWORK = {
   },
 }
 
+local function sellSwitch(key)
+  return function(on)
+    profile()[key] = on
+    if ns.Supplies:On() then return end
+    ns.Supplies:Clear()
+    if ns.Session:IsOpen() and not ns.Session:CanOpen() then ns.Session:SetOpen(false) end
+  end
+end
+
 Settings.SUPPLIES = {
   {
     key = "supplies", text = L["Sell food and water"],
     hint = L["Whispers and chat asking for conjured food or water become orders. Nobody is invited for them."],
-    set = function(on)
-      profile().supplies = on
-      if on then return end
-      ns.Supplies:Clear()
-      if ns.Session:IsOpen() and not ns.Session:CanOpen() then ns.Session:SetOpen(false) end
-    end,
+    set = sellSwitch("supplies"),
+  },
+  {
+    key = "sellWater", text = L["Water"],
+    hint = L["Off: nobody gets water from you, and your ads leave it out."], set = sellSwitch("sellWater"),
+  },
+  {
+    key = "sellFood", text = L["Food"],
+    hint = L["Off: nobody gets food from you, and your ads leave it out."], set = sellSwitch("sellFood"),
   },
   {
     key = "supplyFill", text = L["Put orders into the trade"],
