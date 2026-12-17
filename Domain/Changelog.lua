@@ -2,6 +2,14 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "Selling outside cities", text = "In a town like Gadgetzan or the Crossroads or at a raid entrance, ads and whispers name the spot you stand in instead of its zone. A request like \"port from Gadgetzan to UC\" counts as yours while you stand there, instead of being turned away." },
+      { title = "Outside a city, ads go to General when none of your picked channels is around", text = "If you turned General off yourself, it stays off." },
+      { title = "Someone who joins from elsewhere in your zone, out of sight, is asked to come over to you and stays in the group", text = "The new \"Come to me\" whisper is under Problems on the Whispers page." },
+    },
+  },
+  {
     version = "4.10.0",
     items = {
       { title = "Portal timer", text = "An open portal counts down on its city button in the shop window, so you see at a glance how long it stays open. After a /reload the time comes from the spell cooldown." },
@@ -79,13 +87,6 @@ ns.Changelog = {
     items = {
       { title = "New setup for a fresh install", text = "It walks you through your price or tips only, your portal key, food and water, pickups and your mark, one step at a time, and opens the shop at the end. Run it again with /ps setup or Run setup at the bottom of the Shop page." },
       { title = "New Reset settings at the bottom of the Shop page (shift-click), also /ps reset yes", text = "Prices, switches, whispers, ads and your key go back to the start. Earnings, block list, log and window spots stay. Uninstalling an addon keeps its settings, so this is the way to start clean." },
-    },
-  },
-  {
-    version = "4.3.0",
-    items = {
-      { title = "New switch on the Shop page under Customers", text = "Tips only, no prices. Portals, pickups, food and water are free, and whatever people trade you counts as a tip. Whispers and ads say \"free, tips welcome\", and your own ad line fills {price} the same way. Your prices stay saved for when you turn it off." },
-      { title = "With tips only, anyone who joins is ready for their portal right away", text = "Someone in another city is picked up first. A tip gets a coin sound and a thank you, a new whisper on the Whispers page. Nobody is blocked or reported for leaving without paying." },
     },
   },
 }

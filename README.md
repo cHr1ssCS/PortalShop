@@ -30,6 +30,12 @@ skipped, and the log says which word did it. Customers you already have are neve
 Other PortalShop mages in your city don't hold you back. Every mage answers at once, and the fastest
 gets the customer.
 
+It sells outside cities too, in a town like Gadgetzan or the Crossroads or at a raid entrance. Ads and
+whispers then name the spot you stand in, not its zone, and a request like "port from Gadgetzan to UC"
+counts as yours while you're there. Trade is only in cities, so out there your ads go to General when
+none of your picked channels is around. Someone who joins from elsewhere in your zone, out of sight, is
+asked to come over to you and stays in the group.
+
 Pickups take you to people in other cities and in inn towns like Gadgetzan or Booty Bay. Turn on "Pick up
 people from other cities" and keep a Scroll of Liminal Passage in your bags. They get your pickup price
 and a whisper to wait in the inn, and the invite right away when they asked clearly. Once they are in your

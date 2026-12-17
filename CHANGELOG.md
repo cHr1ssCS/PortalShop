@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Selling outside cities: in a town like Gadgetzan or the Crossroads or at a raid entrance, ads and whispers name the spot you stand in instead of its zone. A request like "port from Gadgetzan to UC" counts as yours while you stand there, instead of being turned away.
+- Outside a city, ads go to General when none of your picked channels is around. If you turned General off yourself, it stays off.
+- Someone who joins from elsewhere in your zone, out of sight, is asked to come over to you and stays in the group. The new "Come to me" whisper is under Problems on the Whispers page.
+
 ## 4.10.0
 
 - Portal timer: an open portal counts down on its city button in the shop window, so you see at a glance how long it stays open. After a /reload the time comes from the spell cooldown.
