@@ -136,12 +136,15 @@ end
 
 local function supplyRequest(parsed, msg)
   local ignored = Leads.IgnoredBy(msg.text)
+  local kept, off = ns.Supplies:Keep(parsed.supply)
   if isMage(msg) then
     log(msg.sender, msg.text, L["ignored: sender is a mage"])
   elseif ignored then
     log(msg.sender, msg.text, ignored)
   elseif not ns.Supplies:On() then
     log(msg.sender, msg.text, L["ignored: food and water are off"])
+  elseif not kept then
+    log(msg.sender, msg.text, ns.Supplies.OffText(off))
   elseif not ns.Supplies:Find(msg.key) then
     takeSupply({
       message = msg.text, sender = msg.sender, key = msg.key, supply = parsed.supply, class = msg.class,

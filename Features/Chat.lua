@@ -139,6 +139,11 @@ local function supplyWhisper(customer, parsed, msg)
     log("whisper", msg.sender, msg.text, L["ignored: food and water are off"])
     return
   end
+  local kept, off = ns.Supplies:Keep(parsed.supply)
+  if not kept then
+    log("whisper", msg.sender, msg.text, ns.Supplies.OffText(off))
+    return
+  end
   local order = addOrder(msg, parsed, customer and "supplyAdded" or "supplyQuote")
   local result = order and L["food and water order"] or L["ignored: too many food and water orders"]
   log("whisper", msg.sender, msg.text, result)

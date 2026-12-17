@@ -506,8 +506,10 @@ end
 local function stockText(parts)
   if not ns.Supplies:On() then return end
   for _, kind in ipairs(ns.Conjured.KINDS) do
-    local _, count = ns.Stock.Top(kind)
-    parts[#parts + 1] = UI.Colored(string.format(ITEMS[kind], count), count > 0 and C.dim or C.bad)
+    if ns.Supplies:Sells(kind) then
+      local _, count = ns.Stock.Top(kind)
+      parts[#parts + 1] = UI.Colored(string.format(ITEMS[kind], count), count > 0 and C.dim or C.bad)
+    end
   end
 end
 

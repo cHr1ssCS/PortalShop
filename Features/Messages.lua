@@ -170,14 +170,20 @@ local russianKeys = {}
 local outbox = {}
 local pumping = false
 
+local function sold(kind)
+  return ns.Supplies:Sells(kind) and ns.Stock.Offer(kind) or nil
+end
+
 local function supplies()
-  local water, food = ns.Stock.Offer("water"), ns.Stock.Offer("food")
+  local water, food = sold("water"), sold("food")
   if water and food and water.level == food.level then
     return string.format(L["level %d water and food"], water.level)
   end
   if water and food then return string.format(L["level %d water and level %d food"], water.level, food.level) end
   if water then return string.format(L["level %d water"], water.level) end
   if food then return string.format(L["level %d food"], food.level) end
+  if not ns.Supplies:Sells("food") then return L["water"] end
+  if not ns.Supplies:Sells("water") then return L["food"] end
   return L["water and food"]
 end
 

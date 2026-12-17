@@ -1,5 +1,6 @@
 local _, ns = ...
 
+local L = ns.L
 local Supplies = ns.addon:NewModule("Supplies", "AceTimer-3.0")
 ns.Supplies = Supplies
 
@@ -7,11 +8,32 @@ local MAX_ORDERS = 10
 local TICK_EVERY = 5
 local EXPIRY = { whisper = 600, channel = 180 }
 local DEFAULT_EXPIRY = 600
+local SELLS = { water = "sellWater", food = "sellFood" }
 
 local orders, byKey = {}, {}
 
+function Supplies:Sells(kind)
+  return ns.db.profile[SELLS[kind]] ~= false
+end
+
 function Supplies:On()
-  return ns.db.profile.supplies == true
+  return ns.db.profile.supplies == true and (self:Sells("water") or self:Sells("food"))
+end
+
+function Supplies:Keep(supply)
+  if not supply then return nil end
+  local kept, any, off = {}, false, nil
+  for key, value in pairs(supply) do kept[key] = value end
+  for _, kind in ipairs(ns.Conjured.KINDS) do
+    if kept[kind] and not self:Sells(kind) then kept[kind], off = nil, kind end
+    if kept[kind] then any = true end
+  end
+  if any or not off then return kept end
+  return nil, off
+end
+
+function Supplies.OffText(kind)
+  return kind == "water" and L["ignored: water is off"] or L["ignored: food is off"]
 end
 
 function Supplies:All()
@@ -55,6 +77,8 @@ function Supplies.Floor(kind, level)
 end
 
 function Supplies:Add(name, source, class, supply)
+  supply = self:Keep(supply)
+  if not supply then return nil end
   local key = ns.Key(name)
   local order = byKey[key]
   if not order then
