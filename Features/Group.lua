@@ -311,6 +311,24 @@ local function comeOver(customer)
   ns.Notify(text, "info", NOTICE_SECONDS)
 end
 
+local function hereAfterAll(customer)
+  customer.pickup, customer.zone, customer.origin = nil, nil, nil
+  ns.Log.Add("group", customer.name, "", L["in your city after all, no pickup"])
+  if customer.dest == nil or customer.dest ~= ns.Portals:Here() then return end
+  customer.dest, customer.asked = nil, true
+  reply(customer, "unknown", 30)
+end
+
+local function pickUp(customer, told, placed)
+  if told and not placed and not ns.Pickup:Ready(customer.origin) then return false end
+  if not told and not ns.db.profile.pickUp then return false end
+  customer.pickup = true
+  if not told or not placed then reply(customer, "pickup", 60) end
+  local text = string.format(L["%s is in %s. Pick them up first."], customer.name, customer.zone)
+  ns.Notify(text, "info", NOTICE_SECONDS)
+  return true
+end
+
 local function wrongCity(customer)
   if customer.zoneChecked or not customer.unit or customer.paid > 0 or ns.Pickup:OnTrip() then return false end
   local mine = ns.CityOf("player")
@@ -319,25 +337,17 @@ local function wrongCity(customer)
   customer.zoneChecked = true
   local told = customer.pickup
   if sameCity(customer.unit, mine, theirs, name) then
-    if told then
-      customer.pickup, customer.zone, customer.origin = nil, nil, nil
-      ns.Log.Add("group", customer.name, "", L["in your city after all, no pickup"])
-    end
+    if told then hereAfterAll(customer) end
     return false
   end
   if mine == theirs and not told then
     comeOver(customer)
     return false
   end
-  if not customer.zone then customer.origin = ns.CityKey(name) end
+  local placed = customer.zone ~= nil
   customer.zone = customer.zone or name or L["another zone"]
-  if told or ns.db.profile.pickUp then
-    customer.pickup = true
-    if not told then reply(customer, "pickup", 60) end
-    local text = string.format(L["%s is in %s. Pick them up first."], customer.name, customer.zone)
-    ns.Notify(text, "info", NOTICE_SECONDS)
-    return false
-  end
+  if not placed then customer.origin = ns.CityKey(name) end
+  if pickUp(customer, told, placed) then return false end
   reply(customer, "wrongCity", 60)
   if ns.db.profile.autoKick then queueKick(customer) end
   ns.Notify(string.format(L["%s is in %s, not in your city."], customer.name, customer.zone), "warn", NOTICE_SECONDS)

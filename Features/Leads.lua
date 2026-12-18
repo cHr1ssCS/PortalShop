@@ -35,9 +35,10 @@ local function isMage(msg)
   return msg.class == "MAGE"
 end
 
-local function routeOf(parsed)
+local function routeOf(parsed, msg)
   local place, origin = ns.Pickup:Place(parsed)
-  return { place = place, origin = origin, pickup = place ~= nil }
+  local here = place == nil and not msg.nearby and ns.Pickup:ToHere(parsed) and ns.Pickup:Any()
+  return { place = place, origin = origin, pickup = place ~= nil or here }
 end
 
 local function reachable(parsed, route)
@@ -71,6 +72,7 @@ local function skipReason(parsed, msg, route)
 end
 
 local function offerTemplate(customer)
+  if customer.dest and ns.Pickup:Unplaced(customer) then return "pickupHomeOffer" end
   if customer.pickup then return customer.dest and "pickupOffer" or "pickupOfferAny" end
   return customer.dest and "offer" or "offerAny"
 end
@@ -162,7 +164,7 @@ local function supplyRequest(parsed, msg)
 end
 
 local function portalRequest(parsed, msg, sure)
-  local route = routeOf(parsed)
+  local route = routeOf(parsed, msg)
   local skip = skipReason(parsed, msg, route)
   if skip then
     log(msg.sender, msg.text, skip)

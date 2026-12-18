@@ -62,6 +62,10 @@ local WHISPERS = {
   pickupAsk = {
     L["Sure! I'll pick you up in {zone}, it's {price}. Inviting you - where to? {cities} Wait in the inn."],
   },
+  pickupHome = { L["Sure! I'm in {where} myself, so I'll come and get you. With the pickup it's {price}. Inviting you."] },
+  pickupHomeOffer = {
+    L["Hi! I'm in {where} myself and can come and get you. With the pickup it's {price}. Whisper me 'inv' and I'll invite you."],
+  },
   pickupComing = { L["On my way to you now. Stay in the inn!"] },
   away = { L["I'm picking someone up right now. {city} is {price}, I'll invite you once I'm back in {home}."] },
   awayAsk = {

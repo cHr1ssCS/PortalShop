@@ -363,6 +363,14 @@ Settings.MESSAGES = {
       key = "pickupAsk", text = L["Price and where to"],
       hint = L["Someone in another town wants a portal but named no city."],
     },
+    {
+      key = "pickupHome", text = L["Price, to your city"],
+      hint = L["They want a portal to the city you are in, so you go and get them."],
+    },
+    {
+      key = "pickupHomeOffer", text = L["Offer, to your city"],
+      hint = L["Someone asked in chat for a portal to the city you are in."],
+    },
     { key = "pickupComing", text = L["On my way"], hint = L["You started the scroll or the Teleport to them."] },
     {
       key = "away", text = L["Price, on a pickup"],

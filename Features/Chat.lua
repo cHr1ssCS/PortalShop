@@ -82,6 +82,7 @@ end
 
 local function greeting(customer, held)
   if held and ns.Pickup:OnTrip() then return customer.dest and "away" or "awayAsk" end
+  if customer.dest and ns.Pickup:Unplaced(customer) then return "pickupHome" end
   if customer.pickup then return customer.dest and "pickupQuote" or "pickupAsk" end
   if customer.dest then return held and "quoteHeld" or "quote" end
   return held and "askHeld" or "ask"
@@ -162,9 +163,15 @@ local function orderAnswer(msg)
   log("whisper", msg.sender, msg.text, L["food and water order"])
 end
 
+local function fetched(customer, parsed, place, origin)
+  if place then return ns.Pickup:Ready(origin) end
+  if customer and (customer.unit or customer.pickup) then return false end
+  return ns.Pickup:ToHere(parsed) and ns.Pickup:Any()
+end
+
 local function portalWhisper(customer, parsed, msg)
   local place, origin = ns.Pickup:Place(parsed)
-  local pickup = place ~= nil and ns.Pickup:Ready(origin)
+  local pickup = fetched(customer, parsed, place, origin)
   local wanted = offeredCities(parsed, pickup and { pickup = true, origin = origin } or customer)
   if not wantsPortal(parsed, customer, wanted) then
     log("whisper", msg.sender, msg.text, L["ignored: no request"])

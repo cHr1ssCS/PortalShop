@@ -86,7 +86,12 @@ function Pickup:Any()
   return self:On() and ns.Portals:Any() and (self:Scrolls() > 0 or #self:Teleports() > 0)
 end
 
+function Pickup:Unplaced(customer)
+  return customer.pickup == true and customer.zone == nil
+end
+
 function Pickup:Can(customer)
+  if self:Unplaced(customer) then return self:Any() end
   return self:Ready(customer.origin)
 end
 
@@ -113,6 +118,11 @@ function Pickup:Place(parsed)
   local origin = parsed.origin
   if origin and origin ~= ns.Portals:Here() then return cityName(origin), origin end
   return nil, nil
+end
+
+function Pickup:ToHere(parsed)
+  local here = ns.Portals:Here()
+  return here ~= nil and parsed.dest == here and parsed.dests == 1 and parsed.town == nil and parsed.origin == nil
 end
 
 function Pickup:Reaches(customer, key)

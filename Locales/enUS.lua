@@ -74,6 +74,8 @@ L["Hi! I can pick you up in {zone} and port you to {city} for {price}. Whisper m
 L["Hi! I can pick you up in {zone} and port you to {cities} for {price}. Whisper me the city, then wait in the inn."] = true
 L["Sure! I'll pick you up in {zone}: {city} for {price}. Inviting you - wait in the inn and trade me once I'm there."] = true
 L["Sure! I'll pick you up in {zone}, it's {price}. Inviting you - where to? {cities} Wait in the inn."] = true
+L["Sure! I'm in {where} myself, so I'll come and get you. With the pickup it's {price}. Inviting you."] = true
+L["Hi! I'm in {where} myself and can come and get you. With the pickup it's {price}. Whisper me 'inv' and I'll invite you."] = true
 L["On my way to you now. Stay in the inn!"] = true
 L["I'm picking someone up right now. {city} is {price}, I'll invite you once I'm back in {home}."] = true
 L["I'm picking someone up right now. Portals are {price}, I'll invite you once I'm back in {home}. Where to? {cities}"] = true
@@ -502,6 +504,10 @@ L["Someone elsewhere asked in chat for a city you have. Needs a scroll, or a Tel
 L["Someone in another town asked in chat without naming a city."] = true
 L["Someone in another town whispered you for a city you have."] = true
 L["Someone in another town wants a portal but named no city."] = true
+L["Price, to your city"] = true
+L["They want a portal to the city you are in, so you go and get them."] = true
+L["Offer, to your city"] = true
+L["Someone asked in chat for a portal to the city you are in."] = true
 L["On my way"] = true
 L["You started the scroll or the Teleport to them."] = true
 L["Price, on a pickup"] = true
