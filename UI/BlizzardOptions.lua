@@ -112,6 +112,29 @@ local function channelNames()
   return names
 end
 
+local function customers()
+  local args = switches(Settings.CUSTOMERS, {}, 0)
+  args.watch = {
+    type = "multiselect", order = args.readChannels.order + 0.5, name = L["Watch in"], width = "full",
+    desc = L["Requests are read only where the switch is on. Your pick is kept by name, so it holds in every city."],
+    values = function()
+      local names = {}
+      for index, entry in ipairs(ns.Inbox:Sources()) do names[index] = entry.label end
+      return names
+    end,
+    get = function(_, index)
+      local entry = ns.Inbox:Sources()[index]
+      return entry ~= nil and entry.on
+    end,
+    set = function(_, index, on)
+      local entry = ns.Inbox:Sources()[index]
+      if entry then ns.Inbox:SetWatched(entry.source, entry.channel, on) end
+      changed()
+    end,
+  }
+  return section(L["Customers"], 10, args)
+end
+
 local function ads()
   local args = {
     channels = {
@@ -204,7 +227,7 @@ local function shop()
   return {
     type = "group", name = L["Shop"], order = 10,
     args = basics({
-      customers = section(L["Customers"], 10, switches(Settings.CUSTOMERS, {}, 0)),
+      customers = customers(),
       group = group(),
       runes = section(L["Runes"], 25, switches(Settings.RUNES, {}, 0)),
       window = section(L["Window"], 40, switches(Settings.WINDOW, {}, 0)),

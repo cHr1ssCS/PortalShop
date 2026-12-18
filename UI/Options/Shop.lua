@@ -11,6 +11,7 @@ Kit.Shop = Shop
 
 local COLUMN = Kit.COLUMN
 local FIELDS_PER_ROW = 3
+local WATCH_LEFT = Kit.RIGHT - (Kit.PAD - Kit.EDGE)
 
 local profile = Kit.Profile
 
@@ -35,6 +36,29 @@ local function markPicker(button)
 end
 
 Kit.EXTRAS.markSelf = markPicker
+
+local function watchRow(col)
+  col:Picker({
+    frame = "PortalShopWatch", row = "PortalShopWatchRow", text = L["Watch in"], title = L["Watched chat"],
+    hint = L["Click to pick where requests are read."],
+    note = L["Requests are read only where the switch is on. Your pick is kept by name, so it holds in every city."],
+    items = function() return ns.Inbox:Sources() end,
+    turn = function(entry, on) ns.Inbox:SetWatched(entry.source, entry.channel, on) end,
+    summary = Settings.WatchSummary,
+    place = function(picker, button)
+      picker:SetPoint("TOPLEFT", button:GetParent():GetParent(), "TOPLEFT", WATCH_LEFT, -Kit.TOP)
+    end,
+  })
+end
+
+function Shop.Customers()
+  local entries = {}
+  for _, entry in ipairs(Settings.CUSTOMERS) do
+    entries[#entries + 1] = entry
+    if entry.key == "readChannels" then entries[#entries + 1] = { build = watchRow } end
+  end
+  return entries
+end
 
 function Shop.Fields(col)
   local third = math.floor((COLUMN - 16) / FIELDS_PER_ROW)

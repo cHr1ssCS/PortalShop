@@ -101,6 +101,15 @@ function Settings.ChannelSummary()
   return #names > 0 and table.concat(names, ", ") or L["None"]
 end
 
+function Settings.WatchSummary()
+  local names, all = {}, true
+  for _, entry in ipairs(ns.Inbox:Sources()) do
+    if entry.on then names[#names + 1] = ns.Templates.ChannelBase(entry.name) else all = false end
+  end
+  if all then return L["Everywhere"] end
+  return #names > 0 and table.concat(names, ", ") or L["None"]
+end
+
 function Settings.AdPreview()
   return UI.Colored(L["[Trade]"], UI.C.tradeTag) .. " " .. ns.Ads:Text()
 end
@@ -173,7 +182,7 @@ Settings.CUSTOMERS = {
     key = "holdWhileOpen", text = L["Pause while a portal is open"],
     hint = L["No invites, ads or offers until it closes."],
   },
-  { key = "readChannels", text = L["Watch Trade, General, say and yell"] },
+  { key = "readChannels", text = L["Watch chat for requests"] },
   {
     key = "autoOffer", text = L["Whisper an offer to people asking in chat"],
     hint = L["One whisper per player every 30 minutes. They get the invite once they answer."],

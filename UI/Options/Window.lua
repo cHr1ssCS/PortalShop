@@ -29,7 +29,7 @@ end
 local function shopPage(page)
   local left = Kit.Column(page, Kit.LEFT, Kit.TOP)
   left:Card(L["Price and key"], Kit.Shop.Fields)
-  left:Section(L["Customers"], Settings.CUSTOMERS)
+  left:Section(L["Customers"], Kit.Shop.Customers())
   local right = Kit.Column(page, Kit.RIGHT, Kit.TOP)
   right:Section(L["Group"], Settings.GROUP)
   right:Section(L["Runes"], Settings.RUNES)
