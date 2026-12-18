@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.13.0
 
 - Watch in: pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares.
 - Chat requests in the tooltip: point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request.

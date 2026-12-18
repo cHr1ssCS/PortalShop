@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.Changelog = {
   {
-    version = "Unreleased",
+    version = "4.13.0",
     items = {
       { title = "Watch in", text = "Pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares." },
       { title = "Chat requests in the tooltip", text = "Point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request." },
