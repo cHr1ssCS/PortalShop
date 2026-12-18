@@ -66,6 +66,7 @@ function Ads:Channels()
       channels[#channels + 1] = {
         id = id,
         name = name,
+        label = id .. ". " .. name,
         on = self:ChannelOn(name),
         here = disabled ~= true and ns.InChannel(id),
       }

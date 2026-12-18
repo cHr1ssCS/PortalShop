@@ -9,95 +9,20 @@ local Kit = UI.OptionsKit
 local Ads = {}
 Kit.Ads = Ads
 
-local PAD = 14
 local COLUMN = Kit.COLUMN
-local SWITCH_HEIGHT = Kit.SWITCH_HEIGHT
-local PICKER_WIDTH = COLUMN + 28
-local PICKER_NOTE_TOP = 44
-local PICKER_LIST_TOP = 84
 local PREVIEW_HEIGHT = 74
-
-local picker, showSummary
-local pickerRows = {}
 
 local profile = Kit.Profile
 
-local function pickerRow(index)
-  local inner = PICKER_WIDTH - PAD * 2
-  local row = { button = UI.Switch(picker, inner + 12, SWITCH_HEIGHT, "", nil, "PortalShopChannelRow" .. index) }
-  row.button:SetScript("OnClick", function()
-    ns.Ads:SetChannel(row.channel.name, not row.channel.on)
-    Settings.Changed()
-  end)
-  UI.Tooltip(row.button, function() return not row.channel.here and row.channel.name or nil end,
-    L["Not available where you are. Your pick still counts once it is."])
-  pickerRows[index] = row
-  return row
-end
-
-local function refreshPicker()
-  if not picker then return end
-  local y = PICKER_LIST_TOP
-  local channels = ns.Ads:Channels()
-  for i, channel in ipairs(channels) do
-    local row = pickerRows[i] or pickerRow(i)
-    row.channel = channel
-    row.button:ClearAllPoints()
-    row.button:SetPoint("TOPLEFT", PAD - 6, -y)
-    row.button.line:SetText(channel.id .. ". " .. channel.name)
-    row.button.Set(channel.on, not channel.here)
-    row.button:Show()
-    y = y + SWITCH_HEIGHT
-  end
-  for i = #channels + 1, #pickerRows do pickerRows[i].button:Hide() end
-  picker.empty:SetShown(#channels == 0)
-  if #channels == 0 then y = y + 24 end
-  picker:SetSize(PICKER_WIDTH, y + PAD)
-end
-
-local function buildPicker(anchor, parent)
-  picker = CreateFrame("Frame", "PortalShopChannels", parent)
-  picker:SetFrameStrata("DIALOG")
-  picker:EnableMouse(true)
-  UI.Window(picker)
-  picker:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", -8, -4)
-  UI.Header(picker, L["Ad channels"], function() picker:Hide() end, { size = 16 })
-  local note = UI.Label(picker, 13, C.dim)
-  note:SetPoint("TOPLEFT", PAD, -PICKER_NOTE_TOP)
-  UI.Wrapped(note, PICKER_WIDTH - PAD * 2)
-  note:SetText(L["Your channels right now. Your pick is kept by name, so it holds in every city."])
-  picker.empty = UI.Label(picker, 13, C.soft)
-  picker.empty:SetPoint("TOPLEFT", PAD, -(PICKER_LIST_TOP + 4))
-  picker.empty:SetText(L["You are in no channel right now."])
-  parent:HookScript("OnHide", function() picker:Hide() end)
-  picker:Hide()
-end
-
-local function togglePicker(anchor, parent)
-  if not picker then buildPicker(anchor, parent) end
-  if picker:IsShown() then
-    picker:Hide()
-  else
-    refreshPicker()
-    picker:Show()
-  end
-end
-
 local function channelRow(col)
-  local button = CreateFrame("Button", "PortalShopChannelsButton", col.parent)
-  button:SetSize(COLUMN + 12, SWITCH_HEIGHT)
-  button:SetPoint("TOPLEFT", col.x - 6, -col:Take(SWITCH_HEIGHT))
-  button.bg = UI.Box(button)
-  UI.Hover(button, button.bg, C.surface, C.surface, 0, 1)
-  local line = UI.Label(button, 14, C.text)
-  line:SetPoint("TOPLEFT", 6, -8)
-  line:SetText(L["Post in"])
-  local summary = UI.Label(button, 14, C.accent, nil, "RIGHT")
-  summary:SetPoint("TOPRIGHT", -10, -8)
-  summary:SetWidth(COLUMN - 70)
-  showSummary = Kit.OnRefresh(function() summary:SetText(Settings.ChannelSummary() .. "  >") end)
-  button:SetScript("OnClick", function() togglePicker(button, col.parent) end)
-  UI.Tooltip(button, L["Ad channels"], L["Click to pick each channel the ad goes to."])
+  col:Picker({
+    frame = "PortalShopChannels", row = "PortalShopChannelRow", text = L["Post in"], title = L["Ad channels"],
+    hint = L["Click to pick each channel the ad goes to."],
+    note = L["Your channels right now. Your pick is kept by name, so it holds in every city."],
+    items = function() return ns.Ads:Channels() end,
+    turn = function(channel, on) ns.Ads:SetChannel(channel.name, on) end,
+    summary = Settings.ChannelSummary,
+  })
 end
 
 local function gapRow(col)
@@ -139,13 +64,4 @@ end
 
 function Ads.Text(col)
   col:Card(L["Your own ad line"], adLine)
-end
-
-function Ads.ChannelsChanged()
-  if showSummary then showSummary() end
-  if picker and picker:IsShown() then refreshPicker() end
-end
-
-function Ads.SettingsChanged()
-  if picker and picker:IsShown() then refreshPicker() end
 end

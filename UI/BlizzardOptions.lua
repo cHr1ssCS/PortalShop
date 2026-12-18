@@ -108,7 +108,7 @@ end
 
 local function channelNames()
   local names = {}
-  for _, channel in ipairs(ns.Ads:Channels()) do names[channel.name] = channel.id .. ". " .. channel.name end
+  for _, channel in ipairs(ns.Ads:Channels()) do names[channel.name] = channel.label end
   return names
 end
 

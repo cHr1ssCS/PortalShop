@@ -84,13 +84,12 @@ end
 
 function Options:OnChannelsChanged()
   if not ns.Hub:IsShown() then return end
-  Kit.Ads.ChannelsChanged()
+  Kit.ChannelsChanged()
 end
 
 function Options:OnSettingsChanged()
   if not ns.Hub:IsShown() then return end
   Kit.RefreshAll()
-  Kit.Ads.SettingsChanged()
 end
 
 function Options:OnEnable()
