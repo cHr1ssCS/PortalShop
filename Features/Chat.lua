@@ -9,6 +9,7 @@ local Customers, Parser = ns.Customers, ns.Parser
 local AD_CONTEXT = 900
 local BUSY_REPEAT = 1
 local INVITE_WAIT = 2
+local ORDER_ANSWER = 10
 
 local function reply(customer, template, window)
   ns.Messages:Reply(customer, template, window)
@@ -150,6 +151,16 @@ local function supplyWhisper(customer, parsed, msg)
   ns.Changed()
 end
 
+local function answersOrder(customer, parsed, msg)
+  if customer or parsed.supply or parsed.portal or parsed.dest then return false end
+  return (parsed.invite or parsed.affirm) and ns.Supplies:Find(msg.key) ~= nil
+end
+
+local function orderAnswer(msg)
+  reply(ns.Supplies:Find(msg.key), "supplyQuote", ORDER_ANSWER)
+  log("whisper", msg.sender, msg.text, L["food and water order"])
+end
+
 local function portalWhisper(customer, parsed, msg)
   local place, origin = ns.Pickup:Place(parsed)
   local pickup = place ~= nil and ns.Pickup:Ready()
@@ -207,6 +218,7 @@ function Chat:OnWhisper(msg)
   end
   if parsed.summon then return summonWhisper(customer, msg) end
   if customer then ns.Pickup:Heard(customer) end
+  if answersOrder(customer, parsed, msg) then return orderAnswer(msg) end
   if parsed.supply and (supplyOnly(parsed) or not portals) then
     supplyWhisper(customer, parsed, msg)
   else
