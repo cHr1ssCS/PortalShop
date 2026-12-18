@@ -2,6 +2,13 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "Watch in", text = "Pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares." },
+      { title = "Chat requests in the tooltip", text = "Point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request." },
+    },
+  },
+  {
     version = "4.12.0",
     items = {
       { title = "Water and Food", text = "Sell just one of them with the new switches on the Food & water page. Requests for the other are skipped and only logged, someone asking for both gets just the one you sell, and your ads and the {supplies} in your own ad name only that." },
@@ -73,19 +80,6 @@ ns.Changelog = {
       { title = "\"invv\" and other inv typos work, and a \"ty\" after \"where to?\" isn't asked again", text = "" },
       { title = "The mage network knows about layers and factions now", text = "Reports reach other layers, and Horde and Alliance no longer message each other." },
       { title = "No more \"No player named ... is currently playing\" spam from the network", text = "" },
-    },
-  },
-  {
-    version = "4.5.0",
-    items = {
-      { title = "Players another PortalShop mage caught taking a portal without paying are now blocked for you too, if you trust that mage", text = "They get no answer and no invite, and if they're already in your group without paying they're removed. Someone only reported for a scam needs reports from two mages you trust." },
-      { title = "A mage you trust is in your guild, or you saw their shop open on three different days", text = "Reports from mages you don't trust yet still make the player pay before the invite." },
-      { title = "Unblock a player the network blocked and they're free for you", text = "Every mage who reported them gets a strike, and after two strikes in 30 days their reports stop counting for you. Reports run out after 30 days, and reports from someone the game shows as another class don't count." },
-      { title = "Someone you caught can still pay up", text = "When they trade you your price they're unblocked and your report is taken back from all other mages. Less than your price counts as earnings and keeps the block. Only the mage they didn't pay can lift it." },
-      { title = "Blocked players who whisper you or ask you for a portal get one whisper a day", text = "What they owe, or why they're blocked and until when. They get a thank you when they pay. Change or turn these off on the Whispers page under Blocked players." },
-      { title = "PortalShop now stays in its hidden channel while you're online, even with the shop closed", text = "After login it asks up to three other mages for the reports they have, then once an hour for new ones, so you also get reports from mages who aren't online right now. A passed on report only blocks if you trust both the mage who made it and the one who passed it on." },
-      { title = "The Blocked players page now has three lists", text = "Your own blocks, players the network blocked, and players who only pay first. The top shows how many PortalShop mages you saw this month and how many of them you trust." },
-      { title = "The Other mages switches on the Shop page are gone", text = "All of this is always on." },
     },
   },
 }

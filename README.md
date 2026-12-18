@@ -23,6 +23,11 @@ me". If the route starts in a city you're not in, it's ignored, unless you sell 
 from another city gets a whisper that you're elsewhere and is taken off the list, or offered a pickup if
 you sell them.
 
+Pick where it reads with "Watch in" on the Shop page. Say, yell and each of your channels has its own
+switch, kept by name. Turn off a Trade that every city shares if you don't want requests from elsewhere.
+Point at someone who asked in chat and the tooltip shows what they wrote and in which channel, so you can
+check it really was a request.
+
 Requests for lockpicking, lockboxes or enchants are skipped. Add your own words on the Chat page, one per
 line, like "water" if you can't make the water people ask for. Anyone new whose request has one of them is
 skipped, and the log says which word did it. Customers you already have are never skipped for it.

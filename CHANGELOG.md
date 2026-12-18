@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Watch in: pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares.
+- Chat requests in the tooltip: point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request.
+
 ## 4.12.0
 
 - Water and Food: sell just one of them with the new switches on the Food & water page. Requests for the other are skipped and only logged, someone asking for both gets just the one you sell, and your ads and the {supplies} in your own ad name only that.
