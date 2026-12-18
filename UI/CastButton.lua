@@ -97,9 +97,13 @@ local function applyCast()
   end)
 end
 
-local function clicked()
+local function pressed()
   local away = castPickup and Customers:Find(castPickup)
   if away then ns.Pickup:Attempt(away) end
+end
+
+local function clicked()
+  pressed()
   if castMarks then ns.Group:MarkSent() end
   ns.Changed()
 end
@@ -302,8 +306,8 @@ function CastButton:Build(parent, width, height)
   button:SetSize(width, height)
   button:RegisterForClicks("AnyUp", "AnyDown")
   button:HookScript("PostClick", function(self, _, down)
-    if down or self:GetAttribute("type") ~= "macro" then return end
-    clicked()
+    if self:GetAttribute("type") ~= "macro" then return end
+    if down then pressed() else clicked() end
   end)
   buildRing()
   button.icon = UI.CircleIcon(button, ICON_SIZE)
