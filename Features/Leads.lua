@@ -189,7 +189,7 @@ function Leads:OnPublic(msg)
     if known.status ~= "lead" then ns.Chat:OnCustomerChat(known, msg, "chat") end
     return
   end
-  if not ns.db.profile.readChannels then return end
+  if not ns.db.profile.readChannels or msg.watched == false then return end
   local parsed = Parser.Parse(msg.text)
   local kind, reason, sure = Intent.Portal(parsed, ns.Sellers.Names())
   if kind == Intent.SELL then ns.Sellers.Seen(msg) end

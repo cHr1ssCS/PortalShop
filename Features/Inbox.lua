@@ -1,20 +1,59 @@
 local _, ns = ...
 
+local L = ns.L
 local Inbox = ns.addon:NewModule("Inbox", "AceEvent-3.0")
 ns.Inbox = Inbox
 
 local REPEAT_SECONDS = 3
 local REPEAT_KEEP = 200
-local ZONE_CHANNEL_ARG = 5
-local CHANNEL_NAME_ARG = 7
+local ZONE_CHANNEL_ARG = 7
+local CHANNEL_NAME_ARG = 9
 local GUID_ARG = 10
 local GENERAL_CHANNEL = 1
+local SPOKEN = {
+  say = { switch = "watchSay", name = L["Say"] },
+  yell = { switch = "watchYell", name = L["Yell"] },
+}
 
 local recent, remembered = {}, 0
 
-local function channelSource(...)
-  local id = ns.Number((select(ZONE_CHANNEL_ARG, ...)))
-  local name = string.lower(ns.Text((select(CHANNEL_NAME_ARG, ...))) or "")
+local function channelKey(name)
+  return string.lower(ns.Templates.ChannelBase(name))
+end
+
+function Inbox:IsWatched(source, channel)
+  local profile = ns.db.profile
+  local spoken = SPOKEN[source]
+  if spoken then return profile[spoken.switch] == true end
+  return channel == nil or profile.watchOff[channelKey(channel)] ~= true
+end
+
+function Inbox:SetWatched(source, channel, on)
+  local profile = ns.db.profile
+  local spoken = SPOKEN[source]
+  if spoken then
+    profile[spoken.switch] = on == true
+  else
+    profile.watchOff[channelKey(channel)] = not on or nil
+  end
+end
+
+function Inbox:Sources()
+  local list = {}
+  for _, source in ipairs({ "say", "yell" }) do
+    list[#list + 1] = { source = source, name = SPOKEN[source].name, label = SPOKEN[source].name, here = true }
+  end
+  for _, channel in ipairs(ns.Ads:Channels()) do
+    list[#list + 1] = {
+      source = "channel", channel = channel.name, name = channel.name, label = channel.label, here = channel.here,
+    }
+  end
+  for _, entry in ipairs(list) do entry.on = self:IsWatched(entry.source, entry.channel) end
+  return list
+end
+
+local function channelSource(id, name)
+  name = string.lower(name or "")
   if id == GENERAL_CHANNEL or string.find(name, "^general") then return "general" end
   if string.find(name, "^trade") then return "trade" end
   return "channel"
@@ -55,10 +94,12 @@ function Inbox.Read(source, message, sender, ...)
   return { source = source, text = message, sender = sender, key = key, guid = guid, class = class }
 end
 
-local function public(msg)
+local function public(msg, channel)
   if not msg or repeated(msg) then return end
   local source = msg.source
-  msg.nearby = source == "say" or source == "yell" or source == "general" or ns.IsNearby(msg.guid)
+  local spoken = SPOKEN[source]
+  msg.nearby = spoken ~= nil or source == "general" or ns.IsNearby(msg.guid)
+  msg.watched = Inbox:IsWatched(source, channel)
   ns.Leads:OnPublic(msg)
 end
 
@@ -69,7 +110,8 @@ end
 
 function Inbox:CHAT_MSG_CHANNEL(_, ...)
   if ns.Sync:FromOwnChannel(...) then return end
-  public(Inbox.Read(channelSource(select(3, ...)), ...))
+  local id, name = ns.Number((select(ZONE_CHANNEL_ARG, ...))), ns.Text((select(CHANNEL_NAME_ARG, ...)))
+  public(Inbox.Read(channelSource(id, name), ...), name)
 end
 
 function Inbox:CHAT_MSG_SAY(_, ...)
