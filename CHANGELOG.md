@@ -4,6 +4,9 @@
 
 - Watch in: pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares.
 - Chat requests in the tooltip: point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request.
+- Brazilian Portuguese: on a ptBR client the window, options and tooltips are in Portuguese, thanks to a translation a player sent in. Whispers and ads stay the way you wrote them.
+- Someone with a food and water order who answers "inv" or "yes" is no longer invited and asked where to. They get the price again and trade you for it.
+- The tooltip of a food and water order no longer says a click invites. A click only whispers the price again.
 
 ## 4.12.0
 

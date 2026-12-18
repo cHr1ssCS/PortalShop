@@ -176,7 +176,8 @@ in your window. If you turned the offers off before, chat invites start off for 
 
 Ads can go out every 30 seconds at the fastest. Two or three minutes is nicer for everyone in the channel.
 
-It only reads English, and it knows which city you're in by the English name.
+It only reads English, and it knows which city you're in by the English name. On a Brazilian Portuguese
+client the window, options and tooltips are in Portuguese. Whispers and ads stay the way you wrote them.
 
 While you're online PortalShop sits in a hidden channel, PortalShopSync, to talk to other PortalShop
 mages, with the shop open or closed. It sends your PortalShop version, your faction, the layer you're on,
