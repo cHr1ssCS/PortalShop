@@ -6,6 +6,8 @@ ns.Changelog = {
     items = {
       { title = "Watch in", text = "Pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares." },
       { title = "Chat requests in the tooltip", text = "Point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request." },
+      { title = "Pickups by Teleport", text = "With \"Pick up people from other cities\" on and no Scroll of Liminal Passage in your bags, your key teleports you to their city, if you know that Teleport and have a Rune of Teleportation. They are asked to stay there and come over to you, and your ad names the cities you teleport to." },
+      { title = "A request for the city you're standing in is a pickup now, if you sell pickups", text = "They get the pickup price and the invite, and once they join PortalShop sees where they are." },
       { title = "Brazilian Portuguese", text = "On a ptBR client the window, options and tooltips are in Portuguese, thanks to a translation a player sent in. Whispers and ads stay the way you wrote them." },
       { title = "Someone with a food and water order who answers \"inv\" or \"yes\" is no longer invited and asked where to", text = "They get the price again and trade you for it." },
       { title = "The tooltip of a food and water order no longer says a click invites", text = "A click only whispers the price again." },

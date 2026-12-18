@@ -4,6 +4,8 @@
 
 - Watch in: pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares.
 - Chat requests in the tooltip: point at someone who asked in chat and you see what they wrote and in which channel, so you can check it really was a request.
+- Pickups by Teleport: with "Pick up people from other cities" on and no Scroll of Liminal Passage in your bags, your key teleports you to their city, if you know that Teleport and have a Rune of Teleportation. They are asked to stay there and come over to you, and your ad names the cities you teleport to.
+- A request for the city you're standing in is a pickup now, if you sell pickups. They get the pickup price and the invite, and once they join PortalShop sees where they are.
 - Brazilian Portuguese: on a ptBR client the window, options and tooltips are in Portuguese, thanks to a translation a player sent in. Whispers and ads stay the way you wrote them.
 - Someone with a food and water order who answers "inv" or "yes" is no longer invited and asked where to. They get the price again and trade you for it.
 - The tooltip of a food and water order no longer says a click invites. A click only whispers the price again.

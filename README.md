@@ -49,6 +49,14 @@ simply keep selling from there: ads, invites and offers go on as soon as you arr
 key leads you home again, through your own portal or with Teleport, and invites, offers and ads wait until
 you're back.
 
+No scroll? Then your own Teleport does it for the cities you can teleport to, with a Rune of Teleportation
+in your bags. They get a whisper to stay in their city, your key teleports you there, and they come over to
+you. Towns still need a scroll. Your ad names the cities you teleport to.
+
+Someone who asks for the city you're standing in must be somewhere else. With pickups on that is a pickup
+too: they get your pickup price and the invite, and once they join PortalShop sees where they are and tells
+them what to do. If you can't get there, they are told so and taken off the list.
+
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
 missing, and anything over your price is counted as a tip.
 
@@ -118,7 +126,8 @@ combat text. Turn it off under Window on the Shop page.
 After an update, the What's new window shows the changelog once, with the new versions marked. `/ps new`
 brings it back.
 
-It only offers portals your character knows, and never one to the city you're standing in.
+It only offers portals your character knows, and never one to the city you're standing in, unless you
+pick them up.
 
 Options, Earnings, the log and the block list share one window with a list of pages on the left. Open it
 with the buttons at the top of the PortalShop window.
