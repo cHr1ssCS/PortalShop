@@ -126,7 +126,7 @@ local function conjureCellsFor(shown)
   for i, need in ipairs(needs) do
     local cell = conjureCells[i] or buildConjureCell(i)
     cell.icon:SetTexture(ns.Stock.Icon(need.entry) or UI.UNKNOWN_ICON)
-    cell.label:SetText(string.upper(ns.Stock.Short(need.entry) or ""))
+    cell.label:SetText(UI.Upper(ns.Stock.Short(need.entry) or ""))
     cell.unit = L["stacks"]
     cell.tint = C.gold
     cell:SetAttribute("type", "spell")
@@ -148,7 +148,7 @@ local function rebuildCells()
     cell.tint = UI.TINTS[portal.key] or C.accent
     cell.unit = L["waiting"]
     cell.icon:SetTexture(ns.SpellIcon(portal.spell) or UI.UNKNOWN_ICON)
-    cell.label:SetText(UI.SHORT[portal.key] or string.upper(portal.name or ""))
+    cell.label:SetText(UI.SHORT[portal.key] or UI.Upper(portal.name or ""))
     cell:SetAttribute("type", "spell")
     cell:SetAttribute("spell", portal.spellName)
     cell:Show()
@@ -169,10 +169,10 @@ local function showCount(cell, count, color)
   cell.what:ClearAllPoints()
   if count > 0 then
     cell.what:SetPoint("LEFT", cell.count, "RIGHT", 4, 0)
-    cell.what:SetText(cell.wide and string.upper(cell.unit or "") or "")
+    cell.what:SetText(cell.wide and UI.Upper(cell.unit or "") or "")
   else
     cell.what:SetPoint("BOTTOMLEFT", cell.icon, "BOTTOMRIGHT", 7, -1)
-    cell.what:SetText(string.upper(L["none"]))
+    cell.what:SetText(UI.Upper(L["none"]))
   end
 end
 
@@ -182,7 +182,7 @@ local function showLeft(cell, left)
   UI.Color(cell.count, C.accent)
   cell.what:ClearAllPoints()
   cell.what:SetPoint("LEFT", cell.count, "RIGHT", 4, 0)
-  cell.what:SetText(cell.wide and string.upper(L["Open"]) or "")
+  cell.what:SetText(cell.wide and UI.Upper(L["Open"]) or "")
 end
 
 local function refreshConjure()
@@ -454,7 +454,7 @@ local function showPay(row, customer)
 end
 
 local function showSub(row, text, color)
-  row.sub:SetText(string.upper(text or ""))
+  row.sub:SetText(UI.Upper(text or ""))
   UI.Color(row.sub, color or C.faint)
 end
 
@@ -625,7 +625,7 @@ local function refreshHeader()
   local open = ns.Session:IsOpen() or ns.Demo:Active()
   local away = open and ns.Pickup:OnTrip() and not ns.Demo:Active()
   header.toggle.Set(open, away)
-  header.state:SetText(string.upper(away and tripText() or open and openText() or L["Closed"]))
+  header.state:SetText(UI.Upper(away and tripText() or open and openText() or L["Closed"]))
 end
 
 local function adState()
@@ -716,7 +716,7 @@ local function buildChip()
     local tone = away and C.gold or C.good
     UI.Paint(chip.bg, open and tone or C.white, open and 0.15 or 0.06)
     UI.Tint(chip.dot, open and tone or C.faint)
-    chip.label:SetText(string.upper(open and L["Open"] or L["Closed"]))
+    chip.label:SetText(UI.Upper(open and L["Open"] or L["Closed"]))
     UI.Color(chip.label, open and UI.Lighten(tone, 0.5) or C.soft)
   end
   chip:SetScript("OnClick", function() ns.Session:SetOpen(not ns.Session:IsOpen()) end)
@@ -764,7 +764,7 @@ local function buildList()
   list:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 0, -CARD_GAP)
   local title = UI.Title(list, 11, C.accent)
   title:SetPoint("TOPLEFT", 2, -4)
-  title:SetText(string.upper(L["Customers"]))
+  title:SetText(UI.Upper(L["Customers"]))
   list.caption = UI.Label(list, 12, C.dim, nil, "RIGHT")
   list.caption:SetPoint("TOPRIGHT", -2, -4)
   notice = CreateFrame("Frame", nil, list)
@@ -802,7 +802,7 @@ local function buildStat(parent, index, text)
   end
   local label = UI.Title(stat, 10, C.dim)
   label:SetPoint("TOPLEFT", 12, -10)
-  label:SetText(string.upper(text))
+  label:SetText(UI.Upper(text))
   stat.value = UI.Title(stat, STAT_SIZE, C.text)
   stat.value:SetPoint("BOTTOMLEFT", 12, 10)
   stat.value:SetWidth(width - 16)
@@ -840,7 +840,7 @@ local function buildFooter()
   footer.post:SetPoint("TOPRIGHT", -6, -6)
   local label = UI.Title(footer.post, 11, C.accent, "RIGHT")
   label:SetPoint("RIGHT")
-  label:SetText(string.upper(L["Post now"]))
+  label:SetText(UI.Upper(L["Post now"]))
   footer.post:HookScript("OnEnter", function() UI.Color(label, C.text) end)
   footer.post:HookScript("OnLeave", function() UI.Color(label, C.accent) end)
   footer.post:SetScript("OnClick", function() ns.Ads:Advertise() end)

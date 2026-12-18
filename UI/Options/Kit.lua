@@ -95,7 +95,7 @@ end
 function Column:Heading(text)
   local line = UI.Title(self.parent, 12, C.accent)
   line:SetPoint("TOPLEFT", self.x, -(self:Take(HEADING_HEIGHT) + 2))
-  line:SetText(string.upper(text))
+  line:SetText(UI.Upper(text))
 end
 
 function Column:Switch(entry)

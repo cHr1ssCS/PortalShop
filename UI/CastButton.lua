@@ -240,7 +240,7 @@ local function showCast()
   end
   if now ~= casting then
     casting = now
-    button.kind:SetText(string.upper(now and L["Casting"] or L["Next portal"]))
+    button.kind:SetText(UI.Upper(now and L["Casting"] or L["Next portal"]))
   end
   paintRing()
 end
@@ -376,7 +376,7 @@ local function look(icon, title, sub, tint, kind)
   button.icon:SetAlpha(faded and 0.45 or 1)
   button.title:SetText(title)
   button.sub:SetText(sub)
-  button.kind:SetText(string.upper(kind or ""))
+  button.kind:SetText(UI.Upper(kind or ""))
   UI.Color(button.kind, faded and C.faint or tint)
   ringTint = tint
   stopSwipe()

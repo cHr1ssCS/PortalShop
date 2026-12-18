@@ -85,7 +85,7 @@ local function buildNavs()
   for _, group in ipairs(GROUPS) do
     local label = UI.Title(side, 10, C.faint)
     label:SetPoint("TOPLEFT", 18, -(y + 12))
-    label:SetText(string.upper(group.title))
+    label:SetText(UI.Upper(group.title))
     y = y + 30
     for _, key in ipairs(group.keys) do
       if specs[key] then
@@ -207,7 +207,7 @@ function Hub:Select(key)
     holder.foot:SetShown(holder == shown)
   end
   local spec = specs[key]
-  title:SetText(string.upper(spec.name))
+  title:SetText(UI.Upper(spec.name))
   subtitle:SetText(spec.subtitle or "")
   refreshSide()
   if spec.show then spec.show() end

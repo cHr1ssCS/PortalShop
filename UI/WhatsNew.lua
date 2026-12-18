@@ -251,11 +251,11 @@ end
 
 refresh = function()
   local version = current()
-  subtitle:SetText(string.upper(version and string.format(L["Version %s"], version) or L["Development build"]))
+  subtitle:SetText(UI.Upper(version and string.format(L["Version %s"], version) or L["Development build"]))
   local entry = showRows(WhatsNew.Log(version))
   pane.version:SetText(entry.version)
   pane.chip:SetShown(fresh[entry.version] == true)
-  pane.count:SetText(string.upper(changesText(#entry.items)))
+  pane.count:SetText(UI.Upper(changesText(#entry.items)))
   child:SetHeight(math.max(1, showItems(entry)))
   refreshThumb()
   refreshSwitch()

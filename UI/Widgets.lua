@@ -482,11 +482,11 @@ function UI.Header(frame, text, onClose, options)
   options = options or {}
   local title = UI.Title(frame, options.size or 18, C.text)
   title:SetPoint("TOPLEFT", options.left or 16, options.top or HEADER_TITLE_Y)
-  title:SetText(string.upper(text))
+  title:SetText(UI.Upper(text))
   if options.kicker then
     local kicker = UI.Title(frame, 10, C.accent)
     kicker:SetPoint("BOTTOMLEFT", title, "TOPLEFT", 0, 3)
-    kicker:SetText(string.upper(options.kicker))
+    kicker:SetText(UI.Upper(options.kicker))
   end
   local close = UI.Close(frame, onClose)
   local inset = options.closeInset or CLOSE_INSET

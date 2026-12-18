@@ -67,7 +67,7 @@ local function buildHead(child, onReceipt)
   head.pill.bg = UI.Box(head.pill)
   local label = UI.Title(head.pill, 11, C.accent, "CENTER")
   label:SetPoint("CENTER", 0, 0)
-  label:SetText(string.upper(L["Receipt"]))
+  label:SetText(UI.Upper(L["Receipt"]))
   paintPill(head, false)
   head:SetScript("OnEnter", function(self)
     paintPill(self, true)
@@ -103,7 +103,7 @@ function SaleList.Build(detail, onToggle, onReceipt)
   pieces.side = side
   local title = UI.Title(side, 11, C.accent)
   Place(title, side, 0, 24)
-  title:SetText(string.upper(L["Where they went"]))
+  title:SetText(UI.Upper(L["Where they went"]))
   pieces.segments = UI.Pool(function()
     local segment = CreateFrame("Frame", nil, side)
     segment.shape = UI.Box(segment, "ARTWORK")
@@ -184,7 +184,7 @@ function SaleList.Title(sales)
 end
 
 local function spanText(shift)
-  local stop = shift.live and string.upper(L["now"]) or date("%H:%M", shift.to)
+  local stop = shift.live and UI.Upper(L["now"]) or date("%H:%M", shift.to)
   return date("%H:%M", shift.from) .. DASH .. stop
 end
 
@@ -202,7 +202,7 @@ local function placeHead(shift, band, y)
   head:EnableMouse(shift ~= nil)
   head.pill:SetShown(shift ~= nil)
   head.gold:SetText(shift and UI.Coins(shift.gold, 11) or "")
-  head.span:SetText(shift and spanText(shift) or string.upper(L["No shift saved"]))
+  head.span:SetText(shift and spanText(shift) or UI.Upper(L["No shift saved"]))
   UI.Color(head.span, not shift and C.dim or shift.live and C.good or C.text)
   return HEAD_H
 end
@@ -233,7 +233,7 @@ function SaleList.Refresh(entry, selected, shifts)
   local order, counts = Stats.Cities(sales)
   local y = drawShares(order, counts, #sales) + 16
   Place(pieces.listTitle, pieces.side, 0, y)
-  pieces.listTitle:SetText(string.upper(SaleList.Title(sales)))
+  pieces.listTitle:SetText(UI.Upper(SaleList.Title(sales)))
   y = y + 24
   Place(pieces.scroll, pieces.side, -6, y, SIDE_W + 12, Kit.DETAIL_H - y - 14)
   placeRows(sales, selected, shifts or {})

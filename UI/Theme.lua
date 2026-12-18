@@ -136,3 +136,11 @@ end
 function UI.Colored(text, color)
   return UI.Hex(color) .. text .. "|r"
 end
+
+local function upperAccent(tail)
+  return "\195" .. string.char(string.byte(tail) - 32)
+end
+
+function UI.Upper(text)
+  return (string.gsub(string.upper(text), "\195([\160-\182\184-\190])", upperAccent))
+end

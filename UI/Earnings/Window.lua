@@ -99,7 +99,7 @@ local function setFigure(item, label, value)
   item.label:SetShown(label ~= nil)
   item.value:SetShown(label ~= nil)
   if not label then return end
-  item.label:SetText(string.upper(label))
+  item.label:SetText(UI.Upper(label))
   item.value:SetText(value)
 end
 
@@ -155,7 +155,7 @@ local function chip(parent)
   dot:SetPoint("LEFT", 10, 0)
   local label = UI.Title(box, 11, C.good)
   label:SetPoint("LEFT", dot, "RIGHT", 6, 0)
-  label:SetText(string.upper(L["Shop open"]))
+  label:SetText(UI.Upper(L["Shop open"]))
   return box
 end
 
@@ -186,7 +186,7 @@ local function buildDetail()
   Place(pieces.date, detail, PAD, 14)
   pieces.live = chip(detail)
   pieces.live:SetPoint("LEFT", pieces.date, "RIGHT", 12, 0)
-  pieces.dayReceipt = UI.Button(detail, string.upper(L["Day receipt"]), DAY_RECEIPT_W, DAY_RECEIPT_H, C.raised,
+  pieces.dayReceipt = UI.Button(detail, UI.Upper(L["Day receipt"]), DAY_RECEIPT_W, DAY_RECEIPT_H, C.raised,
     C.accent)
   Place(pieces.dayReceipt, detail, PAD + Kit.DAY_W - DAY_RECEIPT_W, 10)
   pieces.dayReceipt:SetScript("OnClick", openDayReceipt)
@@ -197,7 +197,7 @@ local function buildDetail()
   for i = 1, 4 do pieces.stats[i] = figure(detail, PAD + (i - 1) * STAT_GAP, 112, 11, 19) end
   pieces.dayTitle = UI.Title(detail, 11, C.accent)
   Place(pieces.dayTitle, detail, PAD, Kit.DAY_Y - 18)
-  pieces.dayTitle:SetText(string.upper(L["Through the day"]))
+  pieces.dayTitle:SetText(UI.Upper(L["Through the day"]))
   pieces.note = UI.Wrapped(UI.Label(detail, 15, C.dim), Kit.DAY_W)
   Kit.DayChart.Build(detail, toggleSale)
   Kit.SaleList.Build(detail, toggleSale, openReceipt)
@@ -217,7 +217,7 @@ local function refreshHeader()
   local year, current = Stats.DateParts(time())
   local canBack = index > Stats.FirstMonth(days(), time())
   local canForward = index < Stats.MonthIndex(year, current)
-  pieces.month:SetText(string.upper(Kit.MonthName(view.month)) .. " " .. view.year)
+  pieces.month:SetText(UI.Upper(Kit.MonthName(view.month)) .. " " .. view.year)
   pieces.prev:SetEnabled(canBack)
   pieces.next:SetEnabled(canForward)
   UI.Color(pieces.prev.glyph, canBack and C.soft or C.edge)
@@ -295,7 +295,7 @@ end
 
 local function refreshDetail(list)
   local entry = Stats.Find(list, view.picked)
-  pieces.date:SetText(string.upper((entry.today and L["Today, "] or "") .. Kit.LongDate(entry.stamp)))
+  pieces.date:SetText(UI.Upper((entry.today and L["Today, "] or "") .. Kit.LongDate(entry.stamp)))
   pieces.live:SetShown(isLive(entry))
   local sold = Stats.GoldOf(entry) > 0
   local detailed = sold and entry.data.sales ~= nil and #entry.data.sales > 0

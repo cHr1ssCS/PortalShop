@@ -118,7 +118,7 @@ local function buildCredit()
   logo:SetPoint("CENTER", 24, 0)
   local made = UI.Label(credit, 11, INK_SOFT)
   made:SetPoint("RIGHT", logo, "LEFT", -8, 0)
-  made:SetText(string.upper(L["Made by"]))
+  made:SetText(UI.Upper(L["Made by"]))
 end
 
 local function buildTeeth()
@@ -148,12 +148,12 @@ local function build()
   when = UI.Label(frame, 12, INK_SOFT, nil, "CENTER")
   when:SetWidth(INNER)
   totalLabel = UI.Title(frame, 13, INK)
-  totalLabel:SetText(string.upper(L["Total"]))
+  totalLabel:SetText(UI.Upper(L["Total"]))
   total = UI.Title(frame, 26, INK, "RIGHT")
   lines = UI.Pool(buildLine)
   rules = UI.Pool(buildRule)
   buildCredit()
-  close = UI.Button(frame, string.upper(L["Close"]), BUTTON_WIDTH, BUTTON_HEIGHT, INK, PAPER)
+  close = UI.Button(frame, UI.Upper(L["Close"]), BUTTON_WIDTH, BUTTON_HEIGHT, INK, PAPER)
   close:SetScript("OnClick", function() frame:Hide() end)
   frame:Hide()
 end
@@ -163,7 +163,7 @@ local layout = {}
 local function line(label, count, value, soft)
   local item = lines.Get()
   Place(item, frame, PAD, layout.y)
-  item.label:SetText(string.upper(label))
+  item.label:SetText(UI.Upper(label))
   item.count:SetText(count or "")
   item.value:SetText(value or "")
   UI.Color(item.label, soft and INK_SOFT or INK)
@@ -216,14 +216,14 @@ end
 
 local function refresh(from, to, sales, extra)
   local sum = Receipt.Summary(sales)
-  heading:SetText(string.upper(extra.title or L["Shift receipt"]))
+  heading:SetText(UI.Upper(extra.title or L["Shift receipt"]))
   lines.Reset()
   rules.Reset()
   layout.y = PAD
   Place(heading, frame, PAD, layout.y)
   layout.y = layout.y + 26
   Place(when, frame, PAD, layout.y)
-  when:SetText(string.upper(string.format(L["%s, %s to %s"], UI.EarningsKit.ShortDate(from), date("%H:%M", from),
+  when:SetText(UI.Upper(string.format(L["%s, %s to %s"], UI.EarningsKit.ShortDate(from), date("%H:%M", from),
     date("%H:%M", to))))
   layout.y = layout.y + 16
   rule()
