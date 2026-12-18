@@ -52,6 +52,7 @@ Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
 Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
 
 Locales\enUS.lua
+Locales\ptBR.lua
 
 Core\Init.lua
 Core\Api.lua
