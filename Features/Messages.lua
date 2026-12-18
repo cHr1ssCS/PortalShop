@@ -99,6 +99,30 @@ local TIP_WHISPERS = {
   supplyAdded = { L["I add {goods} too. It goes into the same trade."] },
 }
 
+local TELEPORTS = {
+  pickup = {
+    L["You're in {zone}, so I'll teleport over to you. Stay there. With the pickup it's {price}, trade me once I'm there."],
+  },
+  pickupOffer = {
+    L["Hi! I can teleport to {zone} and port you to {city} for {price}. Whisper me 'inv' and wait for me there."],
+  },
+  pickupOfferAny = {
+    L["Hi! I can teleport to {zone} and port you to {cities} for {price}. Whisper me the city and wait for me there."],
+  },
+  pickupQuote = {
+    L["Sure! I'll teleport to {zone}: {city} for {price}. Inviting you - stay there and trade me once I've arrived."],
+  },
+  pickupAsk = { L["Sure! I'll teleport to {zone}, it's {price}. Inviting you - where to? {cities}"] },
+  pickupComing = { L["Teleporting to you now. Find me on your map and come over!"] },
+}
+
+local TIP_TELEPORTS = {
+  pickup = { L["You're in {zone}, so I'll teleport over to you. Stay there. It's free, tips welcome."] },
+  pickupQuote = {
+    L["Sure! I'll teleport to {zone} and port you to {city}, free - tips welcome. Inviting you, stay there."],
+  },
+}
+
 local SPARE = {
   quote = true, mine = true, confirm = true, confirmPaid = true, thanks = true, thanksOpen = true, open = true,
   tipThanks = true,
@@ -125,6 +149,7 @@ local GOODS = {
 
 local AD_SUPPLIES = L["Also selling {supplies}, {supplyPrice} a stack."]
 local AD_PICKUP = L["Somewhere else? I pick you up from any inn for {pickupPrice}."]
+local AD_TELEPORT = L["In {reach}? I teleport over and pick you up for {pickupPrice}."]
 local AD_LIMIT = 255
 
 local ADS_SUPPLIES_ONLY = {
@@ -134,6 +159,7 @@ local ADS_SUPPLIES_ONLY = {
 
 local PRICED_ADS = {
   one = ADS_ONE, many = ADS_MANY, suppliesOnly = ADS_SUPPLIES_ONLY, supplies = AD_SUPPLIES, pickup = AD_PICKUP,
+  teleport = AD_TELEPORT,
 }
 
 local TIP_ADS = {
@@ -153,6 +179,7 @@ local TIP_ADS = {
   },
   supplies = L["Free {supplies} too."],
   pickup = L["Somewhere else? I pick you up from any inn too."],
+  teleport = L["In {reach}? I teleport over and pick you up too."],
 }
 
 local function money(copper, russian)
@@ -246,18 +273,23 @@ local function custom()
   return ns.db.profile.whisperText
 end
 
-function Messages:Default(key)
-  local lines = ns.TipsOnly() and TIP_WHISPERS[key] or WHISPERS[key]
+local function pick(key, priced, tips)
+  return (ns.TipsOnly() and tips[key]) or priced[key]
+end
+
+function Messages:Default(key, hops)
+  local lines = (hops and pick(key, TELEPORTS, TIP_TELEPORTS)) or pick(key, WHISPERS, TIP_WHISPERS)
   return lines and table.concat(lines, "\n")
 end
 
-local function russianDefault(key)
-  local lines = ns.TipsOnly() and ns.Russian.TIP_WHISPERS[key] or ns.Russian.WHISPERS[key]
+local function russianDefault(key, hops)
+  local texts = ns.Russian
+  local lines = (hops and pick(key, texts.TELEPORTS, texts.TIP_TELEPORTS)) or pick(key, texts.WHISPERS, texts.TIP_WHISPERS)
   return lines and table.concat(lines, "\n")
 end
 
-function Messages:Text(key, russian)
-  return custom()[key] or (russian and russianDefault(key)) or self:Default(key)
+function Messages:Text(key, russian, hops)
+  return custom()[key] or (russian and russianDefault(key, hops)) or self:Default(key, hops)
 end
 
 function Messages:Heard(key, text)
@@ -360,14 +392,26 @@ function Messages:Reply(customer, template, window)
   if repliedAt[id] and now - repliedAt[id] < (window or DEFAULT_WINDOW) then return end
   repliedAt[id] = now
   local russian = russianKeys[customer.key] and not self:IsCustom(template)
-  local line = ns.Templates.Pick(self:Text(template, russian))
+  local hops = customer.pickup == true and ns.Pickup:Way(customer.origin) == "teleport"
+  local line = ns.Templates.Pick(self:Text(template, russian, hops))
   if line then self:Whisper(customer.name, ns.Templates.ChatLine(line, values(customer, russian))) end
+end
+
+local function pickupLine(ads)
+  if not ns.Pickup:Any() then return nil end
+  return ns.Pickup:Scrolls() > 0 and ads.pickup or ads.teleport
 end
 
 local function withPickup(template, pickup, filled)
   local longer = template .. " " .. pickup
   if #ns.Templates.Fill(longer, filled) <= AD_LIMIT then return longer end
   return template
+end
+
+local function reach()
+  local names = {}
+  for _, portal in ipairs(ns.Pickup:Teleports()) do names[#names + 1] = portal.name end
+  return ns.Templates.List(names, L[" or "])
 end
 
 function Messages:Ad(index)
@@ -381,6 +425,7 @@ function Messages:Ad(index)
     supplyPrice = priceText(profile.supplyPrice),
     supplies = supplies(),
     pickupPrice = priceText(profile.pickupPrice),
+    reach = reach(),
   }
   local template = profile.adText
   if ns.Templates.IsBlank(template) then
@@ -389,7 +434,8 @@ function Messages:Ad(index)
     local lines = count == 0 and ads.suppliesOnly or count == 1 and ads.one or ads.many
     template = lines[index % #lines + 1]
     if count > 0 and profile.supplies and profile.adSupplies then template = template .. " " .. ads.supplies end
-    if count > 0 and profile.adPickup and ns.Pickup:Ready() then template = withPickup(template, ads.pickup, filled) end
+    local pickup = count > 0 and profile.adPickup and pickupLine(ads)
+    if pickup then template = withPickup(template, pickup, filled) end
   end
   return ns.Templates.ChatLine(template, filled)
 end

@@ -39,6 +39,13 @@ local function cityName(key)
   return portal and portal.name or nil
 end
 
+local function teleport(key)
+  for _, portal in ipairs(ns.PORTALS) do
+    if portal.key == key and portal.teleport and ns.SpellKnown(portal.teleport) then return portal end
+  end
+  return nil
+end
+
 function Pickup:On()
   return ns.db.profile.pickUp == true
 end
@@ -47,8 +54,40 @@ function Pickup:Scrolls()
   return ns.ItemCount(ns.LIMINAL_SCROLL)
 end
 
-function Pickup:Ready()
-  return self:On() and self:Scrolls() > 0 and ns.Portals:Any()
+function Pickup:CanTeleport()
+  return ns.ItemCount(ns.TELEPORT_RUNE) > 0 or ns.db.profile.runesFree == true
+end
+
+function Pickup:Way(origin)
+  if self:Scrolls() > 0 then return "scroll" end
+  local hop = origin ~= nil and origin ~= ns.Portals:Here() and teleport(origin) or nil
+  if hop and self:CanTeleport() then return "teleport", hop end
+  return nil, hop
+end
+
+function Pickup:Teleports()
+  local list, seen = {}, {}
+  if not self:CanTeleport() then return list end
+  local here = ns.Portals:Here()
+  for _, portal in ipairs(ns.PORTALS) do
+    if portal.key ~= here and not seen[portal.key] and teleport(portal.key) then
+      seen[portal.key] = true
+      list[#list + 1] = portal
+    end
+  end
+  return list
+end
+
+function Pickup:Ready(origin)
+  return self:On() and ns.Portals:Any() and self:Way(origin) ~= nil
+end
+
+function Pickup:Any()
+  return self:On() and ns.Portals:Any() and (self:Scrolls() > 0 or #self:Teleports() > 0)
+end
+
+function Pickup:Can(customer)
+  return self:Ready(customer.origin)
 end
 
 function Pickup:OnTrip()
@@ -99,15 +138,7 @@ end
 
 function Pickup:HomeTeleport()
   local home = self:Home()
-  if not home then return nil end
-  for _, portal in ipairs(ns.PORTALS) do
-    if portal.key == home and portal.teleport and ns.SpellKnown(portal.teleport) then return portal end
-  end
-  return nil
-end
-
-function Pickup:CanTeleport()
-  return ns.ItemCount(ns.TELEPORT_RUNE) > 0 or ns.db.profile.runesFree == true
+  return home and teleport(home) or nil
 end
 
 function Pickup:GoingHome()
@@ -130,8 +161,9 @@ local function target()
   return attempt and ns.Customers:Find(attempt.key)
 end
 
-local function start(customer, home)
+local function start(customer, home, way)
   if not Pickup:On() then return end
+  local hops = way == "teleport"
   if not trip then
     local started = { home = home, at = time(), since = GetTime() }
     trip = started
@@ -139,7 +171,8 @@ local function start(customer, home)
       if trip ~= started or trip.left then return end
       trip = nil
       save()
-      ns.Log.Add("pickup", L["you"], "", L["the scroll did not take you away, trip over"])
+      ns.Log.Add("pickup", L["you"], "", hops and L["the teleport did not take you away, trip over"]
+        or L["the scroll did not take you away, trip over"])
       ns.Changed()
     end)
   end
@@ -147,16 +180,16 @@ local function start(customer, home)
   save()
   if customer then customer.fetched = true end
   ns.Log.Add("pickup", customer and customer.name or L["you"], customer and customer.zone or "",
-    L["scroll used, on the way"])
+    hops and L["teleport cast, on the way"] or L["scroll used, on the way"])
   ns.Changed()
 end
 
 function Pickup:OnPlace()
   local here = ns.Portals:Here()
   if not trip and attempt and GetTime() - attempt.at < FOLLOW_WINDOW and here ~= lastHome then
-    local customer = target()
+    local customer, way = target(), attempt.way
     attempt = nil
-    start(customer, lastHome)
+    start(customer, lastHome, way)
   end
   if here then lastHome = here end
   if not trip then return end
@@ -191,17 +224,25 @@ end
 
 function Pickup:Attempt(customer)
   if attempt and attempt.cast and GetTime() - attempt.at < CAST_MAX then return end
-  attempt = { key = customer.key, at = GetTime() }
+  attempt = { key = customer.key, at = GetTime(), way = self:Way(customer.origin) }
 end
 
 local function attempted()
   return attempt ~= nil and (attempt.cast ~= nil or GetTime() - attempt.at <= ATTEMPT_WINDOW)
 end
 
+local function teleportFailed(customer, text)
+  if not customer then return end
+  ns.Log.Add("pickup", customer.name, text, L["teleport failed"])
+  ns.Notify(string.format(L["The teleport failed: %s"], text ~= "" and text or L["no reason given"]), "warn",
+    NOTICE_SECONDS)
+end
+
 local function failed(message)
-  local customer = target()
+  local customer, way = target(), attempt.way
   attempt = nil
   local text = ns.Text(message) or ""
+  if way == "teleport" then return teleportFailed(customer, text) end
   if not ns.IsResting() then
     ns.Notify(L["Rest in an inn or a city first, then use the scroll."], "bad", NOTICE_SECONDS)
     return
@@ -246,9 +287,9 @@ function Pickup:UNIT_SPELLCAST_SUCCEEDED(_, unit, cast, spell)
   if not mine(unit) then return end
   local follows = attempt ~= nil and attempt.cast ~= nil and ours(cast)
   if not scroll(spell) and not follows then return end
-  local customer = follows and target() or nil
+  local customer, way = follows and target() or nil, follows and attempt.way or nil
   attempt = nil
-  start(customer, ns.Portals:Here() or lastHome)
+  start(customer, ns.Portals:Here() or lastHome, way)
 end
 
 function Pickup:UNIT_SPELLCAST_FAILED(_, unit, cast, spell)
@@ -262,8 +303,10 @@ end
 
 function Pickup:UNIT_SPELLCAST_INTERRUPTED(_, unit, cast)
   if not mine(unit) or not attempt or not attempt.cast or not ours(cast) then return end
+  local text = attempt.way == "teleport" and L["The teleport was interrupted. Stand still while you cast."]
+    or L["The scroll was interrupted. Stand still while it works."]
   attempt = nil
-  ns.Notify(L["The scroll was interrupted. Stand still while it works."], "warn", NOTICE_SECONDS)
+  ns.Notify(text, "warn", NOTICE_SECONDS)
 end
 
 function Pickup:UI_ERROR_MESSAGE(_, _, message)

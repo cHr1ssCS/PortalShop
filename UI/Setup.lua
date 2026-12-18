@@ -51,7 +51,7 @@ local STEPS = {
   },
   {
     title = L["Pickups"],
-    text = L["Go get people in other cities with a Scroll of Liminal Passage. They wait in the inn and you port them from there."],
+    text = L["Go get people in other cities with a Scroll of Liminal Passage, or with your own Teleport. You port them from there."],
     switches = { find(Settings.GROUP, "pickUp") },
     fields = { { L["Pickup price"], money("pickupPrice"), Settings.SetPickupPrice, C.gold } },
   },

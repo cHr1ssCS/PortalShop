@@ -76,7 +76,8 @@ local function confirm(customer, before)
 end
 
 function Chat.FromElsewhere(parsed)
-  return ns.Pickup:Place(parsed) ~= nil and not ns.Pickup:Ready()
+  local place, origin = ns.Pickup:Place(parsed)
+  return place ~= nil and not ns.Pickup:Ready(origin)
 end
 
 local function greeting(customer, held)
@@ -163,7 +164,7 @@ end
 
 local function portalWhisper(customer, parsed, msg)
   local place, origin = ns.Pickup:Place(parsed)
-  local pickup = place ~= nil and ns.Pickup:Ready()
+  local pickup = place ~= nil and ns.Pickup:Ready(origin)
   local wanted = offeredCities(parsed, pickup and { pickup = true, origin = origin } or customer)
   if not wantsPortal(parsed, customer, wanted) then
     log("whisper", msg.sender, msg.text, L["ignored: no request"])

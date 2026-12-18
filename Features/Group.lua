@@ -329,6 +329,7 @@ local function wrongCity(customer)
     comeOver(customer)
     return false
   end
+  if not customer.zone then customer.origin = ns.CityKey(name) end
   customer.zone = customer.zone or name or L["another zone"]
   if told or ns.db.profile.pickUp then
     customer.pickup = true

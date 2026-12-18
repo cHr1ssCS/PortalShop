@@ -35,8 +35,13 @@ local function isMage(msg)
   return msg.class == "MAGE"
 end
 
-local function reachable(parsed, place)
-  if place then return ns.Portals:Known(parsed.dest) ~= nil and parsed.dest ~= parsed.origin end
+local function routeOf(parsed)
+  local place, origin = ns.Pickup:Place(parsed)
+  return { place = place, origin = origin, pickup = place ~= nil }
+end
+
+local function reachable(parsed, route)
+  if route.pickup then return ns.Portals:Known(parsed.dest) ~= nil and parsed.dest ~= parsed.origin end
   return ns.Pickup:Sells(parsed.dest)
 end
 
@@ -54,13 +59,14 @@ function Leads.IgnoredBy(text)
   return phrase and string.format(L["ignored: has \"%s\""], phrase) or nil
 end
 
-local function skipReason(parsed, msg, place)
+local function skipReason(parsed, msg, route)
   if isMage(msg) then return L["ignored: sender is a mage"] end
   local ignored = Leads.IgnoredBy(msg.text)
   if ignored then return ignored end
   if declinedRecently(msg.key) then return L["ignored: declined your invite"] end
-  if place and not ns.Pickup:Ready() then return string.format(L["ignored: starts in %s"], place) end
-  if parsed.dest and not reachable(parsed, place) then return L["ignored: city not offered"] end
+  local place = route.place
+  if place and not ns.Pickup:Ready(route.origin) then return string.format(L["ignored: starts in %s"], place) end
+  if parsed.dest and not reachable(parsed, route) then return L["ignored: city not offered"] end
   return nil
 end
 
@@ -98,7 +104,7 @@ local function take(request)
   if not ns.Session:IsOpen() or Customers:Find(key) then return end
   local customer = Customers:Add(sender, "channel", request.class)
   customer.said, customer.saidIn = message, request.where
-  if request.place then ns.Pickup:Mark(customer, request.place, request.origin) end
+  if request.pickup then ns.Pickup:Mark(customer, request.place, request.origin) end
   customer.dest = request.dest or customer.dest
   if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
   log(sender, message, ns.Chat.OutcomeText(approach(customer, key, request.nearby, request.sure), customer))
@@ -156,16 +162,17 @@ local function supplyRequest(parsed, msg)
 end
 
 local function portalRequest(parsed, msg, sure)
-  local place, origin = ns.Pickup:Place(parsed)
-  local skip = skipReason(parsed, msg, place)
+  local route = routeOf(parsed)
+  local skip = skipReason(parsed, msg, route)
   if skip then
     log(msg.sender, msg.text, skip)
     return
   end
+  local named = parsed.origin ~= nil or parsed.town ~= nil
   take({
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
-    nearby = msg.nearby or ((parsed.origin ~= nil or parsed.town ~= nil) and not place), supply = parsed.supply, place = place,
-    origin = origin, sure = sure, where = msg.where,
+    nearby = msg.nearby or (named and not route.place), supply = parsed.supply, pickup = route.pickup,
+    place = route.place, origin = route.origin, sure = sure, where = msg.where,
   })
 end
 
@@ -174,8 +181,8 @@ function Leads:SendWaiting()
   for _, customer in ipairs(Customers:All()) do
     if customer.offerWaits and customer.status == "lead" and not customer.demo then
       customer.offerWaits = nil
-      if customer.pickup and not ns.Pickup:Ready() then
-        Customers:Drop(customer, L["no scroll left, dropped"])
+      if customer.pickup and not ns.Pickup:Can(customer) then
+        Customers:Drop(customer, L["no way to pick them up, dropped"])
       else
         local outcome = approach(customer, customer.key, customer.nearby, customer.sure)
         log(customer.name, "", ns.Chat.OutcomeText(outcome, customer))

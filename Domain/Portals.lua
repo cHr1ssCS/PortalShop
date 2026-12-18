@@ -58,6 +58,15 @@ function ns.PortalByKey(key)
   return key and byKey[key] or nil
 end
 
+function ns.CityKey(zone)
+  if not zone then return nil end
+  local lower = string.lower(zone)
+  for _, portal in ipairs(ns.PORTALS) do
+    if string.find(lower, string.lower(portal.name), 1, true) then return portal.key end
+  end
+  return nil
+end
+
 function ns.PortalBySpell(spell)
   for _, portal in ipairs(ns.PORTALS) do
     if portal.spell == spell then return portal end

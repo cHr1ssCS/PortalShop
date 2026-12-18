@@ -50,8 +50,17 @@ local function markMacro()
 end
 
 local function pickupTarget()
-  if ns.Demo:Active() or ns.Pickup:Scrolls() == 0 or Customers:Dealing() then return nil end
-  return Customers:Away()
+  if ns.Demo:Active() or Customers:Dealing() then return nil end
+  local away = Customers:Away()
+  if not away then return nil end
+  local way, hop = ns.Pickup:Way(away.origin)
+  if not way or (hop and not ns.SpellName(hop.teleport)) then return nil end
+  return away, way, hop
+end
+
+local function pickupLine(away, way, hop)
+  if way == "teleport" then return "/cast " .. ns.SpellName(hop.teleport) end
+  return string.format(USE_SCROLL, away.unit, ns.LIMINAL_SCROLL)
 end
 
 local function homeStep()
@@ -66,13 +75,14 @@ end
 local function castAction()
   local portal = Customers:Next()
   local spell = portal and not ns.Demo:Active() and portal.spellName or nil
-  local away = not portal and pickupTarget() or nil
-  if away and not ns.IsResting() then away = nil end
+  local away, way, hop
+  if not portal then away, way, hop = pickupTarget() end
+  if way == "scroll" and not ns.IsResting() then away = nil end
   if not portal and not away then
     local step, home = homeStep()
     if step == "teleport" then spell = ns.SpellName(home.teleport) end
   end
-  local use = away and string.format(USE_SCROLL, away.unit, ns.LIMINAL_SCROLL) or nil
+  local use = away and pickupLine(away, way, hop) or nil
   local marks = ns.Group:NeedsMark()
   if not marks and not use then return spell and "spell" or nil, spell, nil, false end
   local lines = {}
@@ -351,11 +361,17 @@ local function paidLine(portal)
   return ""
 end
 
+local function awayNote(away)
+  if away.origin and away.origin == ns.Portals:Here() then return L["You are there, they have to come to you"] end
+  local _, hop = ns.Pickup:Way(away.origin)
+  return hop and L["No Rune of Teleportation"] or L["No Scroll of Liminal Passage in your bags"]
+end
+
 local function idleLine()
   local away = Customers:Away()
   if away then
     return string.format(L["%s waits in %s"], Templates.FirstName(away.name), away.zone or L["another zone"]),
-      L["No Scroll of Liminal Passage in your bags"]
+      awayNote(away)
   end
   local owing = Customers:WithStatus("joined")[1]
   if owing and Customers:Owed(owing) > 0 then
@@ -397,9 +413,14 @@ local function showPortal(portal)
   if castSpell then showCast() end
 end
 
-local function showPickup(customer)
+local function showPickup(customer, way, hop)
   local where = customer.zone or L["another zone"]
   local title = string.format(L["Pick up %s"], Templates.FirstName(customer.name))
+  if way == "teleport" then
+    look(ns.SpellIcon(hop.teleport), title, string.format(L["Teleport to %s"], hop.name),
+      UI.TINTS[hop.key] or C.accent, L["Pickup"])
+    return
+  end
   if not ns.IsResting() then
     look(ns.ItemIcon(ns.LIMINAL_SCROLL), title, L["Rest in an inn or a city first"], nil, L["Pickup"])
     return
@@ -446,13 +467,14 @@ function CastButton:Refresh()
   button.title:SetWidth(room)
   button.sub:SetWidth(room)
   local portal = Customers:Next()
-  local away = not portal and pickupTarget()
+  local away, way, hop
+  if not portal then away, way, hop = pickupTarget() end
   local step, home
   if not portal and not away then step, home = homeStep() end
   if portal then
     showPortal(portal)
   elseif away then
-    showPickup(away)
+    showPickup(away, way, hop)
   elseif step then
     showHome(step, home)
   elseif ns.Group:NeedsMark() then

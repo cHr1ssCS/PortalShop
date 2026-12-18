@@ -204,7 +204,7 @@ Settings.GROUP = {
   { key = "autoKick", text = L["Remove done customers on your next key press"] },
   {
     key = "pickUp", text = L["Pick up people from other cities"],
-    hint = L["They pay the pickup price. Your key takes you to their inn with a Scroll of Liminal Passage."],
+    hint = L["They pay the pickup price. Your key takes you there by Scroll of Liminal Passage, or by Teleport."],
   },
   { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
 }
@@ -352,7 +352,7 @@ Settings.MESSAGES = {
     },
     {
       key = "pickupOffer", text = L["Offer"],
-      hint = L["Someone in another town asked in chat for a city you have. Needs a scroll in your bags."],
+      hint = L["Someone elsewhere asked in chat for a city you have. Needs a scroll, or a Teleport to their city."],
     },
     {
       key = "pickupOfferAny", text = L["Offer, no city"],
@@ -363,7 +363,7 @@ Settings.MESSAGES = {
       key = "pickupAsk", text = L["Price and where to"],
       hint = L["Someone in another town wants a portal but named no city."],
     },
-    { key = "pickupComing", text = L["On my way"], hint = L["You started the scroll to their inn."] },
+    { key = "pickupComing", text = L["On my way"], hint = L["You started the scroll or the Teleport to them."] },
     {
       key = "away", text = L["Price, on a pickup"],
       hint = L["Instead of the price while you are on a pickup and invites wait."],
@@ -397,6 +397,6 @@ Settings.ADS = {
   { key = "autoAd", text = L["Repeat the ad on your next key press"] },
   {
     key = "adPickup", text = L["Mention pickups in your ads"],
-    hint = L["Only while Pick up people from other cities is on and a scroll is in your bags."],
+    hint = L["Only while Pick up people from other cities is on and you have a scroll, or a Teleport and its rune."],
   },
 }
