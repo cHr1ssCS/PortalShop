@@ -380,13 +380,20 @@ local function subText(customer)
   return visit, C.dim
 end
 
+local function saidText(entry)
+  if not entry or not entry.said then return nil end
+  local head = entry.saidIn and string.format(L["Asked in %s"], entry.saidIn) or L["Asked in chat"]
+  return UI.Colored(head .. ":", C.dim) .. "\n" .. UI.Colored("\"" .. entry.said .. "\"", C.text)
+end
+
 local function customerHint(row)
-  local hint = L["Click whispers the price and invites, if they are not in your group yet."]
-  if not row.customer then return hint end
-  hint = historyText(row.customer.key) .. "\n\n" .. hint
-  local reports = UI.ReportLines(row.customer.key)
-  if not reports then return hint end
-  return hint .. "\n\n" .. UI.Colored(L["Reported by other mages:"], C.bad) .. "\n" .. reports
+  local customer = row.customer
+  local parts = { saidText(customer or row.order) }
+  if customer then parts[#parts + 1] = historyText(customer.key) end
+  parts[#parts + 1] = L["Click whispers the price and invites, if they are not in your group yet."]
+  local reports = customer and UI.ReportLines(customer.key)
+  if reports then parts[#parts + 1] = UI.Colored(L["Reported by other mages:"], C.bad) .. "\n" .. reports end
+  return table.concat(parts, "\n\n")
 end
 
 local function buildRow(index)

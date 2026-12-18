@@ -100,6 +100,7 @@ local function public(msg, channel)
   local spoken = SPOKEN[source]
   msg.nearby = spoken ~= nil or source == "general" or ns.IsNearby(msg.guid)
   msg.watched = Inbox:IsWatched(source, channel)
+  msg.where = spoken and spoken.name or channel and ns.Templates.ChannelBase(channel) or nil
   ns.Leads:OnPublic(msg)
 end
 

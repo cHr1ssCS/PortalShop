@@ -97,6 +97,7 @@ local function take(request)
   local key, sender, message = request.key, request.sender, request.message
   if not ns.Session:IsOpen() or Customers:Find(key) then return end
   local customer = Customers:Add(sender, "channel", request.class)
+  customer.said, customer.saidIn = message, request.where
   if request.place then ns.Pickup:Mark(customer, request.place, request.origin) end
   customer.dest = request.dest or customer.dest
   if request.supply and ns.Supplies:On() then ns.Supplies:Add(sender, "channel", request.class, request.supply) end
@@ -130,6 +131,7 @@ local function takeSupply(request)
   if not ns.Session:IsOpen() or not ns.Supplies:On() or ns.Supplies:Find(key) then return end
   local order = ns.Supplies:Add(sender, "channel", request.class, request.supply)
   if not order then return end
+  order.said, order.saidIn = message, request.where
   log(sender, message, offerSupply(order, key))
   ns.Changed()
 end
@@ -148,6 +150,7 @@ local function supplyRequest(parsed, msg)
   elseif not ns.Supplies:Find(msg.key) then
     takeSupply({
       message = msg.text, sender = msg.sender, key = msg.key, supply = parsed.supply, class = msg.class,
+      where = msg.where,
     })
   end
 end
@@ -162,7 +165,7 @@ local function portalRequest(parsed, msg, sure)
   take({
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
     nearby = msg.nearby or ((parsed.origin ~= nil or parsed.town ~= nil) and not place), supply = parsed.supply, place = place,
-    origin = origin, sure = sure,
+    origin = origin, sure = sure, where = msg.where,
   })
 end
 
