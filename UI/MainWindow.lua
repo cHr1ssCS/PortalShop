@@ -386,11 +386,16 @@ local function saidText(entry)
   return UI.Colored(head .. ":", C.dim) .. "\n" .. UI.Colored("\"" .. entry.said .. "\"", C.text)
 end
 
+local function rowTitle(row)
+  return row.order and L["Food and water"] or L["Customer"]
+end
+
 local function customerHint(row)
   local customer = row.customer
   local parts = { saidText(customer or row.order) }
   if customer then parts[#parts + 1] = historyText(customer.key) end
-  parts[#parts + 1] = L["Click whispers the price and invites, if they are not in your group yet."]
+  parts[#parts + 1] = customer and L["Click whispers the price and invites, if they are not in your group yet."]
+    or L["Click whispers the price again. Food and water need no invite, they just trade you."]
   local reports = customer and UI.ReportLines(customer.key)
   if reports then parts[#parts + 1] = UI.Colored(L["Reported by other mages:"], C.bad) .. "\n" .. reports end
   return table.concat(parts, "\n\n")
@@ -435,7 +440,7 @@ local function buildRow(index)
   row.badge = UI.Icon(row, BADGE)
   row.regular = UI.Dot(row, REGULAR_DOT, "ARTWORK", C.accent)
   row:SetScript("OnClick", function() rowClicked(row) end)
-  UI.Tooltip(row, L["Customer"], customerHint)
+  UI.Tooltip(row, rowTitle, customerHint)
   rows[index] = row
   return row
 end

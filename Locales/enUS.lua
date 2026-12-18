@@ -315,6 +315,7 @@ L["First time"] = true
 L["%s visit"] = true
 L["Regular, %s"] = true
 L["Click whispers the price and invites, if they are not in your group yet."] = true
+L["Click whispers the price again. Food and water need no invite, they just trade you."] = true
 L["Reported by other mages:"] = true
 L["City"] = true
 L["Click to change the city for this customer."] = true
