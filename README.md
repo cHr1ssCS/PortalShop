@@ -118,12 +118,12 @@ and get a blue dot. The Earnings page shows who bought each portal and how many 
 
 Close the shop and you get a receipt for that shift: portals per city, pickups, food and water, the total,
 tips, gold per hour, how many customers were new or came back, and who tipped most. Turn it off under
-Window on the Shop page. `/ps receipt` shows it again.
+Window on the Shop page. `/pshop receipt` shows it again.
 
 Sales, regulars coming back and anyone who takes a portal without paying float up over the window like
 combat text. Turn it off under Window on the Shop page.
 
-After an update, the What's new window shows the changelog once, with the new versions marked. `/ps new`
+After an update, the What's new window shows the changelog once, with the new versions marked. `/pshop new`
 brings it back.
 
 It only offers portals your character knows, and never one to the city you're standing in, unless you
@@ -136,7 +136,7 @@ with the buttons at the top of the PortalShop window.
 
 ## Getting started
 
-1. Type `/ps` to open the window.
+1. Type `/pshop` to open the window.
 2. Flip the switch in the top row to open the shop. While it's closed nothing gets answered, and it starts
    closed after every login.
 3. Wait for someone to whisper you. Your ad goes out on your next key press, or click Post now at the
@@ -155,23 +155,25 @@ Conjuring needs a click too, so a missing rank gets its own button in the window
 
 | Command | Does |
 | --- | --- |
-| `/ps` | show or hide the window |
-| `/ps open`, `/ps close` | start or stop answering requests |
-| `/ps price 40` | price in silver, also `1g 20s` |
-| `/ps key F5`, `/ps key none` | key for the portal button |
-| `/ps block Name`, `/ps unblock Name` | block list |
-| `/ps earnings` | earnings page, day by day |
-| `/ps stats` | earnings in chat |
-| `/ps minimap` | show or hide the minimap button |
-| `/ps log` | the last messages and what was done with each |
-| `/ps setup` | the first steps again: price, key, food and water, pickups, mark |
-| `/ps receipt` | the receipt of your last shift |
-| `/ps new` | what is new in this version |
-| `/ps reset yes` | every setting back to the start, earnings and block list stay |
+| `/pshop` | show or hide the window |
+| `/pshop open`, `/pshop close` | start or stop answering requests |
+| `/pshop price 40` | price in silver, also `1g 20s` |
+| `/pshop key F5`, `/pshop key none` | key for the portal button |
+| `/pshop block Name`, `/pshop unblock Name` | block list |
+| `/pshop earnings` | earnings page, day by day |
+| `/pshop stats` | earnings in chat |
+| `/pshop minimap` | show or hide the minimap button |
+| `/pshop log` | the last messages and what was done with each |
+| `/pshop setup` | the first steps again: price, key, food and water, pickups, mark |
+| `/pshop receipt` | the receipt of your last shift |
+| `/pshop new` | what is new in this version |
+| `/pshop reset yes` | every setting back to the start, earnings and block list stay |
+
+`/portalshop` does the same as `/pshop`. Up to 4.13.0 the command was `/ps`, which other addons use too.
 
 On a fresh install a short setup walks you through your price, your key, food and water, pickups and your
 mark. Uninstalling an addon keeps its settings, so if yours got mixed up, use "Reset settings" at the
-bottom of the Shop page (shift-click) or `/ps reset yes`. Window spots stay, and the setup starts again.
+bottom of the Shop page (shift-click) or `/pshop reset yes`. Window spots stay, and the setup starts again.
 
 Everything else is under Options in the window, and in the game options under AddOns > PortalShop.
 
@@ -210,14 +212,14 @@ If you want no part in it, turn off Share blocks with other PortalShop mages on 
 from other mages then count for nothing for you, your own catches stay with you, and you neither ask nor
 answer other mages. A report you shared before is still taken back when you unblock that player.
 
-`/ps log` keeps the last 300 messages it looked at, what it decided and why, and what became of each
+`/pshop log` keeps the last 300 messages it looked at, what it decided and why, and what became of each
 customer: joined, paid, declined, in another group. The same line from the same player within ten
 minutes is kept once with a count, so other sellers' ads don't push everything else out. It stays in your
 saved variables, nothing leaves your computer.
 
 ## Found a bug?
 
-Say what the player wrote and what PortalShop did. `/ps log` shows both.
+Say what the player wrote and what PortalShop did. `/pshop log` shows both.
 
 ## Development
 

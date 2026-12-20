@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The command is /pshop now, and /ps is gone. Other addons use /ps too, so for some players it opened the wrong window or nothing at all. Everything after it stays the same: /pshop open, /pshop price 40, /pshop receipt. /portalshop works as well. Change /ps to /pshop in your macros.
+
 ## 4.13.0
 
 - Watch in: pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares.

@@ -2,6 +2,12 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "The command is /pshop now, and /ps is gone", text = "Other addons use /ps too, so for some players it opened the wrong window or nothing at all. Everything after it stays the same: /pshop open, /pshop price 40, /pshop receipt. /portalshop works as well. Change /ps to /pshop in your macros." },
+    },
+  },
+  {
     version = "4.13.0",
     items = {
       { title = "Watch in", text = "Pick where PortalShop reads requests, on the Shop page under Customers. Say, yell and each of your channels has its own switch, kept by name, so you can leave out a Trade that every city shares." },
@@ -74,17 +80,6 @@ ns.Changelog = {
       { title = "Every whisper can be turned off now, \"Paid, no city yet\" and the offers included", text = "The ones customers rely on say so next to the switch. With the offer whisper off, unsure asks from chat are only listed." },
       { title = "Requests for lockpicking, lockboxes, enchants or a rogue are skipped", text = "" },
       { title = "New Chat page", text = "Add your own words, one per line, like \"water\". Chat and new whispers with one of them are skipped, and the log says which word did it. Customers you already have are never skipped for it." },
-    },
-  },
-  {
-    version = "4.6.0",
-    items = {
-      { title = "Chat reading rebuilt", text = "\"port?\", \"lf mage uc\", \"wtb uc\", \"mage tb\", \"how much is a port\", \"ud port\" and typos like \"prot uc\" get picked up now. Ads, group searches and small talk are skipped better." },
-      { title = "Clear requests get invited right away, Trade included", text = "Unclear ones like \"port\" get an offer first. On by default, unless you had chat offers turned off." },
-      { title = "With several PortalShop mages in one city, one of them takes each customer right away and the rest hold back", text = "No more losing customers to mages without the addon." },
-      { title = "\"invv\" and other inv typos work, and a \"ty\" after \"where to?\" isn't asked again", text = "" },
-      { title = "The mage network knows about layers and factions now", text = "Reports reach other layers, and Horde and Alliance no longer message each other." },
-      { title = "No more \"No player named ... is currently playing\" spam from the network", text = "" },
     },
   },
 }
