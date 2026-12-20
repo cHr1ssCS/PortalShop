@@ -7,19 +7,19 @@ local Commands = ns.addon:NewModule("Commands", "AceConsole-3.0")
 ns.Commands = Commands
 
 local HELP = {
-  L["/ps - show or hide the window"],
-  L["/ps open, /ps close - start or stop answering requests"],
-  L["/ps price 40 - price in silver (also 1g 20s)"],
-  L["/ps key F5, /ps key none - key for the portal button"],
-  L["/ps block Name, /ps unblock Name"],
-  L["/ps earnings - what you made each day"],
-  L["/ps stats - earnings in chat"],
-  L["/ps minimap - show or hide the minimap button"],
-  L["/ps log - what was done with each message, ready to copy"],
-  L["/ps reset - every setting back to the start, earnings stay"],
-  L["/ps setup - the first steps again: price, key, food and water, pickups"],
-  L["/ps receipt - the receipt of your last shift"],
-  L["/ps new - what is new in this version"],
+  L["/pshop - show or hide the window"],
+  L["/pshop open, /pshop close - start or stop answering requests"],
+  L["/pshop price 40 - price in silver (also 1g 20s)"],
+  L["/pshop key F5, /pshop key none - key for the portal button"],
+  L["/pshop block Name, /pshop unblock Name"],
+  L["/pshop earnings - what you made each day"],
+  L["/pshop stats - earnings in chat"],
+  L["/pshop minimap - show or hide the minimap button"],
+  L["/pshop log - what was done with each message, ready to copy"],
+  L["/pshop reset - every setting back to the start, earnings stay"],
+  L["/pshop setup - the first steps again: price, key, food and water, pickups"],
+  L["/pshop receipt - the receipt of your last shift"],
+  L["/pshop new - what is new in this version"],
 }
 
 local function printHelp()
@@ -45,7 +45,7 @@ end
 local function setPrice(text)
   local price = ns.Money.Text(ns.db.profile.price)
   if not Settings.SetPrice(text) then
-    ns.Print(string.format(L["Price is %s. Set it with /ps price 40"], price))
+    ns.Print(string.format(L["Price is %s. Set it with /pshop price 40"], price))
     return
   end
   Settings.Changed()
@@ -73,7 +73,7 @@ end
 
 local function reset(rest)
   if string.lower(rest) ~= "yes" then
-    ns.Print(L["This sets prices, switches, whispers, ads and your key back to the start. Type /ps reset yes"])
+    ns.Print(L["This sets prices, switches, whispers, ads and your key back to the start. Type /pshop reset yes"])
     return
   end
   Settings.ResetSettings()
@@ -105,6 +105,6 @@ function Commands:Run(input)
 end
 
 function Commands:OnEnable()
-  self:RegisterChatCommand("ps", "Run")
+  self:RegisterChatCommand("pshop", "Run")
   self:RegisterChatCommand("portalshop", "Run")
 end

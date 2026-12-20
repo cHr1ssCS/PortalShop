@@ -33,5 +33,5 @@ function PortalShop:OnEnable()
   ns.playerKey = own and ns.Key(own) or ""
   ns.playerName = own or ""
   local version = ns.IsDevBuild() and ns.L["development build"] or ns.AddonVersion()
-  ns.Print(string.format(ns.L["%s loaded. Type /ps to open the window."], version))
+  ns.Print(string.format(ns.L["%s loaded. Type /pshop to open the window."], version))
 end

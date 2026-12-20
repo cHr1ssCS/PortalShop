@@ -166,7 +166,7 @@ function Demo:Toggle()
     ns.Print(L["The demo needs a character that knows a portal spell."])
   else
     stage()
-    ns.Print(L["Demo on. Nothing is sent and the button casts nothing. /ps demo again to end it."])
+    ns.Print(L["Demo on. Nothing is sent and the button casts nothing. /pshop demo again to end it."])
   end
   ns.Changed()
 end

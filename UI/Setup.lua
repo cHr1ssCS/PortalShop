@@ -62,7 +62,7 @@ local STEPS = {
   },
   {
     title = L["All set"],
-    text = L["Open the shop and PortalShop answers whispers and invites. Everything else is in the options. /ps setup brings these steps back."],
+    text = L["Open the shop and PortalShop answers whispers and invites. Everything else is in the options. /pshop setup brings these steps back."],
   },
 }
 

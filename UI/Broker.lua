@@ -70,7 +70,7 @@ function Broker:ToggleIcon()
   settings.hide = not settings.hide
   self:Refresh()
   UI.Settings.Changed()
-  ns.Print(settings.hide and L["Minimap button hidden. /ps minimap brings it back."] or L["Minimap button shown."])
+  ns.Print(settings.hide and L["Minimap button hidden. /pshop minimap brings it back."] or L["Minimap button shown."])
 end
 
 function Broker:OnEnable()
