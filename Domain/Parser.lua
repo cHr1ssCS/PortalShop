@@ -109,9 +109,12 @@ for _, town in ipairs(ns.TOWNS) do
   for _, word in ipairs(town.weak or {}) do TOWN_WEAK[word] = town.key end
 end
 
+local LONG_NAME = 8
 local FULL = {}
 for _, portal in ipairs(ns.PORTALS) do
-  if portal.words[1] then FULL[#FULL + 1] = { word = portal.words[1], key = portal.key } end
+  for i, word in ipairs(portal.words) do
+    if i == 1 or #word >= LONG_NAME then FULL[#FULL + 1] = { word = word, key = portal.key } end
+  end
 end
 
 local function distance(a, b)
