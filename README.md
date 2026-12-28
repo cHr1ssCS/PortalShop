@@ -21,11 +21,13 @@ the invite right away if they're near you. Once they answer with "inv", "yes" or
 out. Ads of other sellers are skipped, and so is a request that names one of them, like "Kon can you port
 me". If the route starts in a city you're not in, it's ignored, unless you sell pickups. Someone invited
 from another city gets a whisper that you're elsewhere and is taken off the list, or offered a pickup if
-you sell them.
+you sell them. After that, what they ask in chat is skipped for five minutes, unless they're near you.
 
 Pick where it reads with "Watch in" on the Shop page. Say, yell and each of your channels has its own
 switch, kept by name. Turn off a Trade that every city shares if you don't want requests from elsewhere.
-Point at someone who asked in chat and the tooltip shows what they wrote and in which channel, so you can
+With "Invite right away only in your city" on, anyone who could be elsewhere gets your offer first, and the
+invite once they answer. People in General, say and yell, near you or naming your city are still invited at
+once. Point at someone who asked in chat and the tooltip shows what they wrote and in which channel, so you can
 check it really was a request.
 
 Requests for lockpicking, lockboxes or enchants are skipped. Add your own words on the Chat page, one per
@@ -58,7 +60,8 @@ too: they get your pickup price and the invite, and once they join PortalShop se
 them what to do. If you can't get there, they are told so and taken off the list.
 
 The window shows what's in the trade and whether it's enough. Short payments get a whisper with what's
-missing, and anything over your price is counted as a tip.
+missing, and anything over your price is counted as a tip. Someone who paid too little and still took your
+portal counts as a sale with what they paid, and the Earnings page says how much was missing.
 
 Rather let people tip what they like? Turn on "Tips only, no prices". Portals, pickups, food and water are
 free then, and whispers and ads say "free, tips welcome". Anyone who joins is ready for their portal right
@@ -67,6 +70,9 @@ away, a tip gets a thank you, and nobody is blocked or reported for not paying. 
 Once someone has paid, the button switches to their portal. Click it or press the key you bound. Your
 portals sit in a row above the customer list with how many people wait for each, and a click on one opens
 that portal.
+
+Want to hear it when a customer joins your group? Turn on the sound under Group on the Shop page. It plays
+with the game's sound effects off too.
 
 Finished customers get removed, a full party becomes a raid, and when someone invites you it declines and
 invites them instead. Someone who whispered you and is already in a group gets invited again for two
@@ -191,7 +197,8 @@ It only reads English, and it knows which city you're in by the English name. On
 client the window, options and tooltips are in Portuguese. Whispers and ads stay the way you wrote them.
 
 While you're online PortalShop sits in a hidden channel, PortalShopSync, to talk to other PortalShop
-mages, with the shop open or closed. It sends your PortalShop version, your faction, the layer you're on,
+mages, with the shop open or closed. It stays behind your other channels, so General and Trade keep their
+numbers. It sends your PortalShop version, your faction, the layer you're on,
 the city you're in, whether your shop is open and whether you share blocks. Once after login it also tells
 your guild which version you run, so you hear about updates. Players you report for not paying go to that
 channel and your guild, with the reason, the city and the time.

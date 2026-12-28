@@ -2,6 +2,17 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "The hidden PortalShopSync channel moves behind your other channels", text = "It could still end up on /1 and push General and Trade back, when they came in late after login or when you walked into a city. They get their numbers back now." },
+      { title = "Invite right away only in your city", text = "A new switch on the Shop page under Customers. Trade can reach other cities, so with it on, anyone who could be elsewhere gets the offer first and the invite once they answer. People in General, say and yell, near you or naming your city are still invited at once. It's off at first." },
+      { title = "Someone who joined from another city and was removed is left alone for five minutes when they ask in chat again", text = "If they are near you or whisper you, they get their invite." },
+      { title = "Customers who paid too little count as a sale once they took your portal", text = "The Earnings page and the receipt show what they paid, and the sale says how much was missing. Before, their gold was only in the day's total." },
+      { title = "Sound when a customer joins your group", text = "A new switch on the Shop page under Group. You hear it with sound effects off too." },
+      { title = "More misspelled city names are read, like \"ogrimar\", \"orgimar\" and \"ogrimmer\"", text = "" },
+    },
+  },
+  {
     version = "4.14.0",
     items = {
       { title = "The command is /pshop now, and /ps is gone", text = "Other addons use /ps too, so for some players it opened the wrong window or nothing at all. Everything after it stays the same: /pshop open, /pshop price 40, /pshop receipt. /portalshop works as well. Change /ps to /pshop in your macros." },
@@ -70,16 +81,6 @@ ns.Changelog = {
     version = "4.7.1",
     items = {
       { title = "The hidden PortalShopSync channel no longer takes /1 and pushes General and Trade back", text = "It now joins after your other channels." },
-    },
-  },
-  {
-    version = "4.7.0",
-    items = {
-      { title = "Other PortalShop mages no longer hold you back", text = "Every mage answers a chat request at once, and the fastest gets the customer. Before, one mage was picked for each customer and the rest waited, so some mages lost almost every customer." },
-      { title = "New switch on the Shop page under Mage network", text = "Share blocks with other PortalShop mages. It's on and should stay on. Off, reports from other mages count for nothing for you and your own catches aren't passed on. The Blocked players page says so while it's off." },
-      { title = "Every whisper can be turned off now, \"Paid, no city yet\" and the offers included", text = "The ones customers rely on say so next to the switch. With the offer whisper off, unsure asks from chat are only listed." },
-      { title = "Requests for lockpicking, lockboxes, enchants or a rogue are skipped", text = "" },
-      { title = "New Chat page", text = "Add your own words, one per line, like \"water\". Chat and new whispers with one of them are skipped, and the log says which word did it. Customers you already have are never skipped for it." },
     },
   },
 }

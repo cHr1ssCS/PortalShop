@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- The hidden PortalShopSync channel moves behind your other channels. It could still end up on /1 and push General and Trade back, when they came in late after login or when you walked into a city. They get their numbers back now.
+- Invite right away only in your city: a new switch on the Shop page under Customers. Trade can reach other cities, so with it on, anyone who could be elsewhere gets the offer first and the invite once they answer. People in General, say and yell, near you or naming your city are still invited at once. It's off at first.
+- Someone who joined from another city and was removed is left alone for five minutes when they ask in chat again. If they are near you or whisper you, they get their invite.
+- Customers who paid too little count as a sale once they took your portal. The Earnings page and the receipt show what they paid, and the sale says how much was missing. Before, their gold was only in the day's total.
+- Sound when a customer joins your group: a new switch on the Shop page under Group. You hear it with sound effects off too.
+- More misspelled city names are read, like "ogrimar", "orgimar" and "ogrimmer".
+
 ## 4.14.0
 
 - The command is /pshop now, and /ps is gone. Other addons use /ps too, so for some players it opened the wrong window or nothing at all. Everything after it stays the same: /pshop open, /pshop price 40, /pshop receipt. /portalshop works as well. Change /ps to /pshop in your macros.
