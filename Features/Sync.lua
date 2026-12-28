@@ -35,7 +35,7 @@ local peers = {}
 local answered = {}
 local wanted = false
 local channelsWaited, joinTimer = 0, nil
-local placed, orderTimer
+local placed, movedTo, orderTimer
 local greeted = false
 local helloAt = -HELLO_GAP
 local helloCity
@@ -165,11 +165,20 @@ local function keepLast()
   orderTimer = nil
   local own = channelId()
   if not own or not placed then return end
-  local before = placed
-  placed = {}
+  local stuck = movedTo ~= nil and movedTo ~= own
+  local keys, late = {}, nil
   for _, channel in ipairs(others()) do
-    if channel.id > own and not before[channel.key] and ns.SwapChannels(own, channel.id) then own = channel.id end
-    placed[channel.key] = true
+    local new = not stuck and channel.id > own and not placed[channel.key]
+    if new and not late then
+      late = channel
+      new = false
+    end
+    if not new then keys[channel.key] = true end
+  end
+  placed, movedTo = keys, nil
+  if late and ns.SwapChannels(own, late.id) then
+    movedTo = late.id
+    Sync:OrderSoon()
   end
 end
 
