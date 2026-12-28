@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.Changelog = {
   {
-    version = "Unreleased",
+    version = "4.15.0",
     items = {
       { title = "The hidden PortalShopSync channel moves behind your other channels", text = "It could still end up on /1 and push General and Trade back, when they came in late after login or when you walked into a city. They get their numbers back now." },
       { title = "Invite right away only in your city", text = "A new switch on the Shop page under Customers. Trade can reach other cities, so with it on, anyone who could be elsewhere gets the offer first and the invite once they answer. People in General, say and yell, near you or naming your city are still invited at once. It's off at first." },
