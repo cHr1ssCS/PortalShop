@@ -356,6 +356,12 @@ local function wrongCity(customer)
   return true
 end
 
+local function noteServed(customer)
+  if customer.served or customer.paid <= 0 or Customers:Owed(customer) <= 0 then return end
+  local unit = customer.unit
+  if unit and ns.Portals:IsOpen(customer.dest) and not ns.IsGone(unit) then customer.served = true end
+end
+
 local function settle(customer, present)
   local status = customer.status
   customer.unit = present[customer.key]
@@ -363,11 +369,12 @@ local function settle(customer, present)
     customer.busySince = nil
     local waiting = not ns.Flow.Is(status, "grouped")
     if wrongCity(customer) then return end
+    noteServed(customer)
     local paid = Customers:HasPaid(customer)
     if waiting or (status == "joined" and paid) then
       Customers:SetStatus(customer, paid and "paid" or "joined")
     end
-  elseif status == "ported" then
+  elseif status == "ported" or (status == "joined" and customer.served) then
     complete(customer, false)
   elseif status == "joined" or status == "paid" then
     local unpaid = customer.paid <= 0 and not ns.TipsOnly()
@@ -408,6 +415,11 @@ local function age(customer, now)
     return true
   elseif status == "joined" then
     if wrongCity(customer) then return true end
+    noteServed(customer)
+    if customer.served and customer.unit and ns.IsGone(customer.unit) and not ns.Freeload:Watching(customer.key) then
+      complete(customer, true)
+      return true
+    end
     if not customer.unit or not Customers:HasPaid(customer) then return false end
     Customers:SetStatus(customer, "paid")
     return true
@@ -428,6 +440,7 @@ end
 
 function Group:OnPortalOpened(_, key)
   for _, customer in ipairs(Customers:All()) do
+    noteServed(customer)
     if customer.status == "paid" and customer.dest == key then
       Customers:SetStatus(customer, "ported")
       reply(customer, "open", 60)

@@ -156,11 +156,17 @@ local function showSale(row, sale)
   row.icon:SetTexture(Kit.SaleIcon(sale))
   row.city:SetText(Kit.SaleWho(sale))
   row.gold:SetText(UI.Coins(sale.gold or 0, 12))
-  local tip = sale.tip or 0
-  row.tip:SetShown(tip > 0)
-  row.tip:SetText(tip > 0 and string.format(L["%s tip"], UI.Coins(tip, 10)) or "")
+  local tip, short = sale.tip or 0, sale.short or 0
+  local note = tip > 0 or short > 0
+  row.tip:SetShown(note)
+  if short > 0 then
+    row.tip:SetText(string.format(L["%s short"], UI.Coins(short, 10)))
+  else
+    row.tip:SetText(tip > 0 and string.format(L["%s tip"], UI.Coins(tip, 10)) or "")
+  end
+  UI.Color(row.tip, short > 0 and C.bad or C.dim)
   row.gold:ClearAllPoints()
-  row.gold:SetPoint("RIGHT", row, "RIGHT", -10, tip > 0 and 7 or 0)
+  row.gold:SetPoint("RIGHT", row, "RIGHT", -10, note and 7 or 0)
 end
 
 local function regulars(sales)

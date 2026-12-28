@@ -40,6 +40,8 @@ local function showMark(mark)
   local line = date("%H:%M", sale.at) .. "  " .. who .. Kit.SaleName(sale) .. "  " .. UI.Coins(sale.gold or 0, 11)
   if (sale.tip or 0) > 0 then
     line = line .. UI.Colored(" " .. string.format(L["with %s tip"], UI.Coins(sale.tip, 11)), C.dim)
+  elseif (sale.short or 0) > 0 then
+    line = line .. UI.Colored(" " .. string.format(L["%s short"], UI.Coins(sale.short, 11)), C.bad)
   end
   pieces.mark.title:SetText(line)
   pieces.mark.value:SetText(UI.Coins(mark.total, 13) .. UI.Colored(" " .. L["so far"], C.dim))

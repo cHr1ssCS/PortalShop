@@ -69,6 +69,10 @@ local function settled(watch, now)
   return false
 end
 
+function Freeload:Watching(key)
+  return watched[key] ~= nil
+end
+
 function Freeload:Stop()
   if ticker then self:CancelTimer(ticker) end
   ticker = nil

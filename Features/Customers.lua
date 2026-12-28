@@ -31,6 +31,7 @@ function Customers:Add(name, source, class)
 end
 
 function Customers:Drop(customer, why)
+  if customer.served and not customer.booked and not customer.demo then ns.Session:RecordSale(customer) end
   if why and not customer.demo and byKey[customer.key] == customer then ns.Log.Add("group", customer.name, "", why) end
   byKey[customer.key] = nil
   for i = #queue, 1, -1 do

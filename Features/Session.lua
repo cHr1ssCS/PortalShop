@@ -106,8 +106,9 @@ end
 
 function Session:RecordSale(customer)
   local stats, day = ns.db.global.stats, ns.Database.Today(true)
-  local tip = ns.Customers:Tip(customer)
+  local tip, short = ns.Customers:Tip(customer), ns.Customers:Owed(customer)
   local stamp = time()
+  customer.booked = true
   touchShift(stamp)
   local visit = ns.Regulars:Record(customer, tip, stamp)
   stats.count = stats.count + 1
@@ -117,7 +118,7 @@ function Session:RecordSale(customer)
   day.sales = day.sales or {}
   day.sales[#day.sales + 1] = {
     at = stamp, city = customer.dest, gold = customer.paid, tip = tip, pickup = customer.pickup,
-    name = not customer.demo and customer.name or nil, visit = visit,
+    short = short > 0 and short or nil, name = not customer.demo and customer.name or nil, visit = visit,
   }
   if customer.pickup then
     stats.pickups = (stats.pickups or 0) + 1
