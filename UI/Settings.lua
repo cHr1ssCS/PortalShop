@@ -193,7 +193,7 @@ Settings.CUSTOMERS = {
   },
   {
     key = "inviteHere", text = L["Invite right away only in your city"],
-    hint = L["Trade can reach other cities. Whoever could be elsewhere gets the offer, and the invite once they answer."],
+    hint = L["Trade can reach other cities. Whoever could be elsewhere gets the offer, the invite once they answer."],
   },
   { key = "declineInvites", text = L["Decline group invites and invite them instead"] },
   {

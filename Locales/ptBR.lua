@@ -309,7 +309,7 @@ L["One whisper per player every 30 minutes. They get the invite once they answer
 L["Invite people who ask in chat right away"] = "Convidar na hora quem pede no chat"
 L["Clear asks from every channel. Unsure ones get the offer, or the invite if they are near you."] = "Pedidos claros de qualquer canal. Os incertos recebem a oferta, ou o convite se estiverem perto de você."
 L["Invite right away only in your city"] = "Convidar na hora só na sua cidade"
-L["Trade can reach other cities. Whoever could be elsewhere gets the offer, and the invite once they answer."] = "O Comércio pode alcançar outras cidades. Quem pode estar em outro lugar recebe a oferta, e o convite assim que responder."
+L["Trade can reach other cities. Whoever could be elsewhere gets the offer, the invite once they answer."] = "O Comércio pode alcançar outras cidades. Quem pode estar em outro lugar recebe a oferta, e o convite assim que responder."
 L["Decline group invites and invite them instead"] = "Recusar convites de grupo e convidar a pessoa"
 L["Keep inviting people who are in a group"] = "Continuar convidando quem está em grupo"
 L["Off: they get one invite and a whisper to message you once they are free."] = "Desligado: a pessoa recebe um convite e um sussurro para te chamar quando estiver livre."

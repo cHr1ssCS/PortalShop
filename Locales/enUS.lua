@@ -415,7 +415,7 @@ L["One whisper per player every 30 minutes. They get the invite once they answer
 L["Invite people who ask in chat right away"] = true
 L["Clear asks from every channel. Unsure ones get the offer, or the invite if they are near you."] = true
 L["Invite right away only in your city"] = true
-L["Trade can reach other cities. Whoever could be elsewhere gets the offer, and the invite once they answer."] = true
+L["Trade can reach other cities. Whoever could be elsewhere gets the offer, the invite once they answer."] = true
 L["Decline group invites and invite them instead"] = true
 L["Keep inviting people who are in a group"] = true
 L["Off: they get one invite and a whisper to message you once they are free."] = true
