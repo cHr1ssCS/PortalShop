@@ -25,6 +25,7 @@ local DEFAULTS = {
     watchSay = true,
     watchYell = true,
     inviteChat = true,
+    inviteHere = false,
     autoOffer = true,
     holdWhileOpen = false,
     autoRaid = true,

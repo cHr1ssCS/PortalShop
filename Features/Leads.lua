@@ -77,10 +77,17 @@ local function offerTemplate(customer)
   return customer.dest and "offer" or "offerAny"
 end
 
+local function invitesNow(customer, nearby, sure)
+  local profile = ns.db.profile
+  if not profile.inviteChat or not ns.Portals:CanPort() then return false end
+  if nearby then return true end
+  return sure == true and (not profile.inviteHere or customer.zone ~= nil)
+end
+
 local function approach(customer, key, nearby, sure)
   local profile = ns.db.profile
   local now = GetTime()
-  if profile.inviteChat and (sure or nearby) and ns.Portals:CanPort() then
+  if invitesNow(customer, nearby, sure) then
     ns.Chat.Welcome(customer, customer.dest and "set" or "none")
     return L["invited"]
   end
