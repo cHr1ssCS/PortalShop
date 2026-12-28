@@ -349,6 +349,7 @@ local function wrongCity(customer)
   if not placed then customer.origin = ns.CityKey(name) end
   if pickUp(customer, told, placed) then return false end
   reply(customer, "wrongCity", 60)
+  ns.Leads.Away(customer.key)
   if ns.db.profile.autoKick then queueKick(customer) end
   ns.Notify(string.format(L["%s is in %s, not in your city."], customer.name, customer.zone), "warn", NOTICE_SECONDS)
   Customers:Drop(customer, L["in another zone, removed"])

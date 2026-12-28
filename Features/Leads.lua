@@ -8,18 +8,23 @@ local Customers, Parser, Intent = ns.Customers, ns.Parser, ns.Intent
 
 local OFFER_GAP = 1800
 local DECLINE_QUIET = 1800
+local AWAY_QUIET = 300
 local SUPPLY_PREFIX = "supply:"
 
-local offeredAt, declinedAt = {}, {}
+local offeredAt, declinedAt, awayAt = {}, {}, {}
 
 function Leads.Declined(key)
   declinedAt[key] = GetTime()
 end
 
-local function declinedRecently(key)
-  local at = declinedAt[key]
-  if at and GetTime() - at < DECLINE_QUIET then return true end
-  declinedAt[key] = nil
+function Leads.Away(key)
+  awayAt[key] = GetTime()
+end
+
+local function recently(list, key, quiet)
+  local at = list[key]
+  if at and GetTime() - at < quiet then return true end
+  list[key] = nil
   return false
 end
 
@@ -60,11 +65,19 @@ function Leads.IgnoredBy(text)
   return phrase and string.format(L["ignored: has \"%s\""], phrase) or nil
 end
 
+local function isHere(parsed, msg, route)
+  if msg.nearby then return true end
+  return route.place == nil and (parsed.origin ~= nil or parsed.town ~= nil)
+end
+
 local function skipReason(parsed, msg, route)
   if isMage(msg) then return L["ignored: sender is a mage"] end
   local ignored = Leads.IgnoredBy(msg.text)
   if ignored then return ignored end
-  if declinedRecently(msg.key) then return L["ignored: declined your invite"] end
+  if recently(declinedAt, msg.key, DECLINE_QUIET) then return L["ignored: declined your invite"] end
+  if not isHere(parsed, msg, route) and recently(awayAt, msg.key, AWAY_QUIET) then
+    return L["ignored: was in another zone just now"]
+  end
   local place = route.place
   if place and not ns.Pickup:Ready(route.origin) then return string.format(L["ignored: starts in %s"], place) end
   if parsed.dest and not reachable(parsed, route) then return L["ignored: city not offered"] end
@@ -177,10 +190,9 @@ local function portalRequest(parsed, msg, sure)
     log(msg.sender, msg.text, skip)
     return
   end
-  local named = parsed.origin ~= nil or parsed.town ~= nil
   take({
     message = msg.text, sender = msg.sender, key = msg.key, dest = parsed.dest, class = msg.class,
-    nearby = msg.nearby or (named and not route.place), supply = parsed.supply, pickup = route.pickup,
+    nearby = isHere(parsed, msg, route), supply = parsed.supply, pickup = route.pickup,
     place = route.place, origin = route.origin, sure = sure, where = msg.where,
   })
 end
