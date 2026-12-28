@@ -16,6 +16,8 @@ local JOIN_DELAY = 2
 local SETTLE_DELAY = 15
 local CHANNELS_WAIT = 5
 local CHANNELS_MAX = 90
+local ORDER_DELAY = 1
+local GENERAL_CHANNEL = 1
 local RANK_MOD = 2147483647
 local REPORT_LIMIT = 5
 local REPORT_WINDOW = 60
@@ -33,6 +35,7 @@ local peers = {}
 local answered = {}
 local wanted = false
 local channelsWaited, joinTimer = 0, nil
+local placed, orderTimer
 local greeted = false
 local helloAt = -HELLO_GAP
 local helloCity
@@ -121,20 +124,63 @@ end
 local function beat()
   sweep()
   helloChannel()
+  Sync:OrderSoon()
 end
 
-local function othersIn()
-  local list = { GetChannelList() }
-  for i = 2, #list, 3 do
-    local name = ns.Text(list[i])
-    if name and not Sync:Owns(name) then return true end
+local function others()
+  local list, found = { GetChannelList() }, {}
+  for i = 1, #list, 3 do
+    local id, name = ns.Number(list[i]), ns.Text(list[i + 1])
+    if id and name and not Sync:Owns(name) then
+      found[#found + 1] = { id = id, key = string.lower(ns.Templates.ChannelBase(name)) }
+    end
+  end
+  table.sort(found, function(a, b) return a.id < b.id end)
+  return found
+end
+
+local function generalIn()
+  local first = others()[1]
+  return first ~= nil and first.id == GENERAL_CHANNEL
+end
+
+local function pushedBack(list, own)
+  if own ~= GENERAL_CHANNEL then return false end
+  for _, channel in ipairs(list) do
+    if string.find(channel.key, "^general") then return true end
   end
   return false
 end
 
+local function inPlace(own)
+  local list, keys = others(), {}
+  local pushed, follower = pushedBack(list, own), (own or 0) + 1
+  for _, channel in ipairs(list) do
+    if pushed and channel.id == follower then follower = follower + 1 else keys[channel.key] = true end
+  end
+  return keys
+end
+
+local function keepLast()
+  orderTimer = nil
+  local own = channelId()
+  if not own or not placed then return end
+  local before = placed
+  placed = {}
+  for _, channel in ipairs(others()) do
+    if channel.id > own and not before[channel.key] and ns.SwapChannels(own, channel.id) then own = channel.id end
+    placed[channel.key] = true
+  end
+end
+
+function Sync:OrderSoon()
+  if not wanted or orderTimer then return end
+  orderTimer = self:ScheduleTimer(keepLast, ORDER_DELAY)
+end
+
 local function join()
   if wanted or joinTimer then return end
-  local early = not ns.ChannelId(ns.SYNC_CHANNEL) and not othersIn()
+  local early = not ns.ChannelId(ns.SYNC_CHANNEL) and not generalIn()
   if early and channelsWaited < CHANNELS_MAX then
     channelsWaited = channelsWaited + CHANNELS_WAIT
     joinTimer = Sync:ScheduleTimer(function()
@@ -144,10 +190,12 @@ local function join()
     return
   end
   wanted = true
+  placed = inPlace(channelId())
   if not channelId() and not ns.JoinHiddenChannel(ns.SYNC_CHANNEL) then
     wanted = false
     return
   end
+  Sync:OrderSoon()
   Sync:ScheduleTimer(helloChannel, JOIN_DELAY)
   Sync:ScheduleRepeatingTimer(beat, HEARTBEAT)
   ns.Relay:Start()
@@ -306,6 +354,7 @@ end
 
 function Sync:CHAT_MSG_CHANNEL_NOTICE(_, ...)
   if wanted and JOIN_NOTICES[(...)] and self:FromOwnChannel(...) then ns.HideChannel(ns.SYNC_CHANNEL) end
+  self:OrderSoon()
 end
 
 function Sync:Settle()

@@ -425,6 +425,12 @@ function ns.JoinHiddenChannel(name)
   return ok
 end
 
+function ns.SwapChannels(first, second)
+  local swap = C_ChatInfo and C_ChatInfo.SwapChatChannelsByChannelIndex
+  if type(swap) ~= "function" then return false end
+  return (pcall(swap, first, second))
+end
+
 function ns.InGuild()
   return IsInGuild() == true
 end
