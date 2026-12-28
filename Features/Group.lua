@@ -371,6 +371,7 @@ local function settle(customer, present)
     if wrongCity(customer) then return end
     noteServed(customer)
     local paid = Customers:HasPaid(customer)
+    if waiting and ns.db.profile.joinSound then ns.PlayJoin() end
     if waiting or (status == "joined" and paid) then
       Customers:SetStatus(customer, paid and "paid" or "joined")
     end

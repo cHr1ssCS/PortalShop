@@ -211,6 +211,10 @@ Settings.GROUP = {
     hint = L["They pay the pickup price. Your key takes you there by Scroll of Liminal Passage, or by Teleport."],
   },
   { key = "paidSound", text = L["Coin sound when someone has paid in full"] },
+  {
+    key = "joinSound", text = L["Sound when a customer joins your group"],
+    hint = L["You hear it with the game's sound effects off too."],
+  },
 }
 
 Settings.RUNES = {

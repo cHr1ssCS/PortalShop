@@ -43,6 +43,7 @@ local DEFAULTS = {
     declineInvites = true,
     retryBusy = true,
     paidSound = true,
+    joinSound = false,
     receipt = true,
     floaters = true,
     network = true,

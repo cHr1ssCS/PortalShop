@@ -5,6 +5,7 @@ local LAST_BAG = 4
 local CHAT_PREFIX = "|cff73b8ffPortalShop|r "
 local COIN_SOUND = ns.MEDIA .. "media\\coin.ogg"
 local ALERT_SOUND = 3081
+local JOIN_SOUND = 880
 
 local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage
 
@@ -34,6 +35,11 @@ end
 
 function ns.PlayAlert()
   local kit = (SOUNDKIT and SOUNDKIT.TELL_MESSAGE) or ALERT_SOUND
+  pcall(PlaySound, kit, "Master")
+end
+
+function ns.PlayJoin()
+  local kit = (SOUNDKIT and SOUNDKIT.IG_PLAYER_INVITE) or JOIN_SOUND
   pcall(PlaySound, kit, "Master")
 end
 
