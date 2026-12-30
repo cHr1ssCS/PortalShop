@@ -2,7 +2,7 @@ local _, ns = ...
 
 ns.Changelog = {
   {
-    version = "Unreleased",
+    version = "4.16.0",
     items = {
       { title = "Your key works for pickups again when many people join", text = "Everyone who joined without paying held the pickup back for a minute, so in a busy raid the key did nothing. Now only people who paid go first once the pickup has waited a minute." },
       { title = "The window says who comes first while a pickup waits", text = "Before, it said you had no Scroll of Liminal Passage, even with one in your bags." },
