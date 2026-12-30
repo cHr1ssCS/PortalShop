@@ -321,6 +321,21 @@ function ns.GroupUnits()
   return units
 end
 
+function ns.RaidGroups()
+  local groups, own = {}, nil
+  if not GetRaidRosterInfo then return groups, own end
+  for i = 1, MAX_RAID_MEMBERS or 40 do
+    local unit = "raid" .. i
+    if UnitExists(unit) then
+      local ok, _, _, group = pcall(GetRaidRosterInfo, i)
+      groups[i] = ok and ns.Number(group) or nil
+      local me = UnitIsUnit(unit, "player")
+      if not ns.IsSecret(me) and me then own = i end
+    end
+  end
+  return groups, own
+end
+
 function ns.IsLeader()
   return UnitIsGroupLeader("player") == true
 end
@@ -374,6 +389,14 @@ end
 
 function ns.MakeRaid()
   pcall(convertToRaid)
+end
+
+function ns.SetRaidGroup(index, group)
+  pcall(SetRaidSubgroup, index, group)
+end
+
+function ns.SwapRaidGroups(first, second)
+  pcall(SwapRaidSubgroup, first, second)
 end
 
 function ns.DeclineInvite()

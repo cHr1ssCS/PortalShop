@@ -16,6 +16,7 @@ local BUSY_TTL = 120
 local BUSY_WAIT_TTL = 300
 local PORTAL_TTL = 75
 local TELL_GAP = 86400
+local MOVE_TRIES = 3
 
 local invitedAt = {}
 local pendingKicks = {}
@@ -428,8 +429,54 @@ local function age(customer, now)
   return false
 end
 
+local function groupmates(groups, own)
+  local mates, others = {}, {}
+  local pickups = {}
+  for _, customer in ipairs(Customers:All()) do
+    if customer.pickup and customer.unit then pickups[customer.unit] = true end
+  end
+  for i = 1, RAID_SIZE do
+    if i ~= own and groups[i] == groups[own] then
+      mates[#mates + 1] = i
+      if not pickups["raid" .. i] then others[#others + 1] = i end
+    end
+  end
+  return mates, others
+end
+
+local function bringIntoGroup(customer)
+  if not IsInRaid() or not ns.IsLeader() or InCombatLockdown() then return end
+  if ns.Pickup:Way(customer.origin) ~= "scroll" then return end
+  local index = tonumber(string.match(customer.unit, "^raid(%d+)$"))
+  local groups, own = ns.RaidGroups()
+  if not index or not own or not groups[index] or not groups[own] then return end
+  if groups[index] == groups[own] then
+    customer.moves = nil
+    return
+  end
+  customer.moves = (customer.moves or 0) + 1
+  if customer.moves > MOVE_TRIES then
+    if customer.moves > MOVE_TRIES + 1 then return end
+    local text = string.format(L["%s has to be in your raid group for the scroll. Drag them over."], customer.name)
+    ns.Notify(text, "warn", NOTICE_SECONDS)
+    return
+  end
+  if customer.moves == 1 then
+    ns.Log.Add("pickup", customer.name, "", L["moved into your raid group for the scroll"])
+  end
+  local mates, others = groupmates(groups, own)
+  if #mates < PARTY_SIZE - 1 then
+    ns.SetRaidGroup(index, groups[own])
+  else
+    ns.SwapRaidGroups(index, others[1] or mates[1])
+  end
+end
+
 local function tendPickup()
-  if Customers:Away() then ns.Changed() end
+  local away = ns.Session:IsOpen() and Customers:Away()
+  if not away then return end
+  bringIntoGroup(away)
+  ns.Changed()
 end
 
 function Group:Tick()
