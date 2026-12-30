@@ -23,7 +23,8 @@ ns.PORTALS = {
   },
   {
     key = "orgrimmar", spell = 11417, teleport = 3567, name = "Orgrimmar", short = "Org",
-    around = "Durotar", words = { "orgrimmar", "orgrimar", "ogrimmar", "orgri", "ogri", "ogrim", "org", "ogg", "og" },
+    around = "Durotar", words = { "orgrimmar", "orgrimar", "ogrimmar", "orgri", "ogri", "ogrim", "orig", "orgi",
+      "oggri", "org", "ogg", "og" },
   },
   {
     key = "undercity", spell = 11418, teleport = 3563, name = "Undercity", short = "UC",
