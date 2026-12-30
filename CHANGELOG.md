@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Your key works for pickups again when many people join. Everyone who joined without paying held the pickup back for a minute, so in a busy raid the key did nothing. Now only people who paid go first once the pickup has waited a minute.
+- The window says who comes first while a pickup waits. Before, it said you had no Scroll of Liminal Passage, even with one in your bags.
+- Pickups in a raid: the scroll only works on your own raid group, so PortalShop moves the customer into your group, or swaps them with someone if it's full. You have to be the raid leader and out of combat. If it doesn't work, you're asked to drag them over.
+- More misspellings of Orgrimmar are read: "orig", "orgi" and "oggri".
+
 ## 4.15.0
 
 - The hidden PortalShopSync channel moves behind your other channels. It could still end up on /1 and push General and Trade back, when they came in late after login or when you walked into a city. They get their numbers back now.

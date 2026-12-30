@@ -2,6 +2,15 @@ local _, ns = ...
 
 ns.Changelog = {
   {
+    version = "Unreleased",
+    items = {
+      { title = "Your key works for pickups again when many people join", text = "Everyone who joined without paying held the pickup back for a minute, so in a busy raid the key did nothing. Now only people who paid go first once the pickup has waited a minute." },
+      { title = "The window says who comes first while a pickup waits", text = "Before, it said you had no Scroll of Liminal Passage, even with one in your bags." },
+      { title = "Pickups in a raid", text = "The scroll only works on your own raid group, so PortalShop moves the customer into your group, or swaps them with someone if it's full. You have to be the raid leader and out of combat. If it doesn't work, you're asked to drag them over." },
+      { title = "More misspellings of Orgrimmar are read", text = "\"orig\", \"orgi\" and \"oggri\"." },
+    },
+  },
+  {
     version = "4.15.0",
     items = {
       { title = "The hidden PortalShopSync channel moves behind your other channels", text = "It could still end up on /1 and push General and Trade back, when they came in late after login or when you walked into a city. They get their numbers back now." },
@@ -75,12 +84,6 @@ ns.Changelog = {
     version = "4.7.2",
     items = {
       { title = "The PortalShop window no longer stays in front of everything", text = "Bags, the trade window and other windows opened after it go in front, and clicking it brings it back." },
-    },
-  },
-  {
-    version = "4.7.1",
-    items = {
-      { title = "The hidden PortalShopSync channel no longer takes /1 and pushes General and Trade back", text = "It now joins after your other channels." },
     },
   },
 }

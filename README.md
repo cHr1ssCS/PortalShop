@@ -51,6 +51,11 @@ simply keep selling from there: ads, invites and offers go on as soon as you arr
 key leads you home again, through your own portal or with Teleport, and invites, offers and ads wait until
 you're back.
 
+Customers who just joined you come before a pickup, and the window says who. Once the pickup has waited a
+minute, only people who paid still go first. The scroll only works on your own raid group, so in a raid
+PortalShop moves the pickup into your group, or swaps them with someone if it's full. That needs you to be the
+leader and out of combat.
+
 No scroll? Then your own Teleport does it for the cities you can teleport to, with a Rune of Teleportation
 in your bags. They get a whisper to stay in their city, your key teleports you there, and they come over to
 you. Towns still need a scroll. Your ad names the cities you teleport to.
