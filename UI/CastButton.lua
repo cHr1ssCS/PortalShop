@@ -363,7 +363,9 @@ end
 
 local function awayNote(away)
   if away.origin and away.origin == ns.Portals:Here() then return L["You are there, they have to come to you"] end
-  local _, hop = ns.Pickup:Way(away.origin)
+  local way, hop = ns.Pickup:Way(away.origin)
+  local first = way and Customers:Dealing(away)
+  if first then return string.format(L["%s comes first"], Templates.FirstName(first.name)) end
   return hop and L["No Rune of Teleportation"] or L["No Scroll of Liminal Passage in your bags"]
 end
 

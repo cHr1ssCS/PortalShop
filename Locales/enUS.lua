@@ -251,6 +251,7 @@ L["%s has paid"] = true
 L["%s and %s have paid"] = true
 L["%s, %s and %d more have paid"] = true
 L["You are there, they have to come to you"] = true
+L["%s comes first"] = true
 L["No Rune of Teleportation"] = true
 L["No Scroll of Liminal Passage in your bags"] = true
 L["%s waits in %s"] = true
