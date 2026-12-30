@@ -347,6 +347,11 @@ function Parser.Parse(message)
       local before, after = words[i - 1], words[i + 1]
       if #words == 1 or LEAD_IN[before] or PORTAL[before] or POLITE[after] or PORTAL[after] then key = NEAR[word] end
     end
+    if not key and word == "under" and not string.find(words[i + 1] or "", "^%d")
+      and (#words == 1 or ALIAS[words[i - 1]] or ALIAS[words[i + 1]]
+        or LEAD_IN[words[i - 1]] or PORTAL[words[i - 1]] or POLITE[words[i + 1]]) then
+      key = "undercity"
+    end
     local town = townAt(words, i)
     if town then
       townIndex, townKey = townIndex or i, townKey or town
