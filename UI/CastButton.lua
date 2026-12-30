@@ -50,9 +50,9 @@ local function markMacro()
 end
 
 local function pickupTarget()
-  if ns.Demo:Active() or Customers:Dealing() then return nil end
+  if ns.Demo:Active() then return nil end
   local away = Customers:Away()
-  if not away then return nil end
+  if not away or Customers:Dealing(away) then return nil end
   local way, hop = ns.Pickup:Way(away.origin)
   if not way or (hop and not ns.SpellName(hop.teleport)) then return nil end
   return away, way, hop

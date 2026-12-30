@@ -110,16 +110,18 @@ function Customers:Away()
   return nil
 end
 
-local function dealing(customer, now)
+local function dealing(customer, now, overdue)
   local status = customer.status
   if customer.demo or not customer.unit or ns.IsGone(customer.unit) then return false end
-  return status == "paid" or (status == "joined" and (customer.pickup or now - customer.since < DEAL_WAIT))
+  if status ~= "joined" then return status == "paid" end
+  return customer.pickup or (not overdue and now - customer.since < DEAL_WAIT)
 end
 
-function Customers:Dealing()
+function Customers:Dealing(away)
   local now = GetTime()
+  local overdue = away ~= nil and now - away.since >= DEAL_WAIT
   for _, customer in ipairs(queue) do
-    if dealing(customer, now) then return customer end
+    if dealing(customer, now, overdue) then return customer end
   end
   return nil
 end

@@ -428,6 +428,10 @@ local function age(customer, now)
   return false
 end
 
+local function tendPickup()
+  if Customers:Away() then ns.Changed() end
+end
+
 function Group:Tick()
   local queue = Customers:All()
   if #queue == 0 or ns.Demo:Active() then return end
@@ -435,6 +439,7 @@ function Group:Tick()
   for i = #queue, 1, -1 do
     if age(queue[i], now) then ns.Changed() end
   end
+  tendPickup()
   ns.Leads:SendWaiting()
   pumpQueue()
 end
